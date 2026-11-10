@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tgjepa"
+version = "0.1.0"
+description = "TG-JEPA: JEPA-style pretraining for temporal-graph link prediction (CS224W project)"
+requires-python = ">=3.10"
+# Versions pinned to what was installed and tested (Python 3.10.11, Windows 11, RTX 2070 SUPER).
+# torch must come from the CUDA 12.4 wheel index:
+#   pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+dependencies = [
+    "torch==2.6.0",
+    "torch_geometric==2.8.1",
+    "py-tgb==2.3.0",
+    "numpy==2.2.6",
+    "pandas==2.3.3",
+    "pyyaml==6.0.3",
+    "tqdm==4.70.1",
+    "scipy==1.15.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[tool.setuptools.packages.find]
+include = ["tgjepa*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

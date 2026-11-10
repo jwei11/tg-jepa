@@ -1,0 +1,51 @@
+# Defaults shared by all datasets. Dataset files (wiki.yaml, uci.yaml) override these.
+dataset: null
+data_root: data            # py-tgb downloads go here (git-ignored)
+runs_root: runs
+setup_name: A_scratch
+seed: 0
+device: cuda
+
+# forward-compat hooks for setups B/C/D (fine-tune stage); null/false = setup A
+init_encoder: null         # path to a ckpt with an "encoder" state dict
+freeze_encoder: false
+
+model:
+  d: 172
+  num_layers: 2
+  num_heads: 4
+  dropout: 0.1
+  L: 32
+  d_time: 100
+  time_trainable: false
+  id_dim: 172
+  role_dim: 8
+  use_self_id: false
+
+scorer:
+  hidden: 172
+  pair_feats: false
+
+train:
+  lr: 1.0e-4
+  weight_decay: 0.0
+  batch_size: 200
+  epochs: 50
+  patience: 5
+  val_max_events: 2000     # fixed-seed val subsample for early stopping; final eval is full
+  amp: true
+  grad_clip: null
+  max_minutes: 30          # wall-clock training budget per run (final eval excluded)
+
+eval:
+  batch_events: 100        # positive events per evaluation batch
+  eval_chunk: 16384        # (node, time) histories per encoder forward
+  pair_chunk: 32768        # (u, v) pairs per scorer/pair-feature chunk
+  amp: true
+  subsample_seed: 0
+
+groups:
+  low_history_threshold: 5
+
+edgebank:
+  time_window_ratio: 0.15  # TGB EdgeBankPredictor default
