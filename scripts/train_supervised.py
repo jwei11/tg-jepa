@@ -1,0 +1,40 @@
+"""Supervised training (setup A, or fine-tune stage of B/C/D).
+
+python scripts/train_supervised.py --config configs/wiki.yaml --seed 0 \
+    [--setup-name A_scratch] [--init-encoder ckpt.pt] [--freeze-encoder] [--set key=value ...]
+"""
+import argparse
+
+from tgjepa.data.datasets import load_dataset
+from tgjepa.train.supervised import train_supervised
+from tgjepa.utils import apply_overrides, load_config
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--setup-name", default=None)
+    ap.add_argument("--init-encoder", default=None, help="checkpoint whose 'encoder' state dict initialises the encoder")
+    ap.add_argument("--freeze-encoder", action="store_true", help="train only the scorer")
+    ap.add_argument("--set", nargs="*", default=[], help="dotted overrides, e.g. scorer.pair_feats=true")
+    ap.add_argument("--no-progress", action="store_true")
+    args = ap.parse_args()
+
+    cfg = apply_overrides(load_config(args.config), args.set)
+    if args.seed is not None:
+        cfg["seed"] = args.seed
+    if args.setup_name:
+        cfg["setup_name"] = args.setup_name
+    if args.init_encoder:
+        cfg["init_encoder"] = args.init_encoder
+    if args.freeze_encoder:
+        cfg["freeze_encoder"] = True
+
+    data = load_dataset(cfg["dataset"], root=cfg.get("data_root", "data"))
+    log = train_supervised(cfg, data, progress=not args.no_progress)
+    print("best epoch", log["best_epoch"], "of", log["epochs_run"])
+
+
+if __name__ == "__main__":
+    main()
