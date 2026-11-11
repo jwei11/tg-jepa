@@ -6,9 +6,11 @@ setup_name: A_scratch
 seed: 0
 device: cuda
 
-# forward-compat hooks for setups B/C/D (fine-tune stage); null/false = setup A
-init_encoder: null         # path to a ckpt with an "encoder" state dict
-freeze_encoder: false
+# fine-tune stage of setups B/C/D; null/false = setup A
+init_encoder: null         # path to a pretraining ckpt (scripts/pretrain.py), loaded strictly
+init_encoder_key: encoder  # which state dict to load: encoder (context) | target_encoder (EMA)
+freeze_encoder: false      # C: encoder frozen (no grad, not in optimizer, always eval mode)
+allow_incomplete_pretrain: false  # true: accept a pretraining ckpt with completed=false/absent (warns)
 
 model:
   d: 172
@@ -35,7 +37,7 @@ train:
   val_max_events: 2000     # fixed-seed val subsample for early stopping; final eval is full
   amp: true
   grad_clip: null
-  max_minutes: 30          # wall-clock training budget per run (final eval excluded)
+  max_minutes: null        # optional wall-clock cap per run (final eval excluded); null = epochs + early stopping only
 
 eval:
   batch_events: 100        # positive events per evaluation batch
@@ -46,6 +48,31 @@ eval:
 
 groups:
   low_history_threshold: 5
+
+# self-supervised pretraining (scripts/pretrain.py); uses the `model` section for the encoder
+pretrain:
+  loss: cosine             # cosine = JEPA (B/C) | infonce = CPC-style control (D)
+  horizons: [1, 2, 4, 8]   # j-th future event (time >= anchor time) of the anchor node
+  epochs: 30
+  batch_size: 200          # training events per step (= 2x anchors)
+  lr: 1.0e-4               # AdamW, linear warmup then cosine decay to 0
+  warmup_epochs: 1
+  weight_decay: 0.01
+  ema_start: 0.996         # target-encoder momentum, cosine schedule -> 1.0 over the run
+  temperature: 0.1         # infonce only
+  var_weight: 0.0          # VICReg-style std hinge on context z; collapse fallback only
+  grad_clip: null
+  amp: true
+  max_minutes: null        # optional wall-clock cap; truncates the LR/EMA schedules (ckpt completed=false)
+  probe_size: 4096         # fixed (node, time) probe set from train events for collapse metrics
+  probe_seed: 0
+
+predictor:
+  type: transformer        # transformer | mlp (ablation)
+  d_pred: 96
+  n_layers: 2              # 2 or 4
+  n_heads: 4
+  dropout: 0.0
 
 edgebank:
   time_window_ratio: 0.15  # TGB EdgeBankPredictor default

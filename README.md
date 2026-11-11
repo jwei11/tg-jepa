@@ -1,20 +1,24 @@
-# TG-JEPA (baseline stage)
+# TG-JEPA
 
 Does JEPA-style self-supervised pretraining of a temporal-graph history encoder improve
 future link prediction (TGB, MRR against official negatives) over training the same
 backbone from scratch, especially on new node pairs and low-history nodes?
-This repo currently has the baseline stage: data layer, EdgeBank, the per-node
-`HistoryEncoder` + `LinkScorer`, supervised training (setup A), grouped evaluation,
-and aggregation.
+This repo has the data layer, EdgeBank, the per-node `HistoryEncoder` + `LinkScorer`,
+supervised training (setup A), grouped evaluation, aggregation, and self-supervised
+pretraining (JEPA for setups B/C, CPC-style InfoNCE control for D).
 
-## Setup (Windows, Python 3.10, CUDA 12.x driver)
+## Setup (Python 3.10, CUDA 12.x driver; Linux or Windows)
 
 ```bash
 python -m venv .venv
-.venv/Scripts/python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
-.venv/Scripts/python -m pip install -e .[dev]
-.venv/Scripts/python -m pytest -q          # fast, synthetic data, no downloads
+source .venv/bin/activate                 # Windows (Git Bash): source .venv/Scripts/activate
+python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+python -m pip install -e .[dev]
+python -m pytest -q                       # fast, synthetic data, no downloads
 ```
+
+All commands below assume the activated venv and the repo root as working directory
+(every path is relative). Developed on Windows with one 8 GB RTX 2070 SUPER.
 
 Datasets are downloaded by py-tgb on first use into `data/` (git-ignored).
 Names: `tgbl-wiki-v2` (py-tgb serves it as `tgbl-wiki`, version 2) and `tgbl-uci`.
@@ -31,10 +35,13 @@ python scripts/edgebank_tgb_reference.py --config configs/wiki.yaml
 python scripts/train_supervised.py --config configs/wiki.yaml --seed 0 --setup-name A_scratch
 python scripts/train_supervised.py --config configs/wiki.yaml --seed 0 --setup-name A_scratch_pairfeats \
     --set scorer.pair_feats=true
-# any config key can be overridden: --set model.L=64 train.max_minutes=20 ...
+# any config key can be overridden: --set model.L=64 train.lr=3e-4 ...
+# train.max_minutes (default null) optionally caps wall-clock time; summarize.py flags runs it stopped (!T)
 
 # Aggregate: markdown table per dataset, mean ± 95% t-CI over seeds
 python scripts/summarize.py            # --split val for validation numbers
+# paired per-seed deltas vs a reference setup (mean ± 95% t-CI over common seeds)
+python scripts/summarize.py --delta A_scratch_pairfeats --ref A_scratch
 ```
 
 Configs: `configs/base.yaml` holds all defaults; `configs/<dataset>.yaml` overrides it.
@@ -51,6 +58,14 @@ runs/<dataset>/<setup_name>/seed<k>/
   groups_{val,test}.npz   global event_idx + boolean group labels, aligned with rr_*.npy
   ckpt.pt            {"encoder": state_dict, "scorer": state_dict, "config": ..., "epoch", "val_mrr"}
 ```
+
+Starting a run deletes the previous run's result files in its dir (`metrics.json`, `ckpt.pt`,
+`rr_*.npy`, `groups_*.npz`; for pretraining `ckpt.pt`, `metrics.json`) before writing the new
+`config.yaml`, so a crashed rerun never leaves old results next to a new config. Checkpoints are
+written atomically (temp file + `os.replace`). `summarize.py` skips seed dirs not named `seed<int>`,
+lists the seeds behind every row, flags runs stopped by the time budget (!T), fine-tuned from an
+incomplete pretraining checkpoint (!I) or from a different pretrain seed (!S), and warns when a
+`--delta` setup and the reference cover different seeds.
 
 Deltas/CIs between setups are meant to be computed offline from `rr_*.npy` (same event order
 for every setup).
@@ -73,17 +88,64 @@ for every setup).
   `edgebank_tgb_reference.py` gives the leaderboard values with `--bs 200`, and with `--bs 1` it
   matches `run_edgebank.py` to 4 decimals.
 
-## Next: pretraining
+## Pretraining (setups B, C, D)
 
-The hooks for setups B/C/D are in place:
-- `--init-encoder <ckpt>` loads only the `encoder` state dict (from a pretraining checkpoint
-  saved with the same `{"encoder": ...}` key), then fine-tunes encoder + scorer (B, D).
-- `--freeze-encoder` trains only the scorer on top of a frozen encoder (C).
-- `HistoryEncoder.forward` returns per-token outputs `tokens (N, 1+L, d)` + `mask`, which the
-  JEPA predictor will consume; the encoder holds no data (the `HistoryIndex` is a forward
-  argument, and `HistoryIndex.__deepcopy__` returns itself), so `copy.deepcopy(encoder)` gives an
-  EMA target encoder without duplicating the index.
-- Future-event targets: the j-th event of node u after time t is CSR slot
-  `searchsorted(key, u*T + (t - t0), side="right") + j` (valid while `< ptr[u+1]`), i.e. a constant
-  offset from the same search used by `query`; restrict to training-period events by checking that
-  slot's time/edge index. See the docstring in `history.py`.
+`scripts/pretrain.py` (`tgjepa/train/pretrain.py`; config sections `pretrain`, `predictor`).
+Each training event (u, v, t) gives anchors (u, t) and (v, t). Context = H_anchor(t) through the
+context encoder + predictor (`tgjepa/models/predictor.py`) -> one prediction per horizon
+j in `pretrain.horizons`. Target = pooled z of the EMA target encoder on H_p(t_j), where p, t_j are
+partner/time of the anchor's j-th event with time >= t (`HistoryIndex.future`; j=1 is the anchor
+event itself or a same-timestamp sibling), restricted to training-period events (train events are
+asserted to be the first chronological block). `pretrain.loss=cosine` (JEPA) or `infonce`
+(CPC control: same anchors/targets/predictor, positives vs all other valid targets in the batch,
+same-partner-node targets masked). No label-based selection: the final `ckpt.pt` is the result.
+
+Pretrain run dir: `config.yaml`, `metrics.json` (per epoch: loss, valid-target fraction per
+horizon, collapse metrics on a fixed probe set -- context RankMe / mean per-dim std / mean pairwise
+cosine, target RankMe -- epoch time), `ckpt.pt` = `{encoder, target_encoder, predictor, config, epoch,
+completed}` (saved every epoch; `completed` is true only after the last epoch).
+Fine-tuning loads `encoder` (context encoder) strictly; `--init-encoder-key target_encoder` loads the
+EMA encoder instead. `--freeze-encoder`: no grad, not in the optimizer, locked in eval mode.
+Loading fails if the checkpoint is not `completed` (or has no such flag) unless
+`--allow-incomplete-pretrain` is given (then it warns), and always fails if the checkpoint's `model`
+config differs from the fine-tune run's in any key (L, num_heads, dropout, ... do not change tensor
+shapes). The fine-tune `metrics.json` records `pretrain_completed`, `pretrain_epoch`, `pretrain_seed`.
+InfoNCE additionally masks pairs of targets whose partners both have an empty history at the target
+time (identical CLS-only embeddings).
+
+Full sweep, bash, from the repo root (fine-tune seed k uses pretrain seed k; the
+pretrain checkpoint is shared by the pair_feats on/off runs). Re-running setup A on the same
+machine keeps the paired A-vs-B/C/D deltas free of hardware/software differences.
+
+```bash
+set -e   # a failed step stops the sweep
+CFG=configs/wiki.yaml
+P=runs/tgbl-wiki-v2
+for k in 0 1 2 3 4; do
+  # A: scratch (reference)
+  python scripts/train_supervised.py --config $CFG --seed $k --setup-name A_scratch --no-progress
+  python scripts/train_supervised.py --config $CFG --seed $k --setup-name A_scratch_pairfeats --set scorer.pair_feats=true --no-progress
+  # pretraining
+  python scripts/pretrain.py --config $CFG --seed $k --setup-name pretrain_jepa --no-progress
+  python scripts/pretrain.py --config $CFG --seed $k --setup-name pretrain_cpc --set pretrain.loss=infonce --no-progress
+  # B: JEPA -> fine-tune
+  python scripts/train_supervised.py --config $CFG --seed $k --setup-name B_jepa_ft --init-encoder $P/pretrain_jepa/seed$k/ckpt.pt --no-progress
+  python scripts/train_supervised.py --config $CFG --seed $k --setup-name B_jepa_ft_pairfeats --init-encoder $P/pretrain_jepa/seed$k/ckpt.pt --set scorer.pair_feats=true --no-progress
+  # C: JEPA -> frozen encoder, scorer only
+  python scripts/train_supervised.py --config $CFG --seed $k --setup-name C_jepa_frozen --init-encoder $P/pretrain_jepa/seed$k/ckpt.pt --freeze-encoder --no-progress
+  python scripts/train_supervised.py --config $CFG --seed $k --setup-name C_jepa_frozen_pairfeats --init-encoder $P/pretrain_jepa/seed$k/ckpt.pt --freeze-encoder --set scorer.pair_feats=true --no-progress
+  # D: CPC (InfoNCE) -> fine-tune
+  python scripts/train_supervised.py --config $CFG --seed $k --setup-name D_cpc_ft --init-encoder $P/pretrain_cpc/seed$k/ckpt.pt --no-progress
+  python scripts/train_supervised.py --config $CFG --seed $k --setup-name D_cpc_ft_pairfeats --init-encoder $P/pretrain_cpc/seed$k/ckpt.pt --set scorer.pair_feats=true --no-progress
+done
+
+python scripts/summarize.py --delta B_jepa_ft C_jepa_frozen D_cpc_ft --ref A_scratch
+python scripts/summarize.py --delta B_jepa_ft_pairfeats C_jepa_frozen_pairfeats D_cpc_ft_pairfeats --ref A_scratch_pairfeats
+```
+
+Optional variants: `--init-encoder-key target_encoder` (fine-tune from the EMA encoder),
+`--set predictor.type=mlp` or `predictor.n_layers=4` (predictor ablations), `pretrain.var_weight=0.1`
+(collapse fallback; off by default). Pretraining on wiki took ~28 s/epoch (~15 min for 30 epochs)
+on the 2070 SUPER. `pretrain.max_minutes` (default null = no cap) optionally caps wall-clock time;
+a capped run stops before the LR/EMA schedules finish, leaves `completed: false`, and fine-tuning from
+it then needs `--allow-incomplete-pretrain`.
