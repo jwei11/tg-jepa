@@ -22,19 +22,61 @@ from ..data.groups import compute_groups
 from ..data.history import HistoryIndex
 from ..eval.evaluate import evaluate
 from ..models.link_model import LinkPredModel
-from ..utils import make_run_dir, save_config, save_json, seed_everything
+from ..models.ssl import lock_eval
+from ..utils import clear_run_outputs, make_run_dir, save_config, save_json, seed_everything, torch_save_atomic
+
+# result files of a supervised run; removed at the start of a (re)run in the same dir
+RUN_OUTPUTS = ["metrics.json", "ckpt.pt", "ckpt.pt.tmp", "rr_*.npy", "groups_*.npz"]
 
 
-def load_encoder_weights(model: LinkPredModel, path: str) -> None:
+def check_model_config(ck_model: dict, model_cfg: dict, path) -> None:
+    """Raise if the checkpoint's model config differs from the fine-tune run's in any key.
+
+    L, num_heads, dropout, ... do not change tensor shapes, so a strict state-dict load
+    cannot catch them.
+    """
+    diff = [
+        f"{k}: ckpt={ck_model.get(k, '<missing>')!r} run={model_cfg.get(k, '<missing>')!r}"
+        for k in sorted(set(ck_model) | set(model_cfg))
+        if k not in ck_model or k not in model_cfg or ck_model[k] != model_cfg[k]
+    ]
+    if diff:
+        raise ValueError(f"[init-encoder] model config of {path} differs from this run's: " + "; ".join(diff))
+
+
+def load_encoder_weights(
+    model: LinkPredModel, path: str, key: str = "encoder", model_cfg: dict | None = None, allow_incomplete: bool = False
+) -> dict:
+    """Strict load of ck[key] into model.encoder; any missing/unexpected key or shape mismatch raises.
+
+    Also raises when the checkpoint is not a completed pretraining run (``completed`` false or
+    absent) unless ``allow_incomplete``, and (with ``model_cfg``) when its stored model config
+    differs from ``model_cfg``. Returns {pretrain_completed, pretrain_epoch, pretrain_seed}.
+    """
     ck = torch.load(path, map_location="cpu", weights_only=False)
-    sd = ck["encoder"] if isinstance(ck, dict) and "encoder" in ck else ck
-    missing, unexpected = model.encoder.load_state_dict(sd, strict=False)
-    if missing or unexpected:
-        print(f"[init-encoder] missing={missing} unexpected={unexpected}")
+    if not isinstance(ck, dict) or key not in ck:
+        raise KeyError(f"[init-encoder] {path} has no {key!r} state dict (keys: {list(ck) if isinstance(ck, dict) else type(ck)})")
+    completed = ck.get("completed")
+    if completed is not True:
+        what = "has no 'completed' flag (not written by pretrain.py)" if completed is None else f"is incomplete (epoch {ck.get('epoch')})"
+        if not allow_incomplete:
+            raise RuntimeError(f"[init-encoder] pretraining checkpoint {path} {what}; pass --allow-incomplete-pretrain to use it anyway")
+        print(f"[warn] [init-encoder] pretraining checkpoint {path} {what}; loading it because allow_incomplete_pretrain is set", flush=True)
+    ck_cfg = ck.get("config") if isinstance(ck.get("config"), dict) else {}
+    if model_cfg is not None:
+        if "model" in ck_cfg:
+            check_model_config(ck_cfg["model"], model_cfg, path)
+        elif not allow_incomplete:
+            raise KeyError(f"[init-encoder] {path} stores no model config to compare against")
+        else:
+            print(f"[warn] [init-encoder] {path} stores no model config; cannot verify it matches this run", flush=True)
+    model.encoder.load_state_dict(ck[key], strict=True)
+    print(f"[init-encoder] loaded {key!r} from {path}", flush=True)
+    return {"pretrain_completed": completed, "pretrain_epoch": ck.get("epoch"), "pretrain_seed": ck_cfg.get("seed")}
 
 
 def save_checkpoint(model: LinkPredModel, cfg: dict, path: Path, **extra) -> None:
-    torch.save(
+    torch_save_atomic(
         {"encoder": model.encoder.state_dict(), "scorer": model.scorer.state_dict(), "config": cfg, **extra},
         path,
     )
@@ -76,6 +118,7 @@ def train_supervised(
         run_dir = make_run_dir(cfg.get("runs_root", "runs"), data.name, cfg["setup_name"], seed)
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
+    clear_run_outputs(run_dir, RUN_OUTPUTS)
     save_config(cfg, run_dir / "config.yaml")
 
     if hist is None:
@@ -85,12 +128,22 @@ def train_supervised(
         groups = compute_groups(data.src, data.dst, data.t, data.num_nodes, hist, cfg["groups"]["low_history_threshold"])
 
     model = LinkPredModel.from_config(cfg, data.num_nodes, hist.edge_dim).to(device)
+    pre_info = {}
     if cfg.get("init_encoder"):
-        load_encoder_weights(model, cfg["init_encoder"])
+        pre_info = load_encoder_weights(
+            model,
+            cfg["init_encoder"],
+            cfg.get("init_encoder_key", "encoder"),
+            model_cfg=cfg["model"],
+            allow_incomplete=bool(cfg.get("allow_incomplete_pretrain", False)),
+        )
     freeze = bool(cfg.get("freeze_encoder", False))
     if freeze:
+        if not cfg.get("init_encoder"):
+            print("[warn] --freeze-encoder without --init-encoder: training a scorer on a random encoder", flush=True)
         for p in model.encoder.parameters():
             p.requires_grad_(False)
+        lock_eval(model.encoder)  # dropout off even when model.train() is called
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.Adam(params, lr=float(tc["lr"]), weight_decay=float(tc.get("weight_decay", 0.0)))
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
@@ -104,7 +157,16 @@ def train_supervised(
     gen = torch.Generator(device=device)
     gen.manual_seed(seed)
 
-    log = {"dataset": data.name, "setup_name": cfg["setup_name"], "seed": seed, "epochs": []}
+    log = {
+        "dataset": data.name,
+        "setup_name": cfg["setup_name"],
+        "seed": seed,
+        "init_encoder": cfg.get("init_encoder"),
+        "init_encoder_key": cfg.get("init_encoder_key", "encoder") if cfg.get("init_encoder") else None,
+        "freeze_encoder": freeze,
+        **pre_info,  # pretrain_completed / pretrain_epoch / pretrain_seed when fine-tuning
+        "epochs": [],
+    }
     best = {"val_mrr": -1.0, "epoch": -1, "state": None}
     bad = 0
     t_start = time.time()

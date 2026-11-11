@@ -17,10 +17,11 @@ the first CSR slot of u with time >= t, so slots ``ptr[u] .. pos-1`` are exactly
 events of u with time strictly less than t. This strictness is the leakage guard:
 the event being predicted and any event sharing its timestamp are never visible.
 
-Forward-compat (not implemented): the j-th event of u *after* time t is CSR slot
-``searchsorted(key, u*(T+2) + (t - t0), side='right') + j`` (valid while it is
-< ptr[u+1]); restricting to training-period events is an extra check on
-``edge_idx`` / ``time`` of that slot.
+Future lookup (JEPA targets): ``future`` returns, for horizon j >= 1, CSR slot
+``pos + j - 1`` -- the node's j-th event with time >= t, i.e. j=1 is the first event
+NOT visible to ``query`` at the same (u, t) (for an anchor event: the event itself or
+a same-timestamp sibling). Valid while < ptr[u+1] and, optionally, while the slot's
+edge_idx < max_edge_idx (restricts targets to training-period events).
 """
 from __future__ import annotations
 
@@ -136,3 +137,27 @@ class HistoryIndex:
             neighbor = edge_idx = role = ev_t = torch.zeros_like(idx)
         delta_t = torch.where(valid, times.unsqueeze(1) - ev_t, 0)
         return neighbor, delta_t, edge_idx, role, valid
+
+    def future(self, nodes: torch.Tensor, times: torch.Tensor, horizons, max_edge_idx: int | None = None):
+        """j-th event of each node with time >= query time, for j in ``horizons`` (all >= 1).
+
+        Returns (partner, time, valid), each (N, H). Slot = pos + j - 1 with ``pos`` the
+        same search-left position ``query`` uses, so j=1 is never in ``query``'s history.
+        Invalid when the slot runs past the node's segment or its edge_idx >= max_edge_idx.
+        """
+        h = torch.as_tensor(list(horizons), dtype=torch.long, device=self.device)
+        assert h.numel() > 0 and bool((h >= 1).all()), "horizons must be >= 1"
+        nodes, pos, _ = self._search(nodes, times)
+        N, H = nodes.numel(), h.numel()
+        if N == 0 or self.key.numel() == 0:
+            z = torch.zeros(N, H, dtype=torch.long, device=self.device)
+            return z, z.clone(), z.bool()
+        end = self.ptr[nodes + 1]
+        idx = pos.unsqueeze(1) + h.unsqueeze(0) - 1
+        valid = idx < end.unsqueeze(1)
+        idx_c = idx.clamp_max(self.key.numel() - 1)
+        if max_edge_idx is not None:
+            valid = valid & (self.edge_idx[idx_c] < int(max_edge_idx))
+        partner = torch.where(valid, self.neighbor[idx_c], 0)
+        ev_t = torch.where(valid, self.time[idx_c], 0)
+        return partner, ev_t, valid
