@@ -38,6 +38,9 @@ train:
   amp: true
   grad_clip: null
   max_minutes: null        # optional wall-clock cap per run (final eval excluded); null = epochs + early stopping only
+  train_frac: null         # fraction of training events used as supervised positives (fixed-seed subsample,
+                           # chronological order kept); null = all. Histories and pretraining are unaffected.
+  train_frac_seed: 0       # seed of that subsample (independent of the run seed: same subset for every run)
 
 eval:
   batch_events: 100        # positive events per evaluation batch
