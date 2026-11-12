@@ -39,7 +39,7 @@ failed and its dependents are blocked.
 Usage, from the repo root (Modal CLI; GPU type and packing are read from the environment at launch):
   TGJEPA_GPU=L40S modal run scripts/modal_sweep.py::tests
   modal run scripts/modal_sweep.py::prepare --datasets tgbl-wiki-v2,tgbl-uci,GoogleLocal
-  TGJEPA_GPU=L40S TGJEPA_PER_GPU=3 modal run --detach scripts/modal_sweep.py::launch --plan sweeps/main.json
+  TGJEPA_GPU=L40S modal run --detach scripts/modal_sweep.py::launch --plan sweeps/main_all.json  # returns at once
   modal run scripts/modal_sweep.py::status --launch-id <id>
   modal run scripts/modal_sweep.py::summarize --args "--delta B_jepa_ft C_jepa_frozen D_cpc_ft --ref A_scratch"
   modal run scripts/modal_sweep.py::report      # scripts/collect_report.py -> /vol/reports/report_<time>.md
@@ -543,6 +543,15 @@ def orchestrate(plan: dict, launch_id: str, force: bool = False, max_tries: int 
                     continue
             elif n_cpu >= 8:
                 continue
+            try:  # a live lease (e.g. a run started by an earlier, dead orchestrator): wait for it instead
+                cur = claims.get(rd)
+            except Exception:  # noqa: BLE001
+                cur = None
+            if isinstance(cur, dict) and time.time() - cur.get("hb", 0) < LEASE_STALE_S:
+                if not_before.get(rd, 0) == 0:
+                    event(ev="wait_live_lease", run_dir=rd, holder=cur.get("uid"))
+                not_before[rd] = time.time() + 120
+                continue
             tries[rd] += 1
             job = dict(jobs[rd], uid=f"{launch_id}:{nonce}:{rd}:{tries[rd]}")
             try:
@@ -765,13 +774,11 @@ def launch(plan: str, force: bool = False, launch_id: str = ""):
     lid = launch_id or f"{time.strftime('%Y%m%d-%H%M%S')}-{p.get('name', Path(plan).stem)}"
     print(f"launch {lid}: {len(p['jobs'])} jobs, commit {COMMIT[:10]} (code {CODE_COMMIT[:10]}, env {ENV_KEY}), "
           f"gpu {GPU} x{PER_GPU}/GPU, max {MAX_GPUS} GPUs, large cap {LARGE_CAP}", flush=True)
-    res = orchestrate.remote(p, lid, force)
-    counts = {}
-    for s in res["state"].values():
-        counts[s] = counts.get(s, 0) + 1
-    print(f"launch {lid} finished: {counts}")
-    for rd, r in res["results"].items():
-        print(f"  {rd}: {r.get('state')} exit={r.get('exit_code')} wall={r.get('wall_minutes')} min")
+    # spawn, do not wait: the scheduler must not depend on this client staying connected (with --detach the app
+    # keeps running until its calls finish). Progress: `status --launch-id`, or /vol/logs/launches/<id>/.
+    fc = orchestrate.spawn(p, lid, force)
+    print(f"launch {lid}: orchestrator spawned (call {fc.object_id}); follow with "
+          f"`modal run scripts/modal_sweep.py::status --launch-id {lid}`", flush=True)
 
 
 @app.local_entrypoint()
