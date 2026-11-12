@@ -395,3 +395,29 @@ def test_empty_history_targets_identical():
     assert bool((h.num_past_events(nodes, times) == 0).all())
     z = enc(h, nodes, times)["z"]
     assert torch.equal(z[0], z[1]) and torch.equal(z[0], z[4])
+
+
+def test_use_edge_feat_false_drops_edge_features(tmp_path):
+    """use_edge_feat: false -> neither pretraining nor fine-tuning sees edge features, and a fine-tune loads the
+    matching pretraining checkpoint strictly; the default keeps them."""
+    import tgjepa.train.supervised as sup
+    from tgjepa.data.datasets import edge_features_for
+    from tgjepa.train.pretrain import pretrain
+
+    data = synthetic_data(num_events=300, edge_dim=4)
+    assert edge_features_for({}, data) is data.edge_feat
+    assert edge_features_for({"use_edge_feat": False}, data) is None
+    pcfg = _pretrain_cfg(["use_edge_feat=false", "pretrain.epochs=1"])
+    pretrain(pcfg, data, run_dir=tmp_path / "pre", progress=False)
+    ck = torch.load(tmp_path / "pre" / "ckpt.pt", weights_only=False)
+    m = pcfg["model"]
+    assert ck["encoder"]["in_proj.weight"].shape[1] == m["id_dim"] + m["d_time"] + m["role_dim"]  # no edge columns
+    ft = sup.train_supervised(
+        _pretrain_cfg(["use_edge_feat=false", f"init_encoder={(tmp_path / 'pre' / 'ckpt.pt').as_posix()}", "train.epochs=1"]),
+        data, run_dir=tmp_path / "ft", progress=False)
+    assert ft["pretrain_completed"] is True
+    ck2 = torch.load(tmp_path / "ft" / "ckpt.pt", weights_only=False)
+    assert ck2["encoder"]["in_proj.weight"].shape[1] == m["id_dim"] + m["d_time"] + m["role_dim"]
+    sup.train_supervised(_pretrain_cfg(["train.epochs=1"]), data, run_dir=tmp_path / "with", progress=False)
+    ck3 = torch.load(tmp_path / "with" / "ckpt.pt", weights_only=False)
+    assert ck3["encoder"]["in_proj.weight"].shape[1] == m["id_dim"] + 4 + m["d_time"] + m["role_dim"]

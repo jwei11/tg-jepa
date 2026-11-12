@@ -1,1 +1,4 @@
 dataset: tgbl-uci
+# py-tgb's tgbl-uci `msg` is the event index (1..59835), not a feature: fed raw, it dominates every history token
+# (encoder outputs degenerate at initialisation, RankMe ~3 of 172). Do not use it.
+use_edge_feat: false

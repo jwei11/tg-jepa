@@ -17,7 +17,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from ..data.datasets import TGData
+from ..data.datasets import TGData, edge_features_for
 from ..data.groups import compute_groups
 from ..data.history import HistoryIndex
 from ..eval.evaluate import evaluate
@@ -144,7 +144,7 @@ def train_supervised(
     save_config(cfg, run_dir / "config.yaml")
 
     if hist is None:
-        hist = HistoryIndex(data.src, data.dst, data.t, data.num_nodes, data.edge_feat)
+        hist = HistoryIndex(data.src, data.dst, data.t, data.num_nodes, edge_features_for(cfg, data))
     hist.to(device)
     if groups is None:
         groups = compute_groups(data.src, data.dst, data.t, data.num_nodes, hist, cfg["groups"]["low_history_threshold"])
