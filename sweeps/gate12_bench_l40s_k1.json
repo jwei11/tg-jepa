@@ -1,0 +1,77 @@
+{
+ "name": "gate12_bench_l40s_k1",
+ "jobs": [
+  {
+   "run_dir": "runs/tgbl-wiki-v2/edgebank_unlimited/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/edgebank_unlimited/seed0",
+    "runs/tgbl-wiki-v2/edgebank_tw/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/run_edgebank.py",
+    "--config",
+    "configs/wiki.yaml"
+   ],
+   "deps": [],
+   "priority": 9
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/edgebank_tgb_reference_bs1/seed0",
+   "outputs": [],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "cpu",
+   "argv": [
+    "python",
+    "scripts/edgebank_tgb_reference.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--bs",
+    "1"
+   ],
+   "deps": [],
+   "priority": 9
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/edgebank_tgb_reference_bs200/seed0",
+   "outputs": [],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "cpu",
+   "argv": [
+    "python",
+    "scripts/edgebank_tgb_reference.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--bs",
+    "200"
+   ],
+   "deps": [],
+   "priority": 9
+  },
+  {
+   "run_dir": "runs_bench/l40s_k1/tgbl-wiki-v2/A_scratch/seed0",
+   "outputs": [
+    "runs_bench/l40s_k1/tgbl-wiki-v2/A_scratch/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_bench/l40s_k1",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 1
+  }
+ ]
+}
