@@ -1,0 +1,75 @@
+{
+ "name": "bench_wiki_l40s_k3",
+ "jobs": [
+  {
+   "run_dir": "runs_bench/l40s_k3/tgbl-wiki-v2/A_scratch/seed0",
+   "outputs": [
+    "runs_bench/l40s_k3/tgbl-wiki-v2/A_scratch/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_bench/l40s_k3",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 1
+  },
+  {
+   "run_dir": "runs_bench/l40s_k3/tgbl-wiki-v2/A_scratch_pairfeats/seed0",
+   "outputs": [
+    "runs_bench/l40s_k3/tgbl-wiki-v2/A_scratch_pairfeats/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "A_scratch_pairfeats",
+    "--set",
+    "scorer.pair_feats=true",
+    "runs_root=runs_bench/l40s_k3",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 1
+  },
+  {
+   "run_dir": "runs_bench/l40s_k3/tgbl-wiki-v2/pretrain_jepa/seed0",
+   "outputs": [
+    "runs_bench/l40s_k3/tgbl-wiki-v2/pretrain_jepa/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "pretrain_jepa",
+    "--set",
+    "runs_root=runs_bench/l40s_k3",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 2
+  }
+ ]
+}
