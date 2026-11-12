@@ -104,6 +104,10 @@ def _tgb_root(root: str | Path) -> str:
 
 
 def load_dataset(name: str, root: str | Path = "data", load_negatives: bool = True) -> TGData:
+    from .tgbseq import TGBSEQ, load_tgbseq
+
+    if name in TGBSEQ:  # TGB-Seq (e.g. GoogleLocal): own files, official split + test negatives
+        return load_tgbseq(name, root, load_negatives)
     tgb_name = TGB_NAME.get(name, name)
     root = _tgb_root(root)
     t0 = time.time()
