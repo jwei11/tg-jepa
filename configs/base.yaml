@@ -5,6 +5,7 @@ runs_root: runs
 setup_name: A_scratch
 seed: 0
 device: cuda
+use_edge_feat: true       # false: the encoder ignores the dataset's edge features (see configs/uci.yaml)
 
 # fine-tune stage of setups B/C/D; null/false = setup A
 init_encoder: null         # path to a pretraining ckpt (scripts/pretrain.py), loaded strictly

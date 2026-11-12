@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from ..data.datasets import TGData
+from ..data.datasets import TGData, edge_features_for
 from ..data.history import HistoryIndex
 from ..models.encoder import HistoryEncoder
 from ..models.predictor import build_predictor
@@ -117,7 +117,7 @@ def pretrain(cfg: dict, data: TGData, hist: HistoryIndex | None = None, run_dir=
     save_config(cfg, run_dir / "config.yaml")
 
     if hist is None:
-        hist = HistoryIndex(data.src, data.dst, data.t, data.num_nodes, data.edge_feat)
+        hist = HistoryIndex(data.src, data.dst, data.t, data.num_nodes, edge_features_for(cfg, data))
     hist.to(device)
     n_train = train_period_cut(data)
 
