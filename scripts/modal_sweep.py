@@ -42,6 +42,8 @@ Usage, from the repo root (Modal CLI; GPU type and packing are read from the env
   TGJEPA_GPU=L40S TGJEPA_PER_GPU=3 modal run --detach scripts/modal_sweep.py::launch --plan sweeps/main.json
   modal run scripts/modal_sweep.py::status --launch-id <id>
   modal run scripts/modal_sweep.py::summarize --args "--delta B_jepa_ft C_jepa_frozen D_cpc_ft --ref A_scratch"
+  modal run scripts/modal_sweep.py::report      # scripts/collect_report.py -> /vol/reports/report_<time>.md
+  modal run scripts/modal_sweep.py::archive     # runs/ + logs/ -> /vol/archives/*.tar.gz (no checkpoints)
 """
 from __future__ import annotations
 
@@ -91,7 +93,7 @@ ENV_KEY = hashlib.sha256(json.dumps([PYTHON, TORCH, PINS, GPU]).encode()).hexdig
 # launcher-only commits do not invalidate finished runs (the launcher's own hash is recorded per run).
 CODE_PATHS = ["tgjepa", "configs", "pyproject.toml", "scripts/train_supervised.py", "scripts/pretrain.py",
               "scripts/run_edgebank.py", "scripts/edgebank_tgb_reference.py", "scripts/summarize.py"]
-GUARDED = CODE_PATHS + ["tests", "sweeps", "scripts/modal_sweep.py", "scripts/sweep_plan.py"]
+GUARDED = CODE_PATHS + ["tests", "sweeps", "scripts/modal_sweep.py", "scripts/sweep_plan.py", "scripts/collect_report.py"]
 
 
 def _local_source() -> tuple[str, str, Path | None, str]:
@@ -700,6 +702,41 @@ def run_summarize(args: list[str]) -> str:
     return r.stdout + r.stderr
 
 
+@app.function(cpu=2.0, memory=8192, volumes={str(VOL_MOUNT): vol}, timeout=3600)
+def run_report(datasets: list[str]) -> str:
+    _reload()
+    r = subprocess.run([sys.executable, "scripts/collect_report.py", "--runs", str(VOL_MOUNT / "runs"), "--logs",
+                        str(LOGS), "--datasets", *datasets], cwd=REPO, capture_output=True, text=True)
+    out = r.stdout + r.stderr
+    with VOL_LOCK:
+        (VOL_MOUNT / "reports").mkdir(exist_ok=True)
+        (VOL_MOUNT / "reports" / f"report_{time.strftime('%Y%m%d-%H%M%S')}.md").write_text(out)
+        _commit()
+    return out
+
+
+@app.function(cpu=4.0, memory=8192, volumes={str(VOL_MOUNT): vol}, timeout=6 * 3600)
+def make_archive(with_ckpt: bool = False) -> dict:
+    """runs/ + logs/ as a tar.gz under /vol/archives (checkpoints excluded unless with_ckpt)."""
+    import tarfile
+
+    _reload()
+    name = f"runs_{'with' if with_ckpt else 'no'}_ckpt_{time.strftime('%Y%m%d-%H%M%S')}.tar.gz"
+    local = Path("/tmp") / name
+    n = 0
+    with tarfile.open(local, "w:gz") as tar:
+        for top in ["runs", "logs"]:
+            for f in sorted((VOL_MOUNT / top).rglob("*")):
+                if f.is_file() and (with_ckpt or f.name not in ("ckpt.pt", "ckpt.pt.tmp")):
+                    tar.add(f, arcname=str(f.relative_to(VOL_MOUNT)))
+                    n += 1
+    with VOL_LOCK:
+        (VOL_MOUNT / "archives").mkdir(exist_ok=True)
+        shutil.copy(local, VOL_MOUNT / "archives" / name)
+        _commit()
+    return {"archive": f"archives/{name}", "files": n, "bytes": local.stat().st_size}
+
+
 @app.function(cpu=1.0, memory=1024, volumes={str(VOL_MOUNT): vol}, timeout=600)
 def read_status(launch_id: str) -> dict:
     _reload()
@@ -740,6 +777,16 @@ def launch(plan: str, force: bool = False, launch_id: str = ""):
 @app.local_entrypoint()
 def status(launch_id: str):
     print(json.dumps(read_status.remote(launch_id), indent=1))
+
+
+@app.local_entrypoint()
+def report(datasets: str = "tgbl-wiki-v2,tgbl-uci,GoogleLocal"):
+    print(run_report.remote(datasets.split(",")))
+
+
+@app.local_entrypoint()
+def archive(with_ckpt: bool = False):
+    print(make_archive.remote(with_ckpt))
 
 
 @app.local_entrypoint()
