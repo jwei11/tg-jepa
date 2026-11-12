@@ -93,7 +93,7 @@ def test_rejects_wrong_files(fake):
     root, f = fake
     test_file = root / "FakeSeq" / "FakeSeq_test_ns.npy"
     bad = f["test"].copy()
-    bad[0, 0] = bad[0, 1]
+    bad[0, 0] += 1  # a real change (ids are tiny, so copying a neighbour could leave the file identical)
     np.save(test_file, bad)
     with pytest.raises(RuntimeError, match="sha256"):  # checksum catches a modified file
         load_dataset("FakeSeq", root=root)
