@@ -329,7 +329,7 @@ def run_gpu(job: dict, meta: dict) -> dict:
     return _run_job(job, meta)
 
 
-@app.function(gpu=GPU, cpu=8.0, memory=LARGE_MEM_MB, max_containers=MAX_GPUS, ephemeral_disk=200 * 1024, **GPU_KW)
+@app.function(gpu=GPU, cpu=8.0, memory=LARGE_MEM_MB, max_containers=MAX_GPUS, **GPU_KW)
 def run_gpu_large(job: dict, meta: dict) -> dict:
     return _run_job(job, meta)
 
@@ -467,7 +467,7 @@ def orchestrate(plan: dict, launch_id: str, force: bool = False, max_tries: int 
 
 
 # ----------------------------------------------------------------------------- utilities
-@app.function(cpu=8.0, memory=65536, volumes={str(VOL_MOUNT): vol}, timeout=6 * 3600, ephemeral_disk=200 * 1024)
+@app.function(cpu=8.0, memory=65536, volumes={str(VOL_MOUNT): vol}, timeout=6 * 3600)
 def prepare_dataset(dataset: str) -> dict:
     """Download + preprocess one dataset with py-tgb into container-local data/, verify that a second load
     changes no file (loading is read-only), then copy it to /vol/data and commit."""
