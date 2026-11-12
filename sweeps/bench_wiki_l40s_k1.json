@@ -1,10 +1,10 @@
 {
- "name": "bench_wiki_l4_k1",
+ "name": "bench_wiki_l40s_k1",
  "jobs": [
   {
-   "run_dir": "runs_bench/l4_k1/tgbl-wiki-v2/A_scratch/seed0",
+   "run_dir": "runs_bench/l40s_k1/tgbl-wiki-v2/A_scratch/seed0",
    "outputs": [
-    "runs_bench/l4_k1/tgbl-wiki-v2/A_scratch/seed0"
+    "runs_bench/l40s_k1/tgbl-wiki-v2/A_scratch/seed0"
    ],
    "dataset": "tgbl-wiki-v2",
    "kind": "gpu",
@@ -18,7 +18,7 @@
     "--setup-name",
     "A_scratch",
     "--set",
-    "runs_root=runs_bench/l4_k1",
+    "runs_root=runs_bench/l40s_k1",
     "--no-progress"
    ],
    "deps": [],
