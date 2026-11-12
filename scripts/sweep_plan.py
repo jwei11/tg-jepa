@@ -16,7 +16,7 @@ import json
 import re
 from pathlib import Path
 
-LARGE = {"tgbl-review-v2"}  # datasets whose runs get a whole GPU (no packing) and a large-memory container
+LARGE = {"tgbl-review-v2", "GoogleLocal"}  # datasets whose runs get a whole GPU (no packing): long runs on the critical path
 
 
 def dataset_of(config: str) -> str:
@@ -147,6 +147,10 @@ def main_sweep(args) -> list[dict]:
     for k in parse_seeds(args.seeds):
         jobs += seed_jobs(args.config, ds, args.runs_root, k, with_pairfeats=not args.no_pairfeats,
                           priority=args.base_priority)
+    if args.pretrain_priority is not None:
+        for j in jobs:
+            if j["argv"][1] == "scripts/pretrain.py":
+                j["priority"] = args.pretrain_priority
     return jobs
 
 
@@ -163,6 +167,8 @@ def main():
     m.add_argument("--runs-root", default="runs")
     m.add_argument("--seeds", default="0-4")
     m.add_argument("--no-pairfeats", action="store_true")
+    m.add_argument("--pretrain-priority", type=int, default=None,
+                   help="priority of the pretraining runs (default: base + 2); set high to start long pretrains first")
     m.add_argument("--base-priority", type=int, default=100)
     a = sub.add_parser("ablations")
     a.add_argument("--config", required=True)
