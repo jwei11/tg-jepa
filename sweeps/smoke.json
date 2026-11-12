@@ -1,0 +1,41 @@
+{
+ "name": "smoke",
+ "jobs": [
+  {
+   "run_dir": "runs_smoke/tgbl-wiki-v2/edgebank_unlimited/seed0",
+   "outputs": [
+    "runs_smoke/tgbl-wiki-v2/edgebank_unlimited/seed0",
+    "runs_smoke/tgbl-wiki-v2/edgebank_tw/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/run_edgebank.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--set",
+    "runs_root=runs_smoke"
+   ],
+   "deps": [],
+   "priority": 1
+  },
+  {
+   "run_dir": "runs_smoke/tgbl-wiki-v2/dep_check/seed0",
+   "outputs": [
+    "runs_smoke/tgbl-wiki-v2/dep_check/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "cpu",
+   "argv": [
+    "python",
+    "-c",
+    "import json,os; p='runs_smoke/tgbl-wiki-v2/edgebank_unlimited/seed0/metrics.json'; m=json.load(open(p)); os.makedirs('runs_smoke/tgbl-wiki-v2/dep_check/seed0',exist_ok=True); open('runs_smoke/tgbl-wiki-v2/dep_check/seed0/ok.txt','w').write(str(m['test']['mrr'])); print('dep test mrr', m['test']['mrr'])"
+   ],
+   "deps": [
+    "runs_smoke/tgbl-wiki-v2/edgebank_unlimited/seed0"
+   ],
+   "priority": 0
+  }
+ ]
+}

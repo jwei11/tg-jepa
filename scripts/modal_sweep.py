@@ -1,38 +1,45 @@
 """Modal launcher for the TG-JEPA experiments: all compute and storage on Modal.
 
-Code. The image holds `git archive <HEAD>` of this repo, so every run is pinned to a commit
-(recorded in each run's log metadata). Launching refuses if tracked files under tgjepa/, configs/,
-tests/, pyproject.toml or the experiment scripts differ from HEAD (the image would not contain them).
+Code. The image holds `git archive <HEAD>` of this repo, so every run is pinned to a commit. CODE_COMMIT (the last
+commit touching the experiment code) and ENV_KEY (Python, torch build, package pins, GPU type) are recorded with every
+run. Launching refuses if tracked files under tgjepa/, configs/, tests/, sweeps/, pyproject.toml or the scripts
+differ from HEAD (the image would not contain them; this launcher itself is mounted from the working tree).
 
 Storage. Volume `tgjepa-store`, mounted at /vol:
-  /vol/data/<tgb dir>/                     py-tgb dataset files, written once by `prepare`
-  /vol/runs/<dataset>/<setup>/seed<k>/     run dirs exactly as in the README (also runs_bench/... for benchmarks)
-  /vol/logs/<run dir>/attempt<n>.log       full stdout+stderr of attempt n
-  /vol/logs/<run dir>/attempt<n>.json      argv, commit, GPU, container, start/end, wall-clock, exit code,
-                                           GPU utilisation / memory and process RSS samples
-  /vol/logs/<run dir>/status.json          copy of the latest attempt's json
+  /vol/data/<dataset dir>/                 dataset files, written once by `prepare`
+  /vol/runs/<dataset>/<setup>/seed<k>/     run dirs exactly as in the README (runs_bench/... for benchmarks)
+  /vol/logs/<run dir>/attempt<n>.log       full stdout+stderr of attempt n (copied every 5 min while it runs)
+  /vol/logs/<run dir>/attempt<n>.json      argv, commits, env, GPU, container, start/end, wall-clock, exit code, the
+                                           dependency attempts it consumed, GPU utilisation / memory, process RSS.
+                                           Written with state=running at the start, so lost attempts stay visible.
+  /vol/logs/<run dir>/status.json          the latest attempt's json
   /vol/logs/launches/<launch id>/          plan.json, status.json (live), events.jsonl
-  /vol/logs/env/, /vol/logs/tests/         environment reports, pytest output
 
-Execution. Each run is one subprocess running exactly the plan's command line (README commands) with
-cwd = the repo root in the container and CUDA_VISIBLE_DEVICES=0 (one GPU per container). The run writes to
-container-local disk; when it exits, its run dir replaces the one on the Volume (as a local rerun would:
-"starting a run deletes the previous results") and the Volume is committed. A fine-tune first gets the run
-dirs it depends on (its pretraining run) copied in. All Volume access in a container is serialised by a lock,
-so no file is open on the Volume during a reload/commit. A modal.Dict claim per run dir guarantees that two
-processes never write the same run dir, also across launches.
+Execution. Each run is one subprocess running exactly the plan's command line (README commands) with cwd = the repo
+root in the container and CUDA_VISIBLE_DEVICES=0 (one GPU per container). As a local run would ("starting a run
+deletes the previous results"), starting an attempt deletes the run dir on the Volume and marks status.json running;
+the run writes to container-local disk; when it exits, its run dir is copied to the Volume and status.json updated.
+Fine-tunes first get the run dirs they depend on (their pretraining run) copied in. All Volume access in a container
+is serialised by one lock, so no file is open on the Volume during a reload/commit.
 
-Scheduling (`orchestrate`, a CPU container): a dependency DAG over the plan's jobs. A job starts when every
-dependency succeeded (in this launch, or earlier with status.json state=succeeded); it is skipped if it already
-succeeded at the same commit (unless --force). At most TGJEPA_MAX_GPUS GPU containers, each running up to
-TGJEPA_PER_GPU runs at once (small datasets; tgbl-review runs get a whole GPU). Infra failures (preemption,
-container loss) are retried from scratch (no resume exists); a run that exits non-zero is retried once, then
-marked failed and its dependents are blocked.
+Run-dir exclusivity. A lease in modal.Dict `tgjepa-claims` per run dir: {uid, hb}. A runner acquires it atomically
+(put if absent), refreshes hb every 60 s, and releases it at the end. A lease whose heartbeat is older than
+LEASE_STALE_S (its container died) can be taken over. A runner that cannot get the lease does nothing and reports
+`refused`; the scheduler retries it later (never clears a lease itself).
+
+Scheduling (`orchestrate`, a CPU container). A dependency DAG over the plan's jobs. A job starts when every
+dependency succeeded (in this launch, or earlier at the same CODE_COMMIT and ENV_KEY). A job is skipped if it already
+succeeded at the same CODE_COMMIT and ENV_KEY and consumed the dependency attempts that are still current (unless
+--force). Up to TGJEPA_MAX_GPUS GPU containers; small-dataset runs share a GPU TGJEPA_PER_GPU at a time, large ones
+(GoogleLocal) get a whole GPU, and while small runs are waiting, large runs hold at most TGJEPA_LARGE_CAP GPUs.
+A poll that fails on the client side is retried, never taken as the end of the run. A run whose container is lost
+is rerun from scratch (no resume exists) up to max_tries; a run that exits non-zero likewise; then it is marked
+failed and its dependents are blocked.
 
 Usage, from the repo root (Modal CLI; GPU type and packing are read from the environment at launch):
-  TGJEPA_GPU=L4 modal run scripts/modal_sweep.py::tests
-  modal run scripts/modal_sweep.py::prepare --datasets tgbl-wiki-v2,tgbl-uci
-  TGJEPA_GPU='H100!' TGJEPA_PER_GPU=2 modal run --detach scripts/modal_sweep.py::launch --plan sweeps/main_wiki.json
+  TGJEPA_GPU=L40S modal run scripts/modal_sweep.py::tests
+  modal run scripts/modal_sweep.py::prepare --datasets tgbl-wiki-v2,tgbl-uci,GoogleLocal
+  TGJEPA_GPU=L40S TGJEPA_PER_GPU=3 modal run --detach scripts/modal_sweep.py::launch --plan sweeps/main.json
   modal run scripts/modal_sweep.py::status --launch-id <id>
   modal run scripts/modal_sweep.py::summarize --args "--delta B_jepa_ft C_jepa_frozen D_cpc_ft --ref A_scratch"
 """
@@ -47,20 +54,28 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
+import uuid
 from pathlib import Path
 
 import modal
 
-GPU = os.environ.get("TGJEPA_GPU", "L4")
+GPU = os.environ.get("TGJEPA_GPU", "L40S")
 PER_GPU = int(os.environ.get("TGJEPA_PER_GPU", "1"))
 MAX_GPUS = int(os.environ.get("TGJEPA_MAX_GPUS", "10"))
-LARGE_MEM_MB = int(os.environ.get("TGJEPA_LARGE_MEM_MB", "98304"))
+LARGE_CAP = int(os.environ.get("TGJEPA_LARGE_CAP", str(MAX_GPUS)))
+LARGE_MEM_MB = int(os.environ.get("TGJEPA_LARGE_MEM_MB", "32768"))
+LEASE_STALE_S = 600
+HEARTBEAT_S = 60
+LOG_SYNC_S = 300
 
 REPO = Path("/root/tg-jepa")
 VOL_MOUNT = Path("/vol")
 LOGS = VOL_MOUNT / "logs"
 DAY = 24 * 3600
 
+PYTHON = "3.10"
+TORCH = ("torch==2.6.0", "https://download.pytorch.org/whl/cu124")
 PINS = [
     "torch_geometric==2.8.1",
     "py-tgb==2.3.0",
@@ -71,12 +86,12 @@ PINS = [
     "scipy==1.15.3",
     "pytest==9.2.0",
 ]
-# experiment code: what a run executes. CODE_COMMIT = last commit touching these paths; runs are compared and
-# "already succeeded" is decided on it, so launcher-only commits do not invalidate finished runs.
+ENV_KEY = hashlib.sha256(json.dumps([PYTHON, TORCH, PINS, GPU]).encode()).hexdigest()[:16]
+# experiment code: what a run executes. Runs are compared / reused on the last commit touching these paths, so
+# launcher-only commits do not invalidate finished runs (the launcher's own hash is recorded per run).
 CODE_PATHS = ["tgjepa", "configs", "pyproject.toml", "scripts/train_supervised.py", "scripts/pretrain.py",
               "scripts/run_edgebank.py", "scripts/edgebank_tgb_reference.py", "scripts/summarize.py"]
-# tracked paths that must match HEAD at launch (the image is built from HEAD, not the working tree)
-GUARDED = CODE_PATHS + ["tests", "sweeps"]
+GUARDED = CODE_PATHS + ["tests", "sweeps", "scripts/modal_sweep.py", "scripts/sweep_plan.py"]
 
 
 def _local_source() -> tuple[str, str, Path | None, str]:
@@ -107,12 +122,13 @@ def _local_source() -> tuple[str, str, Path | None, str]:
 COMMIT, CODE_COMMIT, SRC_DIR, LAUNCHER_SHA = _local_source()
 
 image = (
-    modal.Image.debian_slim(python_version="3.10")
+    modal.Image.debian_slim(python_version=PYTHON)
     .apt_install("procps")
-    .pip_install("torch==2.6.0", index_url="https://download.pytorch.org/whl/cu124")
+    .pip_install(TORCH[0], index_url=TORCH[1])
     .pip_install(*PINS)
-    .env({"TGJEPA_COMMIT": COMMIT, "TGJEPA_CODE_COMMIT": CODE_COMMIT, "TGJEPA_LAUNCHER_SHA": LAUNCHER_SHA, "TGJEPA_GPU": GPU,
-          "TGJEPA_PER_GPU": str(PER_GPU), "TGJEPA_MAX_GPUS": str(MAX_GPUS), "PYTHONUNBUFFERED": "1"})
+    .env({"TGJEPA_COMMIT": COMMIT, "TGJEPA_CODE_COMMIT": CODE_COMMIT, "TGJEPA_LAUNCHER_SHA": LAUNCHER_SHA,
+          "TGJEPA_GPU": GPU, "TGJEPA_PER_GPU": str(PER_GPU), "TGJEPA_MAX_GPUS": str(MAX_GPUS),
+          "TGJEPA_LARGE_CAP": str(LARGE_CAP), "TGJEPA_LARGE_MEM_MB": str(LARGE_MEM_MB), "PYTHONUNBUFFERED": "1"})
 )
 if SRC_DIR is not None:
     image = image.add_local_dir(str(SRC_DIR), str(REPO), copy=True)
@@ -124,26 +140,27 @@ claims = modal.Dict.from_name("tgjepa-claims", create_if_missing=True)
 
 VOL_LOCK = threading.Lock()
 _DATA_READY: set[str] = set()
+_DEPS_READY: dict[str, tuple] = {}
 
 
 # ----------------------------------------------------------------------------- volume helpers
-def _retry(fn, what: str, tries: int = 120, delay: float = 5.0):
+def _retry(fn, what: str, tries: int = 60, delay: float = 5.0):
     for i in range(tries):
         try:
             return fn()
-        except RuntimeError as e:  # e.g. "open files preventing the operation"
+        except Exception as e:  # noqa: BLE001 - transient Modal API / Volume errors
             if i == tries - 1:
                 raise
-            print(f"[vol] {what} failed ({e}); retry {i + 1}", flush=True)
+            print(f"[retry] {what} failed ({e!r}); retry {i + 1}", flush=True)
             time.sleep(delay)
 
 
 def _reload():
-    _retry(vol.reload, "reload")
+    _retry(vol.reload, "volume reload")
 
 
 def _commit():
-    _retry(vol.commit, "commit")
+    _retry(vol.commit, "volume commit")
 
 
 def _write_json(path: Path, obj) -> None:
@@ -161,7 +178,7 @@ def _read_json(path: Path):
 
 
 def _tgb_dir(dataset: str) -> str:
-    """py-tgb stores a dataset under <root>/<name with '-' -> '_'> (TGB name, e.g. tgbl-wiki -> tgbl_wiki)."""
+    """Dataset dir under data/: py-tgb uses <TGB name with '-' -> '_'> (tgbl-wiki -> tgbl_wiki); TGB-Seq <name>."""
     sys.path.insert(0, str(REPO))
     from tgjepa.data.datasets import TGB_NAME
 
@@ -182,33 +199,74 @@ def _ensure_dataset(dataset: str) -> None:
     _DATA_READY.add(d)
 
 
-def _copy_in(run_dir: str) -> None:
-    """Copy a finished dependency run dir from the Volume (caller holds VOL_LOCK)."""
+def _dep_fingerprint(run_dir: str):
+    st = _read_json(LOGS / run_dir / "status.json") or {}
+    return [st.get("launch_id"), st.get("attempt"), st.get("code_commit"), st.get("env_key"), st.get("state")]
+
+
+def _copy_in(run_dir: str) -> list:
+    """Copy a finished dependency run dir from the Volume, once per container and dependency attempt, so a sibling
+    run that is already reading it is never disturbed (caller holds VOL_LOCK). Returns the attempt fingerprint."""
+    fp = _dep_fingerprint(run_dir)
+    if fp[-1] != "succeeded":
+        raise RuntimeError(f"dependency {run_dir} has not succeeded (status {fp})")
+    if _DEPS_READY.get(run_dir) == tuple(fp) and (REPO / run_dir).exists():
+        return fp
     src, dst = VOL_MOUNT / run_dir, REPO / run_dir
     if not src.exists():
         raise RuntimeError(f"dependency {run_dir} not on the Volume")
     if dst.exists():
         shutil.rmtree(dst)
     shutil.copytree(src, dst)
+    _DEPS_READY[run_dir] = tuple(fp)
+    return fp
 
 
-def _next_attempt(run_dir: str) -> int:
-    d = LOGS / run_dir
-    return 1 + (len(list(d.glob("attempt*.json"))) if d.exists() else 0)
+# ----------------------------------------------------------------------------- leases
+def _lease_acquire(rd: str, uid: str) -> tuple[bool, object]:
+    val = {"uid": uid, "hb": time.time(), "task": os.environ.get("MODAL_TASK_ID")}
+    if _retry(lambda: claims.put(rd, val, skip_if_exists=True), "lease put"):
+        return True, None
+    cur = _retry(lambda: claims.get(rd), "lease get")
+    if isinstance(cur, dict) and cur.get("uid") == uid:  # Modal re-ran this same input: it is ours
+        _retry(lambda: claims.put(rd, val), "lease refresh")
+        return True, None
+    hb = cur.get("hb", 0) if isinstance(cur, dict) else 0
+    if time.time() - hb < LEASE_STALE_S:
+        return False, cur
+    # stale (its container died): take over, then confirm nobody else did the same
+    _retry(lambda: claims.pop(rd, None), "lease pop")
+    if not _retry(lambda: claims.put(rd, val, skip_if_exists=True), "lease put"):
+        return False, _retry(lambda: claims.get(rd), "lease get")
+    time.sleep(3)
+    cur = _retry(lambda: claims.get(rd), "lease get")
+    return (isinstance(cur, dict) and cur.get("uid") == uid), cur
 
 
-# ----------------------------------------------------------------------------- resource sampler
+def _lease_owned(rd: str, uid: str) -> bool:
+    try:
+        cur = claims.get(rd)
+    except Exception:  # noqa: BLE001
+        return True  # cannot tell; the heartbeat keeps trying
+    return isinstance(cur, dict) and cur.get("uid") == uid
+
+
+# ----------------------------------------------------------------------------- resource sampler + heartbeat
 class _Sampler(threading.Thread):
-    """Every `every` s: whole-GPU utilisation / memory (nvidia-smi) and the run process's RSS."""
+    """Every `every` s: whole-GPU utilisation / memory (nvidia-smi) and the run process's RSS. Also refreshes the
+    run-dir lease every HEARTBEAT_S and copies the partial log to the Volume every LOG_SYNC_S."""
 
-    def __init__(self, pid: int, every: float = 10.0):
+    def __init__(self, pid: int, rd: str, uid: str, log_local: Path, log_vol: Path, every: float = 10.0):
         super().__init__(daemon=True)
-        self.pid, self.every = pid, every
+        self.pid, self.rd, self.uid, self.every = pid, rd, uid, every
+        self.log_local, self.log_vol = log_local, log_vol
         self.util, self.mem, self.rss = [], [], []
-        self._stop = threading.Event()
+        self.lost_lease = False
+        self._stop_ev = threading.Event()
 
     def run(self):
-        while not self._stop.wait(self.every):
+        last_hb = last_log = time.time()
+        while not self._stop_ev.wait(self.every):
             try:
                 out = subprocess.check_output(
                     ["nvidia-smi", "--query-gpu=utilization.gpu,memory.used", "--format=csv,noheader,nounits"],
@@ -224,9 +282,27 @@ class _Sampler(threading.Thread):
                         self.rss.append(int(line.split()[1]) / 1024)
             except OSError:
                 pass
+            now = time.time()
+            if now - last_hb > HEARTBEAT_S:
+                last_hb = now
+                try:
+                    if _lease_owned(self.rd, self.uid):
+                        claims.put(self.rd, {"uid": self.uid, "hb": now, "task": os.environ.get("MODAL_TASK_ID")})
+                    else:
+                        self.lost_lease = True
+                except Exception:  # noqa: BLE001
+                    pass
+            if now - last_log > LOG_SYNC_S:
+                last_log = now
+                try:
+                    with VOL_LOCK:
+                        shutil.copy(self.log_local, self.log_vol)
+                        _commit()
+                except Exception as e:  # noqa: BLE001
+                    print(f"[log-sync] {e!r}", flush=True)
 
     def stop(self) -> dict:
-        self._stop.set()
+        self._stop_ev.set()
         s = lambda xs, f: round(f(xs), 1) if xs else None  # noqa: E731
         return {"gpu_util_mean": s(self.util, lambda x: sum(x) / len(x)), "gpu_util_max": s(self.util, max),
                 "gpu_mem_used_max_mib": s(self.mem, max), "rss_max_mib": s(self.rss, max), "n_samples": len(self.util)}
@@ -246,80 +322,114 @@ _ACTIVE_LOCK = threading.Lock()
 
 # ----------------------------------------------------------------------------- one run
 def _run_job(job: dict, meta: dict) -> dict:
+    """Never raises: every failure is reported in the returned dict (a raised exception from a runner means the
+    container itself was lost)."""
     rd = job["run_dir"]
-    uid = f"{meta['launch_id']}:{rd}:{job.get('try', 1)}"
-    if not claims.put(rd, uid, skip_if_exists=True):
-        cur = claims.get(rd)
-        if cur != uid:
-            return {"run_dir": rd, "state": "refused", "reason": f"run dir claimed by {cur}"}
+    uid = job["uid"]
+    try:
+        ok, holder = _lease_acquire(rd, uid)
+    except Exception as e:  # noqa: BLE001
+        return {"run_dir": rd, "state": "refused", "reason": f"lease error {e!r}"}
+    if not ok:
+        return {"run_dir": rd, "state": "refused", "reason": f"run dir leased by {holder}"}
     with _ACTIVE_LOCK:
         _ACTIVE["n"] += 1
         co_running = _ACTIVE["n"]
+    info = {"run_dir": rd, "state": "error"}
     try:
+        outputs = job.get("outputs", [rd])
+        info = {
+            "run_dir": rd, "argv": job["argv"], "kind": job.get("kind"), "deps": job.get("deps", []),
+            "commit": COMMIT, "code_commit": CODE_COMMIT, "env_key": ENV_KEY, "launcher_sha": LAUNCHER_SHA,
+            "launch_id": meta["launch_id"], "plan": meta.get("plan"), "uid": uid, "gpu_request": GPU,
+            "per_gpu": PER_GPU, "gpu": _gpu_name(), "container": os.environ.get("MODAL_TASK_ID"),
+            "co_running_at_start": co_running, "state": "running", "start_unix": time.time(),
+            "start": time.strftime("%Y-%m-%d %H:%M:%S %Z"),
+        }
         with VOL_LOCK:
             _reload()
+            ldir = LOGS / rd
+            ldir.mkdir(parents=True, exist_ok=True)
+            for f in sorted(ldir.glob("attempt*.json")):  # attempts that never reported back: lost containers
+                a = _read_json(f) or {}
+                if a.get("state") == "running":
+                    a.update(state="lost", found_lost=time.strftime("%Y-%m-%d %H:%M:%S %Z"))
+                    _write_json(f, a)
+            attempt = 1 + len(list(ldir.glob("attempt*.json")))
+            info["attempt"] = attempt
             if job.get("dataset"):
                 _ensure_dataset(job["dataset"])
-            for dep in job.get("deps", []):
-                _copy_in(dep)
-            attempt = _next_attempt(rd)
-        outputs = job.get("outputs", [rd])
+            info["dep_runs"] = {dep: _copy_in(dep) for dep in job.get("deps", [])}
+            for o in outputs:  # starting a run deletes the previous run's results
+                if (VOL_MOUNT / o).exists():
+                    shutil.rmtree(VOL_MOUNT / o)
+            _write_json(ldir / f"attempt{attempt}.json", info)
+            _write_json(ldir / "status.json", info)
+            _commit()
         for o in outputs:  # stale copy from an earlier input in this container
             if (REPO / o).exists() and o not in job.get("deps", []):
                 shutil.rmtree(REPO / o)
         log_local = Path("/tmp/tgjepa-logs") / rd / f"attempt{attempt}.log"
         log_local.parent.mkdir(parents=True, exist_ok=True)
-        info = {
-            "run_dir": rd, "attempt": attempt, "argv": job["argv"], "kind": job.get("kind"), "deps": job.get("deps", []),
-            "commit": COMMIT, "code_commit": CODE_COMMIT, "launcher_sha": LAUNCHER_SHA, "launch_id": meta["launch_id"], "plan": meta.get("plan"),
-            "gpu_request": GPU, "per_gpu": PER_GPU, "gpu": _gpu_name(), "container": os.environ.get("MODAL_TASK_ID"),
-            "co_running_at_start": co_running, "start_unix": time.time(),
-            "start": time.strftime("%Y-%m-%d %H:%M:%S %Z"),
-        }
         env = dict(os.environ, CUDA_VISIBLE_DEVICES="0", PYTHONUNBUFFERED="1")
         if job.get("omp_threads"):
             env["OMP_NUM_THREADS"] = str(job["omp_threads"])
-        p = subprocess.Popen(job["argv"], cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                             env=env, bufsize=1)
-        sampler = _Sampler(p.pid)
-        sampler.start()
         tag = rd.split("/", 1)[-1]
         with open(log_local, "w") as lf:
-            lf.write(f"# {json.dumps({k: info[k] for k in ['run_dir', 'attempt', 'argv', 'commit', 'gpu', 'start']})}\n")
+            lf.write(f"# {json.dumps({k: info[k] for k in ['run_dir', 'attempt', 'argv', 'commit', 'code_commit', 'gpu', 'start']})}\n")
+            lf.flush()
+            p = subprocess.Popen(job["argv"], cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                 env=env, bufsize=1)
+            sampler = _Sampler(p.pid, rd, uid, log_local, LOGS / rd / f"attempt{attempt}.log")
+            sampler.start()
             for line in p.stdout:
                 lf.write(line)
                 lf.flush()
                 print(f"[{tag}] {line}", end="", flush=True)
-        rc = p.wait()
+            rc = p.wait()
         info.update(sampler.stop())
         info.update({"exit_code": rc, "end_unix": time.time(), "end": time.strftime("%Y-%m-%d %H:%M:%S %Z"),
-                     "state": "succeeded" if rc == 0 else "failed"})
+                     "state": "succeeded" if rc == 0 else "failed", "lost_lease": sampler.lost_lease})
         info["wall_minutes"] = round((info["end_unix"] - info["start_unix"]) / 60, 2)
         with VOL_LOCK:
-            for o in outputs:  # mirror each run dir: the new run's files replace the old run's
-                if (REPO / o).exists():
-                    if (VOL_MOUNT / o).exists():
-                        shutil.rmtree(VOL_MOUNT / o)
-                    shutil.copytree(REPO / o, VOL_MOUNT / o)
-            ldir = LOGS / rd
-            ldir.mkdir(parents=True, exist_ok=True)
-            shutil.copy(log_local, ldir / f"attempt{attempt}.log")
-            _write_json(ldir / f"attempt{attempt}.json", info)
-            _write_json(ldir / "status.json", info)
+            if sampler.lost_lease and not _lease_owned(rd, uid):
+                info["state"] = "orphaned"  # someone took the run dir over: do not touch its results
+                _write_json(LOGS / rd / f"attempt{attempt}.json", info)
+            else:
+                for o in outputs:
+                    if (REPO / o).exists():
+                        if (VOL_MOUNT / o).exists():
+                            shutil.rmtree(VOL_MOUNT / o)
+                        shutil.copytree(REPO / o, VOL_MOUNT / o)
+                shutil.copy(log_local, LOGS / rd / f"attempt{attempt}.log")
+                _write_json(LOGS / rd / f"attempt{attempt}.json", info)
+                _write_json(LOGS / rd / "status.json", info)  # only now can it say succeeded
             _commit()
         print(f"[{tag}] exit={rc} wall={info['wall_minutes']} min gpu_util_mean={info['gpu_util_mean']}", flush=True)
+        return info
+    except Exception as e:  # noqa: BLE001 - report, never raise (a raise would look like a lost container)
+        info.update(state="error", reason=f"{e!r}\n{traceback.format_exc()[-3000:]}")
+        try:
+            with VOL_LOCK:
+                if info.get("attempt"):
+                    _write_json(LOGS / rd / f"attempt{info['attempt']}.json", info)
+                    _write_json(LOGS / rd / "status.json", info)
+                    _commit()
+        except Exception:  # noqa: BLE001
+            pass
+        print(f"[{rd}] error: {e!r}", flush=True)
         return info
     finally:
         with _ACTIVE_LOCK:
             _ACTIVE["n"] -= 1
         try:
-            if claims.get(rd) == uid:
-                claims.pop(rd)
+            if _lease_owned(rd, uid):
+                claims.pop(rd, None)
         except Exception:  # noqa: BLE001
             pass
 
 
-GPU_KW = dict(volumes={str(VOL_MOUNT): vol}, timeout=DAY, retries=modal.Retries(max_retries=2, initial_delay=10.0),
+GPU_KW = dict(volumes={str(VOL_MOUNT): vol}, timeout=DAY, retries=modal.Retries(max_retries=2, initial_delay=30.0),
               scaledown_window=120)
 
 
@@ -329,7 +439,7 @@ def run_gpu(job: dict, meta: dict) -> dict:
     return _run_job(job, meta)
 
 
-@app.function(gpu=GPU, cpu=8.0, memory=LARGE_MEM_MB, max_containers=MAX_GPUS, **GPU_KW)
+@app.function(gpu=GPU, cpu=4.0, memory=LARGE_MEM_MB, max_containers=MAX_GPUS, **GPU_KW)
 def run_gpu_large(job: dict, meta: dict) -> dict:
     return _run_job(job, meta)
 
@@ -340,128 +450,165 @@ def run_cpu(job: dict, meta: dict) -> dict:
 
 
 RUNNERS = {"gpu": run_gpu, "gpu_large": run_gpu_large, "cpu": run_cpu}
+# exceptions from FunctionCall.get that mean the call really ended (its container was lost / timed out)
+TERMINAL = (modal.exception.FunctionTimeoutError, modal.exception.InternalFailure, modal.exception.RemoteError,
+            modal.exception.ExecutionError, modal.exception.OutputExpiredError, modal.exception.DeserializationError)
 
 
 # ----------------------------------------------------------------------------- scheduler
-@app.function(cpu=1.0, memory=2048, volumes={str(VOL_MOUNT): vol}, timeout=DAY)
+@app.function(cpu=1.0, memory=2048, volumes={str(VOL_MOUNT): vol}, timeout=DAY, nonpreemptible=True)
 def orchestrate(plan: dict, launch_id: str, force: bool = False, max_tries: int = 2) -> dict:
     jobs = {j["run_dir"]: dict(j) for j in plan["jobs"]}
     assert len(jobs) == len(plan["jobs"]), "duplicate run dirs in plan"
+    nonce = uuid.uuid4().hex[:8]  # this orchestrator instance: leases it hands out are unique to it
     meta = {"launch_id": launch_id, "plan": plan.get("name"), "commit": COMMIT, "code_commit": CODE_COMMIT}
     ldir = LOGS / "launches" / launch_id
     _reload()
     _write_json(ldir / "plan.json", plan)
-    events = open(ldir / "events.jsonl", "a")
 
     def event(**kw):
         kw["t"] = time.strftime("%Y-%m-%d %H:%M:%S")
-        events.write(json.dumps(kw) + "\n")
-        events.flush()
+        with open(ldir / "events.jsonl", "a") as f:  # never left open across a commit
+            f.write(json.dumps(kw) + "\n")
         print(f"[orchestrate] {kw}", flush=True)
+
+    event(ev="launch", nonce=nonce, n_jobs=len(jobs), code_commit=CODE_COMMIT, env_key=ENV_KEY, gpu=GPU,
+          per_gpu=PER_GPU, max_gpus=MAX_GPUS, large_cap=LARGE_CAP, force=force)
+
+    def status(rd):
+        return _read_json(LOGS / rd / "status.json") or {}
+
+    def done_here(st):
+        return st.get("state") == "succeeded" and st.get("code_commit") == CODE_COMMIT and st.get("env_key") == ENV_KEY
 
     state = {rd: "pending" for rd in jobs}
     tries = {rd: 0 for rd in jobs}
     results = {}
-    for rd in jobs:
-        st = _read_json(LOGS / rd / "status.json")
-        if not force and st and st.get("state") == "succeeded" and st.get("code_commit") == CODE_COMMIT:
-            state[rd] = "succeeded"
-            results[rd] = dict(st, skipped_as_done=True)
-            event(ev="skip_done", run_dir=rd)
-
-    def dep_ok(dep):
-        if dep in jobs:
-            return state[dep] == "succeeded"
-        st = _read_json(LOGS / dep / "status.json")
-        return bool(st and st.get("state") == "succeeded")
-
-    def dep_dead(dep):
-        return dep in jobs and state[dep] in ("failed", "blocked")
-
-    running = {}  # rd -> FunctionCall
-    last_status = 0.0
-    while True:
-        # block jobs whose deps can never succeed
+    # skip-if-done, in dependency order: a job is done only if its deps are done and it consumed their current attempt
+    if not force:
         changed = True
         while changed:
             changed = False
             for rd, j in jobs.items():
-                if state[rd] == "pending" and any(dep_dead(d) for d in j.get("deps", [])):
+                if state[rd] != "pending":
+                    continue
+                st = status(rd)
+                if not done_here(st):
+                    continue
+                deps_ok = all((d not in jobs or state[d] == "succeeded") and done_here(status(d))
+                              and (st.get("dep_runs") or {}).get(d) == _dep_fingerprint(d) for d in j.get("deps", []))
+                if deps_ok:
+                    state[rd] = "succeeded"
+                    results[rd] = dict(st, skipped_as_done=True)
+                    changed = True
+                    event(ev="skip_done", run_dir=rd, attempt=st.get("attempt"))
+
+    def dep_ok(dep):
+        return state[dep] == "succeeded" if dep in jobs else done_here(status(dep))
+
+    running = {}  # rd -> FunctionCall
+    poll_errors = {}  # rd -> consecutive client-side poll failures
+    not_before = {}  # rd -> earliest respawn time (refused runs back off)
+    last_status = 0.0
+    while True:
+        changed = True
+        while changed:  # block jobs whose deps can never succeed
+            changed = False
+            for rd, j in jobs.items():
+                if state[rd] == "pending" and any(d in jobs and state[d] in ("failed", "blocked") for d in j.get("deps", [])):
                     state[rd] = "blocked"
                     changed = True
                     event(ev="blocked", run_dir=rd)
-        ext_missing = [rd for rd, j in jobs.items() if state[rd] == "pending"
-                       and any(d not in jobs and not dep_ok(d) for d in j.get("deps", []))]
-        for rd in ext_missing:
-            state[rd] = "blocked"
-            event(ev="blocked_external_dep", run_dir=rd, deps=jobs[rd].get("deps"))
-        # capacity
+        for rd, j in jobs.items():
+            if state[rd] == "pending" and any(d not in jobs and not dep_ok(d) for d in j.get("deps", [])):
+                state[rd] = "blocked"
+                event(ev="blocked_external_dep", run_dir=rd, deps=j.get("deps"))
         n_small = sum(1 for rd in running if jobs[rd]["kind"] == "gpu")
         n_large = sum(1 for rd in running if jobs[rd]["kind"] == "gpu_large")
         n_cpu = sum(1 for rd in running if jobs[rd]["kind"] == "cpu")
-        ready = [rd for rd, j in jobs.items() if state[rd] == "pending" and all(dep_ok(d) for d in j.get("deps", []))]
+        small_waiting = any(state[rd] == "pending" and jobs[rd]["kind"] == "gpu" for rd in jobs)
+        now = time.time()
+        ready = [rd for rd, j in jobs.items() if state[rd] == "pending" and now >= not_before.get(rd, 0)
+                 and all(dep_ok(d) for d in j.get("deps", []))]
         ready.sort(key=lambda rd: (-jobs[rd].get("priority", 0), list(jobs).index(rd)))
         for rd in ready:
             kind = jobs[rd]["kind"]
-            gpus = math.ceil(n_small / PER_GPU) + n_large
             if kind == "gpu":
                 if math.ceil((n_small + 1) / PER_GPU) + n_large > MAX_GPUS:
                     continue
-                n_small += 1
             elif kind == "gpu_large":
-                if gpus + 1 > MAX_GPUS:
+                if math.ceil(n_small / PER_GPU) + n_large + 1 > MAX_GPUS or (small_waiting and n_large >= LARGE_CAP):
                     continue
-                n_large += 1
-            else:
-                if n_cpu >= 8:
-                    continue
-                n_cpu += 1
+            elif n_cpu >= 8:
+                continue
             tries[rd] += 1
-            jobs[rd]["try"] = tries[rd]
-            # a stale claim from an earlier try of this launch (lost container) is ours to clear
-            cur = claims.get(rd)
-            if cur and str(cur).startswith(f"{launch_id}:{rd}:"):
-                claims.pop(rd)
-            running[rd] = RUNNERS[kind].spawn(jobs[rd], meta)
+            job = dict(jobs[rd], uid=f"{launch_id}:{nonce}:{rd}:{tries[rd]}")
+            try:
+                running[rd] = _retry(lambda: RUNNERS[kind].spawn(job, meta), f"spawn {rd}", tries=10)
+            except Exception as e:  # noqa: BLE001
+                tries[rd] -= 1
+                event(ev="spawn_failed", run_dir=rd, reason=repr(e))
+                continue
+            n_small += kind == "gpu"
+            n_large += kind == "gpu_large"
+            n_cpu += kind == "cpu"
             state[rd] = "running"
-            event(ev="start", run_dir=rd, kind=kind, attempt_in_launch=tries[rd])
-        # poll
+            event(ev="start", run_dir=rd, kind=kind, try_in_launch=tries[rd])
         for rd in list(running):
             fc = running[rd]
             try:
                 res = fc.get(timeout=0)
-            except TimeoutError:
-                continue
-            except Exception as e:  # noqa: BLE001 - infra failure after Modal's own retries
+            except TimeoutError as e:
+                if not e.args:  # "no output yet"
+                    poll_errors.pop(rd, None)
+                    continue
                 res = {"run_dir": rd, "state": "infra_error", "reason": repr(e)}
+            except TERMINAL as e:
+                res = {"run_dir": rd, "state": "infra_error", "reason": repr(e)}
+            except Exception as e:  # noqa: BLE001 - client-side failure: the run may well be alive
+                poll_errors[rd] = poll_errors.get(rd, 0) + 1
+                if poll_errors[rd] % 20 == 1:
+                    event(ev="poll_error", run_dir=rd, n=poll_errors[rd], reason=repr(e))
+                continue
+            poll_errors.pop(rd, None)
             del running[rd]
-            results[rd] = res
             st = res.get("state")
+            if st == "refused":  # leased by a live runner (e.g. an earlier orchestrator's): look again later
+                tries[rd] -= 1
+                if done_here(status(rd)):
+                    state[rd] = "succeeded"
+                else:
+                    state[rd] = "pending"
+                    not_before[rd] = time.time() + 300
+                event(ev="refused", run_dir=rd, new_state=state[rd], reason=res.get("reason"))
+                continue
+            results[rd] = res
             if st == "succeeded":
                 state[rd] = "succeeded"
-            elif st == "refused":
-                state[rd] = "failed"
             elif tries[rd] < max_tries:
                 state[rd] = "pending"
             else:
                 state[rd] = "failed"
             event(ev="end", run_dir=rd, state=st, new_state=state[rd], exit_code=res.get("exit_code"),
-                  wall_minutes=res.get("wall_minutes"), reason=res.get("reason"))
+                  wall_minutes=res.get("wall_minutes"), attempt=res.get("attempt"), reason=str(res.get("reason"))[:2000])
         now = time.time()
         done = not running and not any(s == "pending" for s in state.values())
         if done or now - last_status > 60:
             counts = {s: sum(1 for v in state.values() if v == s) for s in sorted(set(state.values()))}
-            _write_json(ldir / "status.json", {"launch_id": launch_id, "plan": plan.get("name"), "commit": COMMIT,
-                                               "code_commit": CODE_COMMIT,
-                                               "gpu": GPU, "per_gpu": PER_GPU, "updated": time.strftime("%Y-%m-%d %H:%M:%S"),
-                                               "counts": counts, "state": state, "running": sorted(running)})
-            events.flush()
-            _commit()
+            try:
+                _write_json(ldir / "status.json", {
+                    "launch_id": launch_id, "plan": plan.get("name"), "commit": COMMIT, "code_commit": CODE_COMMIT,
+                    "env_key": ENV_KEY, "gpu": GPU, "per_gpu": PER_GPU, "nonce": nonce,
+                    "updated": time.strftime("%Y-%m-%d %H:%M:%S"), "counts": counts, "state": state,
+                    "running": sorted(running)})
+                _commit()
+            except Exception as e:  # noqa: BLE001 - status is best effort; never kill the scheduler for it
+                print(f"[orchestrate] status write failed: {e!r}", flush=True)
             last_status = now
         if done:
             break
         time.sleep(15)
-    events.close()
+    event(ev="finished", counts={s: sum(1 for v in state.values() if v == s) for s in sorted(set(state.values()))})
     _commit()
     return {"state": state, "results": results}
 
@@ -469,8 +616,8 @@ def orchestrate(plan: dict, launch_id: str, force: bool = False, max_tries: int 
 # ----------------------------------------------------------------------------- utilities
 @app.function(cpu=8.0, memory=65536, volumes={str(VOL_MOUNT): vol}, timeout=6 * 3600)
 def prepare_dataset(dataset: str) -> dict:
-    """Download + preprocess one dataset with py-tgb into container-local data/, verify that a second load
-    changes no file (loading is read-only), then copy it to /vol/data and commit."""
+    """Download + preprocess one dataset into container-local data/, verify that a second load changes no file
+    (loading is read-only), then copy it to /vol/data and commit."""
     d = _tgb_dir(dataset)
     code = ("import sys; from tgjepa.data.datasets import load_dataset; "
             "x = load_dataset(sys.argv[1], root='data'); "
@@ -521,7 +668,8 @@ def _env_text() -> str:
         "nproc",
         "free -g",
     ]
-    out = [f"commit {COMMIT}  code_commit {CODE_COMMIT}  launcher {LAUNCHER_SHA}  gpu_request {GPU}  per_gpu {PER_GPU}"]
+    out = [f"commit {COMMIT}  code_commit {CODE_COMMIT}  env_key {ENV_KEY}  launcher {LAUNCHER_SHA}  "
+           f"gpu_request {GPU}  per_gpu {PER_GPU}"]
     for c in cmds:
         r = subprocess.run(c, shell=True, capture_output=True, text=True, cwd=REPO)
         out.append(f"$ {c}\n{r.stdout}{r.stderr}")
@@ -578,8 +726,8 @@ def prepare(datasets: str):
 def launch(plan: str, force: bool = False, launch_id: str = ""):
     p = json.loads(Path(plan).read_text())
     lid = launch_id or f"{time.strftime('%Y%m%d-%H%M%S')}-{p.get('name', Path(plan).stem)}"
-    print(f"launch {lid}: {len(p['jobs'])} jobs, commit {COMMIT[:10]} (code {CODE_COMMIT[:10]}), gpu {GPU} x{PER_GPU}/GPU, max {MAX_GPUS} GPUs",
-          flush=True)
+    print(f"launch {lid}: {len(p['jobs'])} jobs, commit {COMMIT[:10]} (code {CODE_COMMIT[:10]}, env {ENV_KEY}), "
+          f"gpu {GPU} x{PER_GPU}/GPU, max {MAX_GPUS} GPUs, large cap {LARGE_CAP}", flush=True)
     res = orchestrate.remote(p, lid, force)
     counts = {}
     for s in res["state"].values():
