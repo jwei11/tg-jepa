@@ -2,6 +2,8 @@
 
 python scripts/sweep_plan.py gates --config configs/wiki.yaml --runs-root runs_bench/h100_k3 --out sweeps/x.json
 python scripts/sweep_plan.py main  --config configs/wiki.yaml --seeds 0-4 --out sweeps/main_wiki.json
+python scripts/sweep_plan.py ablations --config configs/wiki.yaml --seeds 0-4 --out sweeps/ablations_wiki.json
+python scripts/sweep_plan.py combine sweeps/main_wiki.json sweeps/main_uci.json --out sweeps/all.json
 
 Job fields: run_dir (unique; = runs_root/<dataset>/<setup>/seed<k>), outputs (run dirs the command writes),
 dataset, kind (gpu | gpu_large | cpu), argv, deps (run dirs that must have succeeded first), priority (higher
@@ -52,36 +54,65 @@ def job(script, config, ds, runs_root, setup, seed, sets=(), extra=(), deps=(), 
             "deps": list(deps), "priority": priority}
 
 
-def seed_jobs(config, ds, runs_root, k, prefix="", sets=(), pretrain_sets=(), with_pairfeats=True, setups=None,
-              priority=0, pretrain_dep_root=None):
-    """The README sweep for one seed. `prefix`/`sets` define an ablation variant (setup names prefixed, extra
-    overrides on every command); `pretrain_sets` go to the pretraining runs only. `setups` restricts which
-    of A, pretrain_jepa, pretrain_cpc, B, C, D are emitted."""
+def seed_jobs(config, ds, runs_root, k, suffix="", sets=(), pretrain_sets=(), with_pairfeats=True, setups=None,
+              priority=0, pretrain_suffix=None):
+    """The README sweep for one seed. An ablation variant appends `suffix` to every setup name (A_scratch_L16,
+    pretrain_jepa_L16, B_jepa_ft_L16, ...) and adds `sets` to every command; `pretrain_sets` go to the pretraining
+    runs only. `setups` restricts which of A, pretrain_jepa, pretrain_cpc, B, C, D are emitted; fine-tunes load the
+    pretraining run named with `pretrain_suffix` (default: `suffix`) of the same seed."""
     setups = setups or ["A", "pretrain_jepa", "pretrain_cpc", "B", "C", "D"]
-    S = lambda name: f"{prefix}{name}"  # noqa: E731
-    P = pretrain_dep_root or runs_root
-    pj = f"{P}/{ds}/{S('pretrain_jepa')}/seed{k}"
-    pc = f"{P}/{ds}/{S('pretrain_cpc')}/seed{k}"
+    psuf = suffix if pretrain_suffix is None else pretrain_suffix
+    pj = f"{runs_root}/{ds}/pretrain_jepa{psuf}/seed{k}"
+    pc = f"{runs_root}/{ds}/pretrain_cpc{psuf}/seed{k}"
     sup, pre = "scripts/train_supervised.py", "scripts/pretrain.py"
     pf = ["scorer.pair_feats=true"]
     out = []
     variants = [("", [])] + ([("_pairfeats", pf)] if with_pairfeats else [])
     if "A" in setups:
-        for suf, extra in variants:
-            out.append(job(sup, config, ds, runs_root, S(f"A_scratch{suf}"), k, [*sets, *extra], priority=priority + 1))
+        for v, extra in variants:
+            out.append(job(sup, config, ds, runs_root, f"A_scratch{v}{suffix}", k, [*sets, *extra], priority=priority + 1))
     if "pretrain_jepa" in setups:
-        out.append(job(pre, config, ds, runs_root, S("pretrain_jepa"), k, [*sets, *pretrain_sets], priority=priority + 2))
+        out.append(job(pre, config, ds, runs_root, f"pretrain_jepa{suffix}", k, [*sets, *pretrain_sets], priority=priority + 2))
     if "pretrain_cpc" in setups:
-        out.append(job(pre, config, ds, runs_root, S("pretrain_cpc"), k, [*sets, *pretrain_sets, "pretrain.loss=infonce"],
+        out.append(job(pre, config, ds, runs_root, f"pretrain_cpc{suffix}", k, [*sets, *pretrain_sets, "pretrain.loss=infonce"],
                        priority=priority + 2))
     for key, name, ck, extra_flags in [("B", "B_jepa_ft", pj, []), ("C", "C_jepa_frozen", pj, ["--freeze-encoder"]),
                                        ("D", "D_cpc_ft", pc, [])]:
         if key not in setups:
             continue
-        for suf, extra in variants:
-            out.append(job(sup, config, ds, runs_root, S(f"{name}{suf}"), k, [*sets, *extra],
+        for v, extra in variants:
+            out.append(job(sup, config, ds, runs_root, f"{name}{v}{suffix}", k, [*sets, *extra],
                            extra=["--init-encoder", f"{ck}/ckpt.pt", *extra_flags], deps=[ck], priority=priority))
     return out
+
+
+# Proposal ablations on wiki, in the proposal's order (higher priority first). Each compares B against A under
+# the same setting; A is only rerun when the setting changes the model (model.* keys) or the supervised stage.
+#   name: (suffix, sets on every command, sets on pretraining only, setups, pretrain suffix for the fine-tune)
+ABLATIONS = {
+    "L":         [(f"_L{L}", [f"model.L={L}"], [], ["A", "pretrain_jepa", "B"], None) for L in (16, 64, 128)],
+    "predictor": [("_predmlp", [], ["predictor.type=mlp"], ["pretrain_jepa", "B"], None),
+                  ("_pred4l", [], ["predictor.n_layers=4"], ["pretrain_jepa", "B"], None)],
+    "frac":      [("_frac10", ["train.train_frac=0.1"], [], ["A", "B"], "")],   # B loads the main pretrain_jepa
+    "d":         [(f"_d{d}", [f"model.d={d}"], [], ["A", "pretrain_jepa", "B"], None) for d in (128, 256)],
+    "horizons":  [("_h1", [], ["pretrain.horizons=[1]"], ["pretrain_jepa", "B"], None),
+                  ("_h12", [], ["pretrain.horizons=[1,2]"], ["pretrain_jepa", "B"], None)],
+}
+ABLATION_REFS = {"L": "A_scratch_L{}", "predictor": "A_scratch", "frac": "A_scratch_frac10", "d": "A_scratch_d{}",
+                 "horizons": "A_scratch"}
+
+
+def ablation_jobs(args) -> list[dict]:
+    ds = dataset_of(args.config)
+    names = args.which.split(",")
+    jobs = []
+    for rank, name in enumerate(names):
+        for suffix, sets, psets, setups, psuf in ABLATIONS[name]:
+            for k in parse_seeds(args.seeds):
+                jobs += seed_jobs(args.config, ds, args.runs_root, k, suffix=suffix, sets=sets, pretrain_sets=psets,
+                                  with_pairfeats=False, setups=setups, priority=args.base_priority - 10 * rank,
+                                  pretrain_suffix=psuf)
+    return jobs
 
 
 def gates(args) -> list[dict]:
@@ -114,7 +145,8 @@ def main_sweep(args) -> list[dict]:
     ds = dataset_of(args.config)
     jobs = []
     for k in parse_seeds(args.seeds):
-        jobs += seed_jobs(args.config, ds, args.runs_root, k, with_pairfeats=not args.no_pairfeats)
+        jobs += seed_jobs(args.config, ds, args.runs_root, k, with_pairfeats=not args.no_pairfeats,
+                          priority=args.base_priority)
     return jobs
 
 
@@ -131,11 +163,23 @@ def main():
     m.add_argument("--runs-root", default="runs")
     m.add_argument("--seeds", default="0-4")
     m.add_argument("--no-pairfeats", action="store_true")
-    for p in (g, m):
+    m.add_argument("--base-priority", type=int, default=100)
+    a = sub.add_parser("ablations")
+    a.add_argument("--config", required=True)
+    a.add_argument("--runs-root", default="runs")
+    a.add_argument("--seeds", default="0-4")
+    a.add_argument("--which", default=",".join(ABLATIONS))
+    a.add_argument("--base-priority", type=int, default=80)
+    c = sub.add_parser("combine", help="merge several plan files into one launch")
+    c.add_argument("plans", nargs="+")
+    for p in (g, m, a, c):
         p.add_argument("--name", default=None)
         p.add_argument("--out", required=True)
     args = ap.parse_args()
-    jobs = {"gates": gates, "main": main_sweep}[args.cmd](args)
+    if args.cmd == "combine":
+        jobs = [j for f in args.plans for j in json.loads(Path(f).read_text())["jobs"]]
+    else:
+        jobs = {"gates": gates, "main": main_sweep, "ablations": ablation_jobs}[args.cmd](args)
     rds = [j["run_dir"] for j in jobs]
     assert len(rds) == len(set(rds)), "duplicate run dirs"
     plan = {"name": args.name or Path(args.out).stem, "jobs": jobs}
