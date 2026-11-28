@@ -58,10 +58,22 @@ Each item needs tests on synthetic data and its own commit. Keep defaults so tha
 3. **Low-label regime.** `train.train_frac` exists on the `experiments` branch; make sure it subsamples supervised positives only, never pretraining events. Add 1% as well as 10%.
 4. **Event-level statistics.** Add a script that, from the saved `rr_*.npy` and `groups_*.npz`, computes for any two setups:
    - the paired per-seed difference with a 95% t-interval (what `summarize.py` does now),
-   - a paired bootstrap over test events (resample events, average over seeds) for a 95% interval that also covers test-set sampling,
+   - a paired bootstrap over test events for a 95% interval that also covers test-set sampling. Use the same resampled event indices for both setups, and average over seeds within each resample;
    - Holm-corrected p-values over the four groups.
 5. **TGB-Seq datasets.** The loader exists on the `experiments` branch for GoogleLocal. Extend it to the other TGB-Seq link-prediction datasets that fit in memory (look up the current list and their official negatives), with tests. These are the datasets dominated by new pairs, which is where the hypothesis is actually tested.
 6. **tgbl-review-v2 config.** Add `configs/review.yaml`. Check memory, pretraining time and evaluation time on one seed of A, B and pretraining first; if anything does not fit, tell me what you propose before changing the method.
+7. **Tighter pairing.** Check whether, for a given seed, A and B see the same training batch order and the same training negatives. If they do not, give data order and negative sampling their own RNG streams derived from the seed, so that within a seed the only differences between setups are the encoder initialisation and pretraining. The first round found that pairing by seed barely narrowed the intervals.
+8. **Time-binned evaluation.** Add an analysis script that splits the per-event reciprocal ranks of val and test into bins by event time (for example deciles of time since the end of training) and reports B − A per bin and per group. This is to explain why validation overstated the gain on wiki and why the sign on new pairs flipped between val and test.
+
+### Analysis plan (before any Phase-2 result)
+
+Before launching Phase 2, write `docs/paper_analysis_plan.md` and commit it. It fixes the following in advance:
+- the primary hypotheses: B − A > 0 on new pairs and on low-history nodes, test MRR, per dataset, with no loss above 0.01 on repeated pairs;
+- the primary comparisons and the family over which p-values are Holm-corrected (all datasets × the groups in the hypothesis);
+- the decision rule: which interval must exclude 0 for a claim to count;
+- which results are secondary or exploratory.
+
+Report every primary result whatever it shows. Label anything not in the plan as exploratory.
 
 Open one pull request for Phase 0 + Phase 1, run `python -m pytest -q`, and **show me the PR before launching Phase 2**. Note the commit hash every Phase-2 run will use.
 
@@ -74,6 +86,12 @@ All runs: 10 seeds (0–9), default hyperparameters unless the experiment varies
 1. EdgeBank: `run_edgebank.py` equals `edgebank_tgb_reference.py --bs 1`, and `--bs 200` reproduces the leaderboard on tgbl-wiki-v2 (and tgbl-review-v2 if it has a leaderboard entry).
 2. One seed of A and A with pair features on tgbl-wiki-v2 lands close to the first round (0.446 and 0.801 test MRR); a large shift means a fix changed more than expected, so stop and explain.
 3. One seed of each pretraining run per dataset: check collapse metrics before fine-tuning from it.
+4. **Tuning parity.** Reviewers will ask whether the scratch baseline was under-tuned; plain A is below EdgeBank on both datasets. On each dataset, give A, B, A_pf and B_pf the same small budget:
+   - learning rate in {3e-5, 1e-4, 3e-4};
+   - 3 seeds per value;
+   - select the learning rate on full validation, excluding the early-stopping subsample.
+
+   Use each setup's selected value in 2b, with C and D taking B's value. Report the whole grid. If the selection changes the picture compared with the defaults, tell me.
 
 ### 2b. Main comparison (all datasets)
 
@@ -86,6 +104,8 @@ Before the full sweep on any dataset larger than tgbl-wiki, run a one-seed pilot
 - B with `target_filter` = `all`, `new_only`, `repeat_only` (and the CPC equivalents, D), each against A, per group.
 - Report the fraction of new-partner targets per horizon next to each dataset's fraction of new pairs in test.
 - The prediction to test: `new_only` targets move the gain from repeated pairs towards new pairs. Say plainly whether that happens.
+- The time-binned B − A (Phase 1, item 8) on val and test for every 2b dataset: does the gain decay with distance from the training period?
+- The first round found that frozen C_pf beat fine-tuned B_pf on low-history sources on wiki (+0.044 test). Check whether this holds on the other datasets, and report it.
 
 ### 2d. Ablations (tgbl-wiki-v2; repeat the two most informative on one TGB-Seq dataset)
 
@@ -102,7 +122,13 @@ Each compares B against A under the same setting, with its own pretraining run a
 
 One single-GPU process per run, pinned with `CUDA_VISIBLE_DEVICES` (or one Modal container per run). Never two processes on the same run directory. No resume: a run that dies is rerun from the start, and fine-tuning never uses `--allow-incomplete-pretrain`. Keep the launcher in the repo, keep per-run logs with argv, commit, GPU and wall-clock.
 
-If compute or time runs short, finish the current block at full seed count and stop; never cut seeds to cover more blocks. Priority order: 2a, 2b on wiki/uci/review/GoogleLocal, 2c, `train_frac` ablation, the rest of 2b, the rest of 2d.
+If compute or time runs short, finish the current block at full seed count and stop; never cut seeds to cover more blocks. Priority order:
+1. 2a, including tuning parity;
+2. 2b on wiki, uci, review and GoogleLocal;
+3. 2c;
+4. the `train_frac` ablation;
+5. the rest of 2b;
+6. the rest of 2d.
 
 ## 5. If something looks wrong
 
@@ -113,12 +139,14 @@ Investigate before continuing: a setup far above published numbers, identical me
 1. **A report** at `docs/paper_experiment_report.md`, in the same style as `docs/experiment_report.md`, containing:
    - environment, commit hashes, the launcher, per-run wall-clock, and every deviation from this prompt;
    - per dataset: the `summarize.py` tables (test and val), and the paired tables against A, A_long and A with pair features, with both the per-seed t-intervals and the event-level bootstrap intervals and Holm-corrected p-values;
-   - the hypothesis tested directly per dataset: is B − A > 0 on new pairs and on low-history nodes, with no loss above 0.01 MRR on repeated pairs? Is B − D ≠ 0? Does the effect survive A_long?
+   - per dataset, a table of A, A_pf, B and B_pf next to the published leaderboard numbers (TGB or TGB-Seq: DyGFormer, TGN, GraphMixer, EdgeBank and the current best), with sources;
+   - the tuning-parity grid (2a.4);
+   - the hypothesis tested directly per dataset, following `docs/paper_analysis_plan.md`: is B − A > 0 on new pairs and on low-history nodes, with no loss above 0.01 MRR on repeated pairs? Is B − D ≠ 0? Does the effect survive A_long?
    - the mechanism results (2c) and every ablation as its own table;
    - collapse metrics at the final epoch for every pretraining run;
    - every failure, rerun and skip with the reason.
-2. **Figures** (PNG + the script that makes them, in `scripts/`): B − A per group per dataset with intervals; B − A against each dataset's fraction of new pairs; the `train_frac` curve; the `target_filter` comparison.
+2. **Figures** (PNG + the script that makes them, in `scripts/`): B − A per group per dataset with intervals; B − A against each dataset's fraction of new pairs; the `train_frac` curve; the `target_filter` comparison; B − A by time bin on val and test.
 3. **All code** merged to main through reviewed pull requests, pushed to origin. Nothing important left on local-only branches.
 4. **The `runs/` archive** without checkpoints, with its location, so every table can be recomputed from `rr_*.npy`.
 
-Check in with me at these points and wait for an answer: if the `experiments` branch is unreachable; after the Phase 0 + 1 pull request; after each large-dataset pilot; and whenever a finding would change the plan (for example, collapse on a new dataset, or a gate failing).
+Check in with me at these points and wait for an answer: if the `experiments` branch is unreachable; after the Phase 0 + 1 pull request and the analysis plan; after tuning parity; after each large-dataset pilot; and whenever a finding would change the plan (for example, collapse on a new dataset, or a gate failing).
