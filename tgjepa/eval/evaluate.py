@@ -57,7 +57,8 @@ def evaluate(
     events evaluated), the split's group labels `groups` (full split), and wall-clock
     seconds. If save_dir is given, writes rr_<split>.npy (aligned to the FULL split; NaN
     where not evaluated) and groups_<split>.npz (event_idx + boolean group labels for the
-    full split, plus the arrays in save_extra, e.g. the early-stopping selection mask).
+    full split, event times `t`, plus the arrays in save_extra, e.g. the early-stopping
+    selection mask).
     """
     device = torch.device(device)
     split_idx = data.split_indices(split)  # (n_split,) global event indices, torch long
@@ -110,5 +111,5 @@ def evaluate(
         save_dir = Path(save_dir)
         save_dir.mkdir(parents=True, exist_ok=True)
         np.save(save_dir / f"rr_{split}.npy", rr_all)
-        np.savez(save_dir / f"groups_{split}.npz", event_idx=ev_np, **g_split, **(save_extra or {}))
+        np.savez(save_dir / f"groups_{split}.npz", event_idx=ev_np, t=data.t[split_idx].cpu().numpy(), **g_split, **(save_extra or {}))
     return {"metrics": metrics, "rr": rr_eval, "event_idx": ev_np[positions], "groups": g_split}

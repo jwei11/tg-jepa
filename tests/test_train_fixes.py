@@ -255,3 +255,16 @@ def test_edge_dim_recorded(tmp_path, use):
              "pretrain.probe_size=32", "predictor.d_pred=8", "predictor.n_heads=2"]
     assert train_supervised(_cfg(extra), data, run_dir=tmp_path / "s", progress=False)["edge_dim"] == (4 if use else 0)
     assert pretrain(_cfg(extra), data, run_dir=tmp_path / "p", progress=False)["edge_dim"] == (4 if use else 0)
+
+
+# ------------------------------------------------------------------ event times in groups_<split>.npz
+def test_groups_files_hold_event_times(tmp_path):
+    from tgjepa.train.supervised import train_supervised
+
+    data = synthetic_data(num_events=300)
+    train_supervised(_cfg(["train.epochs=1"]), data, run_dir=tmp_path, progress=False)
+    for split in ["val", "test"]:
+        g = np.load(tmp_path / f"groups_{split}.npz")
+        idx = data.split_indices(split).numpy()
+        assert g["event_idx"].tolist() == idx.tolist() and g["t"].tolist() == data.t[idx].tolist()
+        assert bool((np.diff(g["t"]) >= 0).all())
