@@ -212,3 +212,40 @@ def test_pretrain_resume_is_exact(tmp_path, monkeypatch, data, loss):
     _same_tensors(c1, c2)
     assert c2["completed"] is True and c2["epoch"] == 3
     assert not (tmp_path / "cut" / "train_state.pt").exists()
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="no CUDA")
+def test_resume_on_cuda(tmp_path, monkeypatch, data):
+    """On the GPU the saved state (CUDA generators, AMP scaler, CUDA RNG) restores and the resumed run sees the
+    same negatives; float results need not be bit-identical there (non-deterministic kernels)."""
+    real = sup.sample_negatives
+
+    def record(calls):
+        def spy(dst, lo, hi, gen, redraw_gen):
+            neg, k = real(dst, lo, hi, gen, redraw_gen)
+            calls.append(neg.cpu().clone())
+            return neg, k
+        return spy
+
+    cfg = _cfg(["device=cuda"])
+    full, cut = [], []
+    monkeypatch.setattr(sup, "sample_negatives", record(full))
+    ref = sup.train_supervised(cfg, data, run_dir=tmp_path / "full", progress=False)
+    monkeypatch.setattr(sup, "sample_negatives", record(cut))
+    with monkeypatch.context() as m:
+        _interrupt_save_state(m, sup, 2)
+        with pytest.raises(Interrupt):
+            sup.train_supervised(cfg, data, run_dir=tmp_path / "cut", progress=False)
+    log = sup.train_supervised(cfg, data, run_dir=tmp_path / "cut", progress=False, resume=True)
+    assert log["resumes"] == [{"after_epoch": 2, "loop_done": False}] and log["epochs_run"] == ref["epochs_run"]
+    assert len(cut) == len(full) and all(torch.equal(a, b) for a, b in zip(cut, full))
+    assert np.isfinite(log["test"]["mrr"]) and not (tmp_path / "cut" / "train_state.pt").exists()
+    pcfg = _cfg(["device=cuda", "pretrain.loss=infonce"])
+    pre_mod.pretrain(pcfg, data, run_dir=tmp_path / "pfull", progress=False)
+    with monkeypatch.context() as m:
+        _interrupt_save_state(m, pre_mod, 1)
+        with pytest.raises(Interrupt):
+            pre_mod.pretrain(pcfg, data, run_dir=tmp_path / "pcut", progress=False)
+    plog = pre_mod.pretrain(pcfg, data, run_dir=tmp_path / "pcut", progress=False, resume=True)
+    assert plog["epochs_run"] == 3 and plog["resumes"] == [{"after_epoch": 1, "loop_done": False}]
+    assert torch.load(tmp_path / "pcut" / "ckpt.pt", weights_only=False)["completed"] is True
