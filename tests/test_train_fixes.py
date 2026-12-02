@@ -206,3 +206,39 @@ def test_min_epochs_out_of_range(tmp_path, bad):
 
 def test_min_epochs_default_off():
     assert load_config(BASE_CFG)["train"]["min_epochs"] is None
+
+
+# ------------------------------------------------------------------ non-finite scores
+@pytest.mark.parametrize("where", ["positive", "negative", "padding"])
+def test_evaluate_rejects_non_finite_scores(where):
+    from tgjepa.eval.evaluate import evaluate
+    from tgjepa.data.groups import compute_groups
+    from tgjepa.data.history import HistoryIndex
+
+    data = synthetic_data(num_events=300)
+    h = HistoryIndex(data.src, data.dst, data.t, data.num_nodes, data.edge_feat)
+    groups = compute_groups(data.src, data.dst, data.t, data.num_nodes, h, 5)
+    neg, mask = data.negatives("test")
+    calls = []
+
+    def score_fn(src, cand, t):
+        calls.append(1)
+        s = torch.rand(cand.shape, generator=torch.Generator().manual_seed(0))
+        if len(calls) > 1:  # corrupt the first batch only (its rows are the split's first events)
+            return s
+        if where == "positive":
+            s[0, 0] = float("nan")
+        elif where == "negative":
+            s[0, 1] = float("inf")
+        else:  # a padded (masked) negative column may hold anything
+            pad = (~mask[: cand.shape[0], : cand.shape[1] - 1]).nonzero()
+            if len(pad):
+                s[pad[0, 0], pad[0, 1] + 1] = float("nan")
+        return s
+
+    if where == "padding":
+        out = evaluate(score_fn, data, "test", groups, batch_events=10, device="cpu")
+        assert np.isfinite(out["rr"]).all()
+    else:
+        with pytest.raises(FloatingPointError, match="non-finite scores"):
+            evaluate(score_fn, data, "test", groups, batch_events=10, device="cpu")
