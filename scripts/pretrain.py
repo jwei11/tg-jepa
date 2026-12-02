@@ -6,6 +6,7 @@ import argparse
 
 from tgjepa.data.datasets import load_dataset
 from tgjepa.train.pretrain import pretrain
+from tgjepa.train.state import resume_requested
 from tgjepa.utils import apply_overrides, load_config
 
 
@@ -23,7 +24,7 @@ def main():
         cfg["seed"] = args.seed
     cfg["setup_name"] = args.setup_name
     data = load_dataset(cfg["dataset"], root=cfg.get("data_root", "data"), load_negatives=False)
-    log = pretrain(cfg, data, progress=not args.no_progress)
+    log = pretrain(cfg, data, progress=not args.no_progress, resume=resume_requested())
     print("epochs run", log["epochs_run"], f"({log['train_minutes']:.1f} min)")
 
 

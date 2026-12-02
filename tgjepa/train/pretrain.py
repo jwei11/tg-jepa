@@ -7,6 +7,8 @@ are the partner / time of the anchor's j-th event with time >= t (HistoryIndex.f
 restricted to training-period events. Loss: cosine (JEPA) or InfoNCE (CPC control);
 everything else identical. No labels, no model selection: the final checkpoint is the result.
 
+A run killed mid-way can resume after its last finished epoch (train/state.py).
+
 Leakage: train events are asserted to be the chronologically first block, so every context
 and target history (strictly before a training-event time) and every target event
 (edge_idx < n_train) lies in the training period.
@@ -27,6 +29,7 @@ from ..models.predictor import build_predictor
 from ..models.ssl import cosine_loss, ema_update, infonce_loss, make_target_encoder, momentum_at, variance_penalty
 from ..utils import clear_run_outputs, make_run_dir, save_config, save_json, seed_everything, torch_save_atomic
 from ..utils.collapse import embedding_stats, rankme
+from .state import STATE_OUTPUTS, drop_state, load_state, rng_states, save_state, set_rng_states
 
 
 def train_period_cut(data: TGData) -> int:
@@ -81,7 +84,7 @@ def probe_metrics(enc, target_enc, hist, nodes, times, amp, chunk=4096) -> dict:
 
 
 # result files of a pretraining run; removed at the start of a (re)run in the same dir
-RUN_OUTPUTS = ["ckpt.pt", "ckpt.pt.tmp", "metrics.json"]
+RUN_OUTPUTS = ["ckpt.pt", "ckpt.pt.tmp", "metrics.json"] + STATE_OUTPUTS
 
 
 def save_pretrain_ckpt(path, enc, target_enc, predictor, cfg, **extra):
@@ -97,7 +100,10 @@ def save_pretrain_ckpt(path, enc, target_enc, predictor, cfg, **extra):
     )
 
 
-def pretrain(cfg: dict, data: TGData, hist: HistoryIndex | None = None, run_dir=None, progress: bool = True) -> dict:
+def pretrain(cfg: dict, data: TGData, hist: HistoryIndex | None = None, run_dir=None, progress: bool = True,
+             resume: bool = False) -> dict:
+    """Pretrain one run. resume=True (scripts/pretrain.py passes TGJEPA_RESUME, set by
+    scripts/run_plan.py) continues from <run_dir>/train_state.pt when it belongs to this run."""
     seed = int(cfg["seed"])
     seed_everything(seed, deterministic=bool(cfg.get("deterministic", False)))
     device = torch.device(cfg.get("device", "cuda") if torch.cuda.is_available() else "cpu")
@@ -113,7 +119,10 @@ def pretrain(cfg: dict, data: TGData, hist: HistoryIndex | None = None, run_dir=
         run_dir = make_run_dir(cfg.get("runs_root", "runs"), data.name, cfg["setup_name"], seed)
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
-    clear_run_outputs(run_dir, RUN_OUTPUTS)
+    identity = {"dataset": data.name, "num_events": int(data.num_events), "num_nodes": int(data.num_nodes)}
+    st = load_state(run_dir, "pretrain", cfg, identity) if resume else None
+    if st is None:
+        clear_run_outputs(run_dir, RUN_OUTPUTS)
     save_config(cfg, run_dir / "config.yaml")
 
     if hist is None:
@@ -160,14 +169,29 @@ def pretrain(cfg: dict, data: TGData, hist: HistoryIndex | None = None, run_dir=
     log = {"dataset": data.name, "setup_name": cfg["setup_name"], "seed": seed, "loss_kind": loss_kind,
            "horizons": horizons, "n_train_events": n_train, "steps_per_epoch": steps_per_epoch,
            "edge_dim": int(hist.edge_dim), "epochs": []}
-    init = probe_metrics(enc, target_enc, hist, probe_nodes, probe_times, amp)
-    log["init_probe"] = init
-    print("[init] " + " ".join(f"{k}={v:.4f}" for k, v in init.items()), flush=True)
+    step, start_epoch, prior_secs, loop_done = 0, 1, 0.0, False
+    if st is None:
+        init = probe_metrics(enc, target_enc, hist, probe_nodes, probe_times, amp)
+        log["init_probe"] = init
+        print("[init] " + " ".join(f"{k}={v:.4f}" for k, v in init.items()), flush=True)
+    else:  # everything above is built exactly as in a fresh run, then overwritten
+        enc.load_state_dict(st["encoder"])
+        target_enc.load_state_dict(st["target_encoder"])
+        predictor.load_state_dict(st["predictor"])
+        opt.load_state_dict(st["opt"])
+        scaler.load_state_dict(st["scaler"])
+        sched.load_state_dict(st["sched"])
+        set_rng_states(st["rng"], gen=gen)
+        log, step = st["log"], st["step"]
+        start_epoch, prior_secs, loop_done = st["epoch"] + 1, st["train_seconds"], st["loop_done"]
+        log.setdefault("resumes", []).append({"after_epoch": st["epoch"], "loop_done": loop_done})
+        # ckpt.pt may be from a later epoch the killed attempt did not finish
+        save_pretrain_ckpt(run_dir / "ckpt.pt", enc, target_enc, predictor, cfg, epoch=st["epoch"], completed=st["epoch"] == epochs)
+        save_json(log, run_dir / "metrics.json")
 
-    step = 0
     t_start = time.time()
     max_minutes = pc.get("max_minutes")
-    for epoch in range(1, epochs + 1):
+    for epoch in range(start_epoch, epochs + 1) if not loop_done else []:
         enc.train()
         predictor.train()
         t_ep = time.time()
@@ -240,12 +264,22 @@ def pretrain(cfg: dict, data: TGData, hist: HistoryIndex | None = None, run_dir=
         )
         save_pretrain_ckpt(run_dir / "ckpt.pt", enc, target_enc, predictor, cfg, epoch=epoch, completed=epoch == epochs)
         save_json(log, run_dir / "metrics.json")
-        if max_minutes is not None and (time.time() - t_start) / 60 > float(max_minutes):
+        stop = max_minutes is not None and (prior_secs + time.time() - t_start) / 60 > float(max_minutes)
+        if stop:
             print(f"time budget of {max_minutes} min reached after epoch {epoch}", flush=True)
             log["stopped_by_time_budget"] = True
+        loop_done = stop or epoch == epochs
+        save_state(
+            run_dir, "pretrain", cfg, identity, epoch,
+            encoder=enc.state_dict(), target_encoder=target_enc.state_dict(), predictor=predictor.state_dict(),
+            opt=opt.state_dict(), scaler=scaler.state_dict(), sched=sched.state_dict(), step=step,
+            rng=rng_states(gen=gen), log=log, train_seconds=prior_secs + time.time() - t_start, loop_done=loop_done,
+        )
+        if stop:
             break
 
     log["epochs_run"] = len(log["epochs"])
-    log["train_minutes"] = (time.time() - t_start) / 60
+    log["train_minutes"] = (prior_secs + time.time() - t_start) / 60  # summed over resumed attempts
     save_json(log, run_dir / "metrics.json")
+    drop_state(run_dir)
     return log

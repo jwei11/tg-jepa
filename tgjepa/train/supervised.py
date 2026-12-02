@@ -6,7 +6,8 @@ positive's own destination (see sample_negatives), loss
     L_sup = -log sigma(s(u, v, t)) - log(1 - sigma(s(u, v', t)))
 (BCE-with-logits, each term averaged over the batch). Early stopping on (optionally
 subsampled) validation MRR; the best checkpoint is restored for the final full
-val + test evaluation.
+val + test evaluation. A run killed mid-way can resume after its last finished epoch
+(train/state.py).
 """
 from __future__ import annotations
 
@@ -25,9 +26,10 @@ from ..eval.evaluate import evaluate, group_metrics, subsample_positions
 from ..models.link_model import LinkPredModel
 from ..models.ssl import lock_eval
 from ..utils import clear_run_outputs, make_run_dir, save_config, save_json, seed_everything, torch_save_atomic
+from .state import STATE_OUTPUTS, drop_state, file_identity, load_state, rng_states, save_state, set_rng_states
 
 # result files of a supervised run; removed at the start of a (re)run in the same dir
-RUN_OUTPUTS = ["metrics.json", "ckpt.pt", "ckpt.pt.tmp", "rr_*.npy", "groups_*.npz"]
+RUN_OUTPUTS = ["metrics.json", "ckpt.pt", "ckpt.pt.tmp", "rr_*.npy", "groups_*.npz"] + STATE_OUTPUTS
 
 
 def subsample_train_events(train_idx: torch.Tensor, frac: float | None, seed: int = 0) -> torch.Tensor:
@@ -130,6 +132,12 @@ def save_checkpoint(model: LinkPredModel, cfg: dict, path: Path, **extra) -> Non
     )
 
 
+def save_state_checkpoint(state: dict, cfg: dict, path: Path, **extra) -> None:
+    """save_checkpoint for a LinkPredModel state dict (the restored best weights of a resumed run)."""
+    part = {m: {k[len(m) + 1 :]: v for k, v in state.items() if k.startswith(m + ".")} for m in ["encoder", "scorer"]}
+    torch_save_atomic({**part, "config": cfg, **extra}, path)
+
+
 def selection_positions(cfg: dict, n_val: int) -> np.ndarray:
     """Positions (within the val split) of the fixed early-stopping subsample: exactly the call
     evaluate() makes for the per-epoch val eval (run_eval with max_events=train.val_max_events)."""
@@ -173,7 +181,10 @@ def train_supervised(
     groups: dict | None = None,
     run_dir: str | Path | None = None,
     progress: bool = True,
+    resume: bool = False,
 ) -> dict:
+    """Train one run. resume=True (scripts/train_supervised.py passes TGJEPA_RESUME, set by
+    scripts/run_plan.py) continues from <run_dir>/train_state.pt when it belongs to this run."""
     seed = int(cfg["seed"])
     seed_everything(seed, deterministic=bool(cfg.get("deterministic", False)))
     device = torch.device(cfg.get("device", "cuda") if torch.cuda.is_available() else "cpu")
@@ -184,7 +195,11 @@ def train_supervised(
         run_dir = make_run_dir(cfg.get("runs_root", "runs"), data.name, cfg["setup_name"], seed)
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
-    clear_run_outputs(run_dir, RUN_OUTPUTS)
+    identity = {"dataset": data.name, "num_events": int(data.num_events), "num_nodes": int(data.num_nodes),
+                "init_encoder": file_identity(cfg.get("init_encoder"))}
+    st = load_state(run_dir, "supervised", cfg, identity) if resume else None
+    if st is None:
+        clear_run_outputs(run_dir, RUN_OUTPUTS)
     save_config(cfg, run_dir / "config.yaml")
     n_val = int(data.split_indices("val").numel())
     sel_pos = selection_positions(cfg, n_val)
@@ -253,9 +268,24 @@ def train_supervised(
     }
     best = {"val_mrr": -1.0, "epoch": -1, "state": None}
     bad = 0
+    start_epoch, prior_secs, loop_done = 1, 0.0, False
+    if st is not None:  # everything below is built exactly as in a fresh run, then overwritten
+        model.load_state_dict(st["model"])
+        opt.load_state_dict(st["opt"])
+        scaler.load_state_dict(st["scaler"])
+        set_rng_states(st["rng"], gen=gen, redraw_gen=redraw_gen)
+        log, bad = st["log"], st["bad"]
+        b = st["best"]
+        best_state = b["state"] if b["state"] is not None else (copy.deepcopy(model.state_dict()) if b["epoch"] == st["epoch"] else None)
+        best = {"val_mrr": b["val_mrr"], "epoch": b["epoch"], "state": best_state}
+        if best_state is not None:  # ckpt.pt may be from a later epoch the killed attempt did not finish
+            save_state_checkpoint(best_state, cfg, run_dir / "ckpt.pt", epoch=b["epoch"], val_mrr=b["val_mrr"])
+        start_epoch, prior_secs, loop_done = st["epoch"] + 1, st["train_seconds"], st["loop_done"]
+        log.setdefault("resumes", []).append({"after_epoch": st["epoch"], "loop_done": loop_done})
+        save_json(log, run_dir / "metrics.json")
     t_start = time.time()
     max_minutes = tc.get("max_minutes")
-    for epoch in range(1, int(tc["epochs"]) + 1):
+    for epoch in range(start_epoch, int(tc["epochs"]) + 1) if not loop_done else []:
         model.train()
         if freeze:
             model.encoder.eval()
@@ -321,12 +351,22 @@ def train_supervised(
         else:
             bad += 1
         save_json(log, run_dir / "metrics.json")
-        if bad >= int(tc["patience"]) and (min_epochs is None or epoch >= min_epochs):
+        stop = bad >= int(tc["patience"]) and (min_epochs is None or epoch >= min_epochs)
+        if stop:
             print(f"early stop at epoch {epoch} (best epoch {best['epoch']})", flush=True)
-            break
-        if max_minutes is not None and (time.time() - t_start) / 60 > float(max_minutes):
+        elif max_minutes is not None and (prior_secs + time.time() - t_start) / 60 > float(max_minutes):
             print(f"time budget of {max_minutes} min reached after epoch {epoch}", flush=True)
-            log["stopped_by_time_budget"] = True
+            log["stopped_by_time_budget"] = stop = True
+        loop_done = stop or epoch == int(tc["epochs"])
+        save_state(
+            run_dir, "supervised", cfg, identity, epoch,
+            model=model.state_dict(), opt=opt.state_dict(), scaler=scaler.state_dict(),
+            rng=rng_states(gen=gen, redraw_gen=redraw_gen),
+            # the best weights are the current ones when this epoch is the best: not stored twice
+            best={"val_mrr": best["val_mrr"], "epoch": best["epoch"], "state": None if best["epoch"] == epoch else best["state"]},
+            bad=bad, log=log, train_seconds=prior_secs + time.time() - t_start, loop_done=loop_done,
+        )
+        if stop:
             break
 
     if best["state"] is None:
@@ -337,7 +377,7 @@ def train_supervised(
     model.load_state_dict(best["state"])
     log["best_epoch"] = best["epoch"]
     log["epochs_run"] = len(log["epochs"])
-    log["train_minutes"] = (time.time() - t_start) / 60
+    log["train_minutes"] = (prior_secs + time.time() - t_start) / 60  # training loop only, summed over resumed attempts
     selection = np.zeros(n_val, dtype=bool)
     selection[sel_pos] = True
     for split in ["val", "test"]:
@@ -350,4 +390,5 @@ def train_supervised(
             print("[final val_excl_sel] " + " ".join(f"{k}={v:.4f}" if isinstance(v, float) else f"{k}={v}"
                                                      for k, v in log["val_excl_sel"].items()), flush=True)
         save_json(log, run_dir / "metrics.json")
+    drop_state(run_dir)
     return log
