@@ -17,7 +17,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from ..data.datasets import TGData
+from ..data.datasets import TGData, edge_features_for
 from ..data.groups import compute_groups
 from ..data.history import HistoryIndex
 from ..eval.evaluate import evaluate
@@ -27,6 +27,28 @@ from ..utils import clear_run_outputs, make_run_dir, save_config, save_json, see
 
 # result files of a supervised run; removed at the start of a (re)run in the same dir
 RUN_OUTPUTS = ["metrics.json", "ckpt.pt", "ckpt.pt.tmp", "rr_*.npy", "groups_*.npz"]
+
+
+def subsample_train_events(train_idx: torch.Tensor, frac: float | None, seed: int = 0) -> torch.Tensor:
+    """Fixed-seed subsample of the training events used as supervised positives (``train.train_frac``).
+
+    Keeps round(frac * n) events (at least 1), in chronological order. The generator is seeded by
+    ``train.train_frac_seed`` alone, not by the run seed, so every setup and seed fine-tunes on the
+    same subset. Only the positives are subsampled: the HistoryIndex still holds every event, so the
+    encoder's input histories are unchanged, and pretraining never reads this key.
+    """
+    if frac is None:
+        return train_idx
+    frac = float(frac)
+    if not 0.0 < frac <= 1.0:
+        raise ValueError(f"train.train_frac must be in (0, 1], got {frac}")
+    n = train_idx.numel()
+    if frac == 1.0:
+        return train_idx
+    k = max(1, int(round(frac * n)))
+    g = torch.Generator().manual_seed(int(seed))
+    keep = torch.randperm(n, generator=g)[:k].sort().values
+    return train_idx[keep.to(train_idx.device)]
 
 
 def check_model_config(ck_model: dict, model_cfg: dict, path) -> None:
@@ -122,7 +144,7 @@ def train_supervised(
     save_config(cfg, run_dir / "config.yaml")
 
     if hist is None:
-        hist = HistoryIndex(data.src, data.dst, data.t, data.num_nodes, data.edge_feat)
+        hist = HistoryIndex(data.src, data.dst, data.t, data.num_nodes, edge_features_for(cfg, data))
     hist.to(device)
     if groups is None:
         groups = compute_groups(data.src, data.dst, data.t, data.num_nodes, hist, cfg["groups"]["low_history_threshold"])
@@ -148,7 +170,7 @@ def train_supervised(
     opt = torch.optim.Adam(params, lr=float(tc["lr"]), weight_decay=float(tc.get("weight_decay", 0.0)))
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
 
-    train_idx = data.split_indices("train")
+    train_idx = subsample_train_events(data.split_indices("train"), tc.get("train_frac"), int(tc.get("train_frac_seed", 0)))
     tr_src = data.src[train_idx].to(device)
     tr_dst = data.dst[train_idx].to(device)
     tr_t = data.t[train_idx].to(device)
@@ -165,6 +187,8 @@ def train_supervised(
         "init_encoder_key": cfg.get("init_encoder_key", "encoder") if cfg.get("init_encoder") else None,
         "freeze_encoder": freeze,
         **pre_info,  # pretrain_completed / pretrain_epoch / pretrain_seed when fine-tuning
+        "train_frac": tc.get("train_frac"),
+        "n_train_events": int(n_train),  # supervised positives per epoch (after train_frac)
         "epochs": [],
     }
     best = {"val_mrr": -1.0, "epoch": -1, "state": None}

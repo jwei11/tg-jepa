@@ -1,6 +1,7 @@
 import copy
 
 import numpy as np
+import pytest
 import torch
 
 from tgjepa.data.datasets import synthetic_data
@@ -160,3 +161,84 @@ def test_train_supervised_runs(tmp_path):
     assert set(["encoder", "scorer", "config"]) <= set(ck)
     rr = np.load(tmp_path / "rr_test.npy")
     assert rr.shape == (int(data.test_mask.sum()),) and np.isfinite(rr).all()
+
+
+def test_subsample_train_events():
+    from tgjepa.train.supervised import subsample_train_events
+
+    idx = torch.arange(1000)
+    assert subsample_train_events(idx, None) is idx
+    assert torch.equal(subsample_train_events(idx, 1.0), idx)
+    a = subsample_train_events(idx, 0.1, seed=0)
+    assert a.numel() == 100 and len(set(a.tolist())) == 100
+    assert bool((a[1:] > a[:-1]).all())  # chronological order kept
+    assert torch.equal(a, subsample_train_events(idx, 0.1, seed=0))  # fixed seed -> same subset
+    assert not torch.equal(a, subsample_train_events(idx, 0.1, seed=1))
+    # global RNG state is not consumed or used
+    torch.manual_seed(123)
+    b = subsample_train_events(idx, 0.1, seed=0)
+    assert torch.equal(a, b)
+    assert subsample_train_events(idx, 1e-6).numel() == 1
+    for bad in [0.0, -0.5, 1.5]:
+        with pytest.raises(ValueError):
+            subsample_train_events(idx, bad)
+
+
+def test_train_supervised_train_frac(monkeypatch, tmp_path):
+    """train.train_frac subsamples the supervised positives only: same subset across run seeds,
+    evaluation untouched (full splits)."""
+    import tgjepa.train.supervised as sup
+
+    data = synthetic_data(num_events=400)
+    base = [
+        "model.d=16", "model.num_heads=2", "model.L=8", "model.d_time=8", "model.id_dim=8", "scorer.hidden=16",
+        "train.epochs=1", "train.batch_size=50", "train.val_max_events=20", "device=cpu",
+        "eval.eval_chunk=128", "eval.batch_events=10",
+    ]
+    n_train = int(data.train_mask.sum())
+    used = []
+    real = sup.subsample_train_events
+
+    def spy(idx, frac, seed=0):
+        out = real(idx, frac, seed)
+        used.append(out.clone())
+        return out
+
+    monkeypatch.setattr(sup, "subsample_train_events", spy)
+    for seed in [0, 1]:
+        cfg = apply_overrides(load_config(BASE_CFG), base + ["train.train_frac=0.1", f"seed={seed}"])
+        log = sup.train_supervised(cfg, data, run_dir=tmp_path / f"s{seed}", progress=False)
+        assert log["train_frac"] == 0.1 and log["n_train_events"] == round(0.1 * n_train)
+        assert log["test"]["full_split"] and log["test"]["n"] == int(data.test_mask.sum())
+        assert log["val"]["full_split"] and log["val"]["n"] == int(data.val_mask.sum())
+    assert len(used) == 2 and torch.equal(used[0], used[1])  # run seed does not change the subset
+    assert bool(data.train_mask[used[0]].all())
+    cfg = apply_overrides(load_config(BASE_CFG), base)
+    log = sup.train_supervised(cfg, data, run_dir=tmp_path / "full", progress=False)
+    assert log["train_frac"] is None and log["n_train_events"] == n_train
+    assert torch.equal(used[2], data.split_indices("train"))
+
+
+def test_train_frac_does_not_touch_history(monkeypatch, tmp_path):
+    """The HistoryIndex built by train_supervised holds every event, whatever train_frac is."""
+    import tgjepa.train.supervised as sup
+
+    data = synthetic_data(num_events=300)
+    built = []
+
+    class Spy(sup.HistoryIndex):
+        def __init__(self, src, *a, **k):
+            built.append(int(src.numel()))
+            super().__init__(src, *a, **k)
+
+    monkeypatch.setattr(sup, "HistoryIndex", Spy)
+    cfg = apply_overrides(
+        load_config(BASE_CFG),
+        [
+            "model.d=16", "model.num_heads=2", "model.L=8", "model.d_time=8", "model.id_dim=8", "scorer.hidden=16",
+            "train.epochs=1", "train.batch_size=50", "train.val_max_events=20", "device=cpu",
+            "eval.eval_chunk=128", "eval.batch_events=10", "train.train_frac=0.1",
+        ],
+    )
+    sup.train_supervised(cfg, data, run_dir=tmp_path, progress=False)
+    assert built == [data.num_events]

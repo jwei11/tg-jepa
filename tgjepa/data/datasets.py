@@ -68,6 +68,12 @@ class TGData:
         return neg
 
 
+def edge_features_for(cfg: dict, data: "TGData"):
+    """Edge features the encoder should see: data.edge_feat, or None when the config sets use_edge_feat: false
+    (e.g. tgbl-uci, whose py-tgb `msg` is the event index 1..E, an id rather than a feature)."""
+    return data.edge_feat if cfg.get("use_edge_feat", True) else None
+
+
 def query_negatives(sampler, src, dst, t, split: str, batch: int = 2000):
     """Thin wrapper over TGB's NegativeEdgeSampler.query_batch -> padded tensor + mask."""
     lists = []
@@ -104,6 +110,10 @@ def _tgb_root(root: str | Path) -> str:
 
 
 def load_dataset(name: str, root: str | Path = "data", load_negatives: bool = True) -> TGData:
+    from .tgbseq import TGBSEQ, load_tgbseq
+
+    if name in TGBSEQ:  # TGB-Seq (e.g. GoogleLocal): own files, official split + test negatives
+        return load_tgbseq(name, root, load_negatives)
     tgb_name = TGB_NAME.get(name, name)
     root = _tgb_root(root)
     t0 = time.time()

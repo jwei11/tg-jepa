@@ -37,6 +37,8 @@ python scripts/train_supervised.py --config configs/wiki.yaml --seed 0 --setup-n
     --set scorer.pair_feats=true
 # any config key can be overridden: --set model.L=64 train.lr=3e-4 ...
 # train.max_minutes (default null) optionally caps wall-clock time; summarize.py flags runs it stopped (!T)
+# train.train_frac=0.1 fine-tunes on a fixed-seed 10% of the training events (positives only; histories and
+# pretraining still use every event; train.train_frac_seed picks the subset, the same for every run)
 
 # Aggregate: markdown table per dataset, mean ± 95% t-CI over seeds
 python scripts/summarize.py            # --split val for validation numbers
