@@ -20,7 +20,7 @@ import torch.nn.functional as F
 from ..data.datasets import TGData, edge_features_for
 from ..data.groups import compute_groups
 from ..data.history import HistoryIndex
-from ..eval.evaluate import evaluate
+from ..eval.evaluate import evaluate, subsample_positions
 from ..models.link_model import LinkPredModel
 from ..models.ssl import lock_eval
 from ..utils import clear_run_outputs, make_run_dir, save_config, save_json, seed_everything, torch_save_atomic
@@ -104,6 +104,12 @@ def save_checkpoint(model: LinkPredModel, cfg: dict, path: Path, **extra) -> Non
     )
 
 
+def selection_positions(cfg: dict, n_val: int) -> np.ndarray:
+    """Positions (within the val split) of the fixed early-stopping subsample: exactly the call
+    evaluate() makes for the per-epoch val eval (run_eval with max_events=train.val_max_events)."""
+    return subsample_positions(n_val, cfg["train"].get("val_max_events"), cfg["eval"].get("subsample_seed", 0))
+
+
 def run_eval(model, hist, data, groups, split, cfg, device, max_events=None, save_dir=None, progress=False):
     model.eval()
     ec = cfg["eval"]
@@ -142,6 +148,13 @@ def train_supervised(
     run_dir.mkdir(parents=True, exist_ok=True)
     clear_run_outputs(run_dir, RUN_OUTPUTS)
     save_config(cfg, run_dir / "config.yaml")
+    n_val = int(data.split_indices("val").numel())
+    sel_pos = selection_positions(cfg, n_val)
+    if len(sel_pos) == 0 or int(tc["epochs"]) < 1:
+        raise ValueError(
+            f"early stopping needs val events and at least one epoch: {len(sel_pos)} of {n_val} val events selected "
+            f"(train.val_max_events={tc.get('val_max_events')}), train.epochs={tc['epochs']}"
+        )
 
     if hist is None:
         hist = HistoryIndex(data.src, data.dst, data.t, data.num_nodes, edge_features_for(cfg, data))
@@ -266,6 +279,11 @@ def train_supervised(
             log["stopped_by_time_budget"] = True
             break
 
+    if best["state"] is None:
+        raise RuntimeError(
+            f"no epoch gave a finite val MRR ({len(log['epochs'])} epochs, val n={len(sel_pos)}, "
+            f"last val_mrr={log['epochs'][-1]['val_mrr'] if log['epochs'] else None}); nothing to restore"
+        )
     model.load_state_dict(best["state"])
     log["best_epoch"] = best["epoch"]
     log["epochs_run"] = len(log["epochs"])
