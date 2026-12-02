@@ -481,7 +481,7 @@ def test_collect_report_reads_runner_logs(repo, tmp_path):
     spec = importlib.util.spec_from_file_location("collect_report_script", ROOT / "scripts" / "collect_report.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    table, issues = mod.runs_table(repo / "logs", "runs")
+    table, issues = mod.runs_table(mod.run_records(repo / "logs", "runs", ["ds"]))
     assert f"| {a} | succeeded | 1 |" in table and f"| {b} | failed | 1 |" in table
     assert len(issues) == 1 and b in issues[0] and "exit 3" in issues[0]
 
