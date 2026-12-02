@@ -86,3 +86,62 @@ def test_edgebank_window_matches_tgb_formula():
     train_t = torch.tensor([0, 50, 100])
     w = EdgeBank.tgb_window(train_t, 0.15)
     assert abs(w - 15.0) < 1e-9
+
+
+# ------------------------------------------------------------------ scripts/edgebank_tgb_reference.py (HANDOFF 3.1.5)
+def _edgebank_reference_script():
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "scripts" / "edgebank_tgb_reference.py"
+    spec = importlib.util.spec_from_file_location("edgebank_tgb_reference_script", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_edgebank_reference_tgb_name():
+    import pytest
+
+    mod = _edgebank_reference_script()
+    assert mod.tgb_name("tgbl-wiki-v2") == "tgbl-wiki"
+    assert mod.tgb_name("tgbl-uci") == "tgbl-uci"
+    for bad in ["GoogleLocal", None]:
+        with pytest.raises(SystemExit, match="py-tgb"):
+            mod.tgb_name(bad)
+
+
+def test_edgebank_reference_refuses_googlelocal_before_loading(monkeypatch):
+    import sys
+    from pathlib import Path
+
+    import pytest
+
+    mod = _edgebank_reference_script()
+
+    def no_load(*a, **k):
+        raise AssertionError("loaded data for a non-py-tgb dataset")
+
+    monkeypatch.setattr(mod, "load_dataset", no_load)
+    cfg = Path(__file__).resolve().parents[1] / "configs" / "googlelocal.yaml"
+    monkeypatch.setattr(sys, "argv", ["edgebank_tgb_reference.py", "--config", str(cfg)])
+    with pytest.raises(SystemExit, match="GoogleLocal"):
+        mod.main()
+
+
+def test_tgb_evaluator_uci_name_same_mrr_as_wiki():
+    """Evaluator(name=...) only selects the metric; tgbl-uci builds offline and ranks exactly like tgbl-wiki."""
+    from tgb.linkproppred.evaluate import Evaluator
+
+    rng = np.random.default_rng(1)
+    B, K = 300, 20
+    pos = rng.integers(0, 4, B).astype(np.float32)  # ties
+    neg = rng.integers(0, 4, (B, K)).astype(np.float32)
+    uci, wiki = Evaluator(name="tgbl-uci"), Evaluator(name="tgbl-wiki")
+    inp = {"y_pred_pos": pos, "y_pred_neg": neg, "eval_metric": ["mrr"]}
+    assert uci.eval(dict(inp))["mrr"] == wiki.eval(dict(inp))["mrr"]
+    # per-event call as in the script: 0/1 EdgeBank scores, 1-d negatives
+    for i in range(20):
+        y = (rng.random(K + 1) < 0.5).astype(float)
+        one = {"y_pred_pos": np.array([y[0]]), "y_pred_neg": np.array(y[1:]), "eval_metric": ["mrr"]}
+        assert uci.eval(dict(one))["mrr"] == wiki.eval(dict(one))["mrr"]

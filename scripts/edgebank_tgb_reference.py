@@ -10,6 +10,9 @@ test with the same (growing) memory.
 This differs from scripts/run_edgebank.py only in memory-update granularity
 (per batch vs. strictly-earlier-in-time), which this script quantifies.
 
+py-tgb datasets only (``tgbl-*``): the Evaluator gets the dataset's py-tgb name (tgbl-wiki-v2 -> tgbl-wiki,
+tgbl-uci -> tgbl-uci); any other dataset (e.g. GoogleLocal, TGB-Seq) is refused before loading data.
+
 python scripts/edgebank_tgb_reference.py --config configs/wiki.yaml [--bs 200]
 """
 import argparse
@@ -17,8 +20,16 @@ import time
 
 import numpy as np
 
-from tgjepa.data.datasets import load_dataset
+from tgjepa.data.datasets import TGB_NAME, load_dataset
 from tgjepa.utils import load_config
+
+
+def tgb_name(dataset) -> str:
+    """py-tgb name of one of our dataset names (the Evaluator's `name`); refuses non-py-tgb datasets."""
+    if not str(dataset).startswith("tgbl-"):
+        raise SystemExit(f"edgebank_tgb_reference.py is for py-tgb (tgbl-*) datasets only, got dataset={dataset!r}; "
+                         "use scripts/run_edgebank.py for the others")
+    return TGB_NAME.get(dataset, dataset)
 
 
 class EdgeBankPredictorPort:
@@ -74,10 +85,11 @@ def main():
     ap.add_argument("--bs", type=int, default=200)
     args = ap.parse_args()
     cfg = load_config(args.config)
+    name = tgb_name(cfg["dataset"])  # before loading any data
     data = load_dataset(cfg["dataset"], root=cfg.get("data_root", "data"))
     src, dst, t = data.src.numpy(), data.dst.numpy(), data.t.numpy()
     tr = data.train_mask.numpy()
-    ev = Evaluator(name="tgbl-wiki")
+    ev = Evaluator(name=name)
     for mode in ["unlimited", "fixed_time_window"]:
         eb = EdgeBankPredictorPort(src[tr], dst[tr], t[tr], memory_mode=mode, time_window_ratio=cfg["edgebank"]["time_window_ratio"])
         for split in ["val", "test"]:
