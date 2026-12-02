@@ -121,3 +121,48 @@ def test_val_excl_selection_metrics(tmp_path):
     assert all(e["val_n"] == ex["n_selection"] for e in log["epochs"])
     saved = json.loads((tmp_path / "metrics.json").read_text())
     assert list(saved).index("val") < list(saved).index("val_excl_sel") < list(saved).index("test")
+
+
+# ------------------------------------------------------------------ training negatives (3.1.3)
+def test_sample_negatives_never_dst_and_keeps_first_stream():
+    from tgjepa.train.supervised import sample_negatives
+
+    dst = torch.randint(0, 4, (5000,), generator=torch.Generator().manual_seed(1))
+    g1, r1 = torch.Generator().manual_seed(0), torch.Generator().manual_seed(7)
+    neg, k = sample_negatives(dst, 0, 3, g1, r1)
+    assert not bool((neg == dst).any()) and int(neg.min()) >= 0 and int(neg.max()) <= 3
+    old = torch.randint(0, 4, dst.shape, generator=torch.Generator().manual_seed(0))  # the pre-fix draw
+    clash = old == dst
+    assert k == int(clash.sum()) > 0
+    assert torch.equal(neg[~clash], old[~clash])  # non-colliding negatives are unchanged
+    # the main generator advanced exactly as before the fix
+    g_ref = torch.Generator().manual_seed(0)
+    torch.randint(0, 4, dst.shape, generator=g_ref)
+    assert torch.equal(g1.get_state(), g_ref.get_state())
+    # deterministic given the two generators
+    neg2, _ = sample_negatives(dst, 0, 3, torch.Generator().manual_seed(0), torch.Generator().manual_seed(7))
+    assert torch.equal(neg, neg2)
+    with pytest.raises(ValueError):
+        sample_negatives(dst, 2, 2, g1, r1)
+
+
+def test_training_negatives_exclude_dst(tmp_path, monkeypatch):
+    from tgjepa.train import supervised as sup
+
+    seen = []
+    real = sup.sample_negatives
+
+    def spy(dst, lo, hi, gen, redraw_gen):
+        neg, k = real(dst, lo, hi, gen, redraw_gen)
+        seen.append((dst.clone(), neg.clone(), k))
+        return neg, k
+
+    monkeypatch.setattr(sup, "sample_negatives", spy)
+    data = synthetic_data(num_events=400, num_nodes=6)  # few nodes: collisions are common
+    log = sup.train_supervised(_cfg(), data, run_dir=tmp_path, progress=False)
+    assert seen and all(not bool((n == d).any()) for d, n, _ in seen)
+    assert sum(k for _, _, k in seen) > 0
+    per_epoch = len(seen) // len(log["epochs"])
+    assert [e["neg_redrawn"] for e in log["epochs"]] == [
+        sum(k for _, _, k in seen[i * per_epoch:(i + 1) * per_epoch]) for i in range(len(log["epochs"]))
+    ]
