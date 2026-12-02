@@ -48,14 +48,16 @@ def evaluate(
     device: str | torch.device = "cuda",
     save_dir: str | Path | None = None,
     progress: bool = False,
+    save_extra: dict[str, np.ndarray] | None = None,
 ) -> dict:
     """Evaluate on `split` ('val' | 'test').
 
     Returns dict with metrics (overall + per group, with group sizes), per-event
     reciprocal ranks `rr` aligned to `event_idx` (global event indices of the split
-    events evaluated), and wall-clock seconds. If save_dir is given, writes
-    rr_<split>.npy (aligned to the FULL split; NaN where not evaluated) and
-    groups_<split>.npz (event_idx + boolean group labels for the full split).
+    events evaluated), the split's group labels `groups` (full split), and wall-clock
+    seconds. If save_dir is given, writes rr_<split>.npy (aligned to the FULL split; NaN
+    where not evaluated) and groups_<split>.npz (event_idx + boolean group labels for the
+    full split, plus the arrays in save_extra, e.g. the early-stopping selection mask).
     """
     device = torch.device(device)
     split_idx = data.split_indices(split)  # (n_split,) global event indices, torch long
@@ -101,5 +103,5 @@ def evaluate(
         save_dir = Path(save_dir)
         save_dir.mkdir(parents=True, exist_ok=True)
         np.save(save_dir / f"rr_{split}.npy", rr_all)
-        np.savez(save_dir / f"groups_{split}.npz", event_idx=ev_np, **g_split)
-    return {"metrics": metrics, "rr": rr_eval, "event_idx": ev_np[positions]}
+        np.savez(save_dir / f"groups_{split}.npz", event_idx=ev_np, **g_split, **(save_extra or {}))
+    return {"metrics": metrics, "rr": rr_eval, "event_idx": ev_np[positions], "groups": g_split}

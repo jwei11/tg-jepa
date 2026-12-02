@@ -91,3 +91,33 @@ def test_all_nan_val_mrr_raises_clear_error(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="no epoch gave a finite val MRR"):
         sup.train_supervised(_cfg(["train.epochs=3", "train.patience=2"]), synthetic_data(num_events=200), run_dir=tmp_path,
                              progress=False)
+
+
+# ------------------------------------------------------------------ val outside the selection subsample (3.1.2)
+def test_val_excl_selection_metrics(tmp_path):
+    from tgjepa.eval.evaluate import GROUP_NAMES, subsample_positions
+    from tgjepa.train.supervised import train_supervised
+
+    data = synthetic_data(num_events=400)
+    log = train_supervised(_cfg(), data, run_dir=tmp_path, progress=False)
+    n_val = int(data.val_mask.sum())
+    sel = subsample_positions(n_val, 20, 0)
+    g = np.load(tmp_path / "groups_val.npz")
+    rr = np.load(tmp_path / "rr_val.npy")
+    assert g["selection"].dtype == bool and np.flatnonzero(g["selection"]).tolist() == sel.tolist()
+    assert "selection" not in np.load(tmp_path / "groups_test.npz").files
+    ex = log["val_excl_sel"]
+    keep = ~g["selection"]
+    assert ex["n"] == n_val - 20 and ex["n_selection"] == 20 and ex["full_split"] is False
+    assert ex["mrr"] == pytest.approx(float(rr[keep].mean()), abs=1e-12)
+    for k in GROUP_NAMES:
+        m = keep & g[k]
+        assert ex[f"n_{k}"] == int(m.sum())
+        if m.any():
+            assert ex[f"mrr_{k}"] == pytest.approx(float(rr[m].mean()), abs=1e-12)
+    # the old full-split val is unchanged and still contains the selection events
+    assert log["val"]["n"] == n_val and log["val"]["full_split"] is True
+    assert log["val"]["mrr"] == pytest.approx(float(rr.mean()), abs=1e-12)
+    assert all(e["val_n"] == ex["n_selection"] for e in log["epochs"])
+    saved = json.loads((tmp_path / "metrics.json").read_text())
+    assert list(saved).index("val") < list(saved).index("val_excl_sel") < list(saved).index("test")

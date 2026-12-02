@@ -20,7 +20,7 @@ import torch.nn.functional as F
 from ..data.datasets import TGData, edge_features_for
 from ..data.groups import compute_groups
 from ..data.history import HistoryIndex
-from ..eval.evaluate import evaluate, subsample_positions
+from ..eval.evaluate import evaluate, group_metrics, subsample_positions
 from ..models.link_model import LinkPredModel
 from ..models.ssl import lock_eval
 from ..utils import clear_run_outputs, make_run_dir, save_config, save_json, seed_everything, torch_save_atomic
@@ -110,7 +110,18 @@ def selection_positions(cfg: dict, n_val: int) -> np.ndarray:
     return subsample_positions(n_val, cfg["train"].get("val_max_events"), cfg["eval"].get("subsample_seed", 0))
 
 
-def run_eval(model, hist, data, groups, split, cfg, device, max_events=None, save_dir=None, progress=False):
+def excl_selection_metrics(rr: np.ndarray, groups: dict[str, np.ndarray], selection: np.ndarray) -> dict:
+    """Val metrics over the events OUTSIDE the early-stopping subsample (HANDOFF 3.1.2): the reported
+    full-split val contains the 2,000 events the best epoch was picked on, which biases it upward.
+    rr and groups are aligned to the full val split; selection is True on the subsample."""
+    keep = ~selection
+    m = group_metrics(rr[keep], {g: v[keep] for g, v in groups.items()})
+    m["full_split"] = False
+    m["n_selection"] = int(selection.sum())
+    return m
+
+
+def run_eval(model, hist, data, groups, split, cfg, device, max_events=None, save_dir=None, progress=False, save_extra=None):
     model.eval()
     ec = cfg["eval"]
     fn = model.make_score_fn(hist, chunk=ec["eval_chunk"], pair_chunk=ec.get("pair_chunk", 32768), amp=ec.get("amp", True))
@@ -125,6 +136,7 @@ def run_eval(model, hist, data, groups, split, cfg, device, max_events=None, sav
         device=device,
         save_dir=save_dir,
         progress=progress,
+        save_extra=save_extra,
     )
 
 
@@ -288,9 +300,16 @@ def train_supervised(
     log["best_epoch"] = best["epoch"]
     log["epochs_run"] = len(log["epochs"])
     log["train_minutes"] = (time.time() - t_start) / 60
+    selection = np.zeros(n_val, dtype=bool)
+    selection[sel_pos] = True
     for split in ["val", "test"]:
-        r = run_eval(model, hist, data, groups, split, cfg, device, max_events=None, save_dir=run_dir, progress=progress)
+        extra = {"selection": selection} if split == "val" else None
+        r = run_eval(model, hist, data, groups, split, cfg, device, max_events=None, save_dir=run_dir, progress=progress, save_extra=extra)
         log[split] = r["metrics"]
         print(f"[final {split}] " + " ".join(f"{k}={v:.4f}" if isinstance(v, float) else f"{k}={v}" for k, v in r["metrics"].items()), flush=True)
+        if split == "val":
+            log["val_excl_sel"] = excl_selection_metrics(r["rr"], r["groups"], selection)
+            print("[final val_excl_sel] " + " ".join(f"{k}={v:.4f}" if isinstance(v, float) else f"{k}={v}"
+                                                     for k, v in log["val_excl_sel"].items()), flush=True)
         save_json(log, run_dir / "metrics.json")
     return log
