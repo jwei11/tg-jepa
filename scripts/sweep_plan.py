@@ -122,7 +122,7 @@ def gates(args) -> list[dict]:
         rd = f"runs/{ds}/edgebank_unlimited/seed0"
         jobs.append({"run_dir": rd, "outputs": [rd, f"runs/{ds}/edgebank_tw/seed0"], "dataset": ds, "kind": "gpu",
                      "argv": ["python", "scripts/run_edgebank.py", "--config", args.config], "deps": [], "priority": 9})
-        for bs in (1, 200):
+        for bs in ((1, 200) if ds.startswith("tgbl-") else ()):  # TGB-protocol reference: py-tgb datasets only
             jobs.append({"run_dir": f"runs/{ds}/edgebank_tgb_reference_bs{bs}/seed0", "outputs": [], "dataset": ds,
                          "kind": "cpu", "argv": ["python", "scripts/edgebank_tgb_reference.py", "--config", args.config,
                                                  "--bs", str(bs)], "deps": [], "priority": 9})
