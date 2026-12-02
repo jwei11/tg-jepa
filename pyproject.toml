@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest==9.2.0"]
+dev = ["pytest==9.2.0", "matplotlib==3.10.8"]  # matplotlib: figures of the final report
 
 [tool.setuptools.packages.find]
 include = ["tgjepa*"]
