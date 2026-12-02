@@ -1,0 +1,166 @@
+{
+ "name": "lean_gates",
+ "jobs": [
+  {
+   "run_dir": "runs/tgbl-wiki-v2/edgebank_unlimited/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/edgebank_unlimited/seed0",
+    "runs/tgbl-wiki-v2/edgebank_tw/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/run_edgebank.py",
+    "--config",
+    "configs/wiki.yaml"
+   ],
+   "deps": [],
+   "priority": 400
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/edgebank_tgb_reference_bs1/seed0",
+   "outputs": [],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "cpu",
+   "argv": [
+    "python",
+    "scripts/edgebank_tgb_reference.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--bs",
+    "1"
+   ],
+   "deps": [],
+   "priority": 400
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/edgebank_tgb_reference_bs200/seed0",
+   "outputs": [],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "cpu",
+   "argv": [
+    "python",
+    "scripts/edgebank_tgb_reference.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--bs",
+    "200"
+   ],
+   "deps": [],
+   "priority": 400
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_scratch/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_scratch/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "A_scratch",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 400,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_scratch_pairfeats/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_scratch_pairfeats/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "A_scratch_pairfeats",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 400,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-uci/edgebank_unlimited/seed0",
+   "outputs": [
+    "runs/tgbl-uci/edgebank_unlimited/seed0",
+    "runs/tgbl-uci/edgebank_tw/seed0"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/run_edgebank.py",
+    "--config",
+    "configs/uci.yaml"
+   ],
+   "deps": [],
+   "priority": 400
+  },
+  {
+   "run_dir": "runs/tgbl-uci/edgebank_tgb_reference_bs1/seed0",
+   "outputs": [],
+   "dataset": "tgbl-uci",
+   "kind": "cpu",
+   "argv": [
+    "python",
+    "scripts/edgebank_tgb_reference.py",
+    "--config",
+    "configs/uci.yaml",
+    "--bs",
+    "1"
+   ],
+   "deps": [],
+   "priority": 400
+  },
+  {
+   "run_dir": "runs/tgbl-uci/edgebank_tgb_reference_bs200/seed0",
+   "outputs": [],
+   "dataset": "tgbl-uci",
+   "kind": "cpu",
+   "argv": [
+    "python",
+    "scripts/edgebank_tgb_reference.py",
+    "--config",
+    "configs/uci.yaml",
+    "--bs",
+    "200"
+   ],
+   "deps": [],
+   "priority": 400
+  },
+  {
+   "run_dir": "runs/GoogleLocal/edgebank_unlimited/seed0",
+   "outputs": [
+    "runs/GoogleLocal/edgebank_unlimited/seed0",
+    "runs/GoogleLocal/edgebank_tw/seed0"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/run_edgebank.py",
+    "--config",
+    "configs/googlelocal.yaml"
+   ],
+   "deps": [],
+   "priority": 400
+  }
+ ]
+}

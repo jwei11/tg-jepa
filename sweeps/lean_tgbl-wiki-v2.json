@@ -1,0 +1,1285 @@
+{
+ "name": "lean_tgbl-wiki-v2",
+ "jobs": [
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_scratch/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_scratch/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "A_scratch",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_scratch_pairfeats/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_scratch_pairfeats/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "A_scratch_pairfeats",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/pretrain_jepa/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "pretrain_jepa",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/pretrain_cpc/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/B_jepa_ft/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/B_jepa_ft/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed0/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed0"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/B_jepa_ft_pairfeats/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/B_jepa_ft_pairfeats/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "B_jepa_ft_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed0/ckpt.pt",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed0"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/C_jepa_frozen/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/C_jepa_frozen/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "C_jepa_frozen",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed0/ckpt.pt",
+    "--freeze-encoder",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed0"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/C_jepa_frozen_pairfeats/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/C_jepa_frozen_pairfeats/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "C_jepa_frozen_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed0/ckpt.pt",
+    "--freeze-encoder",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed0"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/D_cpc_ft/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/D_cpc_ft/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed0/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed0"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/D_cpc_ft_pairfeats/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/D_cpc_ft_pairfeats/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "D_cpc_ft_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed0/ckpt.pt",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed0"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_scratch/seed1",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_scratch/seed1"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "A_scratch",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_scratch_pairfeats/seed1",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_scratch_pairfeats/seed1"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "A_scratch_pairfeats",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/pretrain_jepa/seed1",
+   "outputs": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed1"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "pretrain_jepa",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/pretrain_cpc/seed1",
+   "outputs": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed1"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/B_jepa_ft/seed1",
+   "outputs": [
+    "runs/tgbl-wiki-v2/B_jepa_ft/seed1"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed1/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed1"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/B_jepa_ft_pairfeats/seed1",
+   "outputs": [
+    "runs/tgbl-wiki-v2/B_jepa_ft_pairfeats/seed1"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "B_jepa_ft_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed1/ckpt.pt",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed1"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/C_jepa_frozen/seed1",
+   "outputs": [
+    "runs/tgbl-wiki-v2/C_jepa_frozen/seed1"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "C_jepa_frozen",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed1/ckpt.pt",
+    "--freeze-encoder",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed1"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/C_jepa_frozen_pairfeats/seed1",
+   "outputs": [
+    "runs/tgbl-wiki-v2/C_jepa_frozen_pairfeats/seed1"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "C_jepa_frozen_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed1/ckpt.pt",
+    "--freeze-encoder",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed1"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/D_cpc_ft/seed1",
+   "outputs": [
+    "runs/tgbl-wiki-v2/D_cpc_ft/seed1"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed1/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed1"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/D_cpc_ft_pairfeats/seed1",
+   "outputs": [
+    "runs/tgbl-wiki-v2/D_cpc_ft_pairfeats/seed1"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "D_cpc_ft_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed1/ckpt.pt",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed1"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_scratch/seed2",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_scratch/seed2"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "A_scratch",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_scratch_pairfeats/seed2",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_scratch_pairfeats/seed2"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "A_scratch_pairfeats",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/pretrain_jepa/seed2",
+   "outputs": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed2"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "pretrain_jepa",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/pretrain_cpc/seed2",
+   "outputs": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed2"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/B_jepa_ft/seed2",
+   "outputs": [
+    "runs/tgbl-wiki-v2/B_jepa_ft/seed2"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed2/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed2"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/B_jepa_ft_pairfeats/seed2",
+   "outputs": [
+    "runs/tgbl-wiki-v2/B_jepa_ft_pairfeats/seed2"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "B_jepa_ft_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed2/ckpt.pt",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed2"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/C_jepa_frozen/seed2",
+   "outputs": [
+    "runs/tgbl-wiki-v2/C_jepa_frozen/seed2"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "C_jepa_frozen",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed2/ckpt.pt",
+    "--freeze-encoder",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed2"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/C_jepa_frozen_pairfeats/seed2",
+   "outputs": [
+    "runs/tgbl-wiki-v2/C_jepa_frozen_pairfeats/seed2"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "C_jepa_frozen_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed2/ckpt.pt",
+    "--freeze-encoder",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed2"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/D_cpc_ft/seed2",
+   "outputs": [
+    "runs/tgbl-wiki-v2/D_cpc_ft/seed2"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed2/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed2"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/D_cpc_ft_pairfeats/seed2",
+   "outputs": [
+    "runs/tgbl-wiki-v2/D_cpc_ft_pairfeats/seed2"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "D_cpc_ft_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed2/ckpt.pt",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed2"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_scratch/seed3",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_scratch/seed3"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "A_scratch",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_scratch_pairfeats/seed3",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_scratch_pairfeats/seed3"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "A_scratch_pairfeats",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/pretrain_jepa/seed3",
+   "outputs": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed3"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "pretrain_jepa",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/pretrain_cpc/seed3",
+   "outputs": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed3"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/B_jepa_ft/seed3",
+   "outputs": [
+    "runs/tgbl-wiki-v2/B_jepa_ft/seed3"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed3/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed3"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/B_jepa_ft_pairfeats/seed3",
+   "outputs": [
+    "runs/tgbl-wiki-v2/B_jepa_ft_pairfeats/seed3"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "B_jepa_ft_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed3/ckpt.pt",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed3"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/C_jepa_frozen/seed3",
+   "outputs": [
+    "runs/tgbl-wiki-v2/C_jepa_frozen/seed3"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "C_jepa_frozen",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed3/ckpt.pt",
+    "--freeze-encoder",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed3"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/C_jepa_frozen_pairfeats/seed3",
+   "outputs": [
+    "runs/tgbl-wiki-v2/C_jepa_frozen_pairfeats/seed3"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "C_jepa_frozen_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed3/ckpt.pt",
+    "--freeze-encoder",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed3"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/D_cpc_ft/seed3",
+   "outputs": [
+    "runs/tgbl-wiki-v2/D_cpc_ft/seed3"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed3/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed3"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/D_cpc_ft_pairfeats/seed3",
+   "outputs": [
+    "runs/tgbl-wiki-v2/D_cpc_ft_pairfeats/seed3"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "D_cpc_ft_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed3/ckpt.pt",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed3"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_scratch/seed4",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_scratch/seed4"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "A_scratch",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_scratch_pairfeats/seed4",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_scratch_pairfeats/seed4"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "A_scratch_pairfeats",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/pretrain_jepa/seed4",
+   "outputs": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed4"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "pretrain_jepa",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/pretrain_cpc/seed4",
+   "outputs": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed4"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/B_jepa_ft/seed4",
+   "outputs": [
+    "runs/tgbl-wiki-v2/B_jepa_ft/seed4"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed4/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed4"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/B_jepa_ft_pairfeats/seed4",
+   "outputs": [
+    "runs/tgbl-wiki-v2/B_jepa_ft_pairfeats/seed4"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "B_jepa_ft_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed4/ckpt.pt",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed4"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/C_jepa_frozen/seed4",
+   "outputs": [
+    "runs/tgbl-wiki-v2/C_jepa_frozen/seed4"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "C_jepa_frozen",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed4/ckpt.pt",
+    "--freeze-encoder",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed4"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/C_jepa_frozen_pairfeats/seed4",
+   "outputs": [
+    "runs/tgbl-wiki-v2/C_jepa_frozen_pairfeats/seed4"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "C_jepa_frozen_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed4/ckpt.pt",
+    "--freeze-encoder",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_jepa/seed4"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/D_cpc_ft/seed4",
+   "outputs": [
+    "runs/tgbl-wiki-v2/D_cpc_ft/seed4"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed4/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed4"
+   ],
+   "priority": 100,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/D_cpc_ft_pairfeats/seed4",
+   "outputs": [
+    "runs/tgbl-wiki-v2/D_cpc_ft_pairfeats/seed4"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "D_cpc_ft_pairfeats",
+    "--init-encoder",
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed4/ckpt.pt",
+    "--set",
+    "scorer.pair_feats=true",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/tgbl-wiki-v2/pretrain_cpc/seed4"
+   ],
+   "priority": 100,
+   "resumable": true
+  }
+ ]
+}
