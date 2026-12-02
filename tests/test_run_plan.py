@@ -764,3 +764,21 @@ def test_outputs_cleared_through_symlinked_runs_dir(repo, tmp_path):
     assert r.returncode == 0 and "output_not_cleared" not in r.stdout, r.stdout
     assert not (scratch / "ds" / "a" / "seed0" / "old_ckpt.pt").exists()
     assert (scratch / "ds" / "a" / "seed0" / "out.json").exists()
+
+
+def test_code_paths_cover_run_code_but_not_report_scripts():
+    """Report/analysis scripts (summarize.py, collect_report.py, stats) must not change the runs' code commit:
+    an edit there would otherwise make every finished run 'not done'."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("run_plan_mod", Path(__file__).resolve().parents[1] / "scripts" / "run_plan.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["run_plan_mod"] = mod  # dataclasses look the module up while executing it
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.modules.pop("run_plan_mod", None)
+    assert "scripts/summarize.py" not in mod.CODE_PATHS
+    assert "scripts/collect_report.py" not in mod.CODE_PATHS
+    for p in ("tgjepa", "configs", "scripts/train_supervised.py", "scripts/pretrain.py"):
+        assert p in mod.CODE_PATHS

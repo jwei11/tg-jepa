@@ -117,10 +117,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPO_DEFAULT = Path(__file__).resolve().parents[1]
-# Experiment code: what a run executes (the same list as scripts/modal_sweep.py). Runs are compared / reused on the
-# last commit touching these paths, so runner-only commits do not invalidate finished runs (launcher_sha is recorded).
+# Experiment code: what a run executes (scripts/modal_sweep.py's list minus scripts/summarize.py, which no run
+# executes). Runs are compared / reused on the last commit touching these paths, so runner-, analysis- and
+# report-only commits do not invalidate finished runs (launcher_sha is recorded).
 CODE_PATHS = ["tgjepa", "configs", "pyproject.toml", "scripts/train_supervised.py", "scripts/pretrain.py",
-              "scripts/run_edgebank.py", "scripts/edgebank_tgb_reference.py", "scripts/summarize.py"]
+              "scripts/run_edgebank.py", "scripts/edgebank_tgb_reference.py"]
 GPU_KINDS = ("gpu", "gpu_large")
 KINDS = GPU_KINDS + ("cpu",)
 FINAL_STATES = ("succeeded", "failed", "killed")
@@ -1475,7 +1476,7 @@ class Runner:
             elif s in ("pending", "locked") and self.code_changed is not None:
                 say(f"  {s:8s} {rd}  (not started: the code changed during the launch)")
         if self.code_changed is not None:
-            say(f"the code changed during the launch ({self.code['code_commit'][:20]} -> {self.code_changed[:40]}): "
+            say(f"the code changed during the launch ({self.code['code_commit'][:20]} -> {self.code_changed}): "
                 f"commit or revert, then rerun the same command")
         say(f"logs: {self.ldir}")
 
