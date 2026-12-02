@@ -10,3 +10,7 @@ runs/
 *.zip
 /logs/
 /runs_*/
+.cache/
+/round1/
+/.worktrees/
+slurm-*.out
