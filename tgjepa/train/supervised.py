@@ -1,7 +1,8 @@
 """Supervised link-prediction training (setup A; also the fine-tune stage of B/C/D).
 
 Chronological mini-batches over training events, one uniformly random negative
-destination per positive from [dst_min, dst_max] (TGB baseline convention), loss
+destination per positive from [dst_min, dst_max] (TGB baseline convention), never the
+positive's own destination (see sample_negatives), loss
     L_sup = -log sigma(s(u, v, t)) - log(1 - sigma(s(u, v', t)))
 (BCE-with-logits, each term averaged over the batch). Early stopping on (optionally
 subsampled) validation MRR; the best checkpoint is restored for the final full
@@ -49,6 +50,31 @@ def subsample_train_events(train_idx: torch.Tensor, frac: float | None, seed: in
     g = torch.Generator().manual_seed(int(seed))
     keep = torch.randperm(n, generator=g)[:k].sort().values
     return train_idx[keep.to(train_idx.device)]
+
+
+# the redraw generator of sample_negatives is seeded with run seed + this offset
+REDRAW_SEED_OFFSET = 2654435769
+
+
+def sample_negatives(dst: torch.Tensor, lo: int, hi: int, gen: torch.Generator, redraw_gen: torch.Generator):
+    """One uniform negative destination in [lo, hi] per positive, never equal to that positive's dst.
+
+    The first draw comes from ``gen`` exactly as before this fix (same stream, same values); only the
+    draws that hit the positive's own dst are redrawn, from ``redraw_gen`` (seeded from the run seed).
+    So every non-colliding negative is identical to round 1, and both generators advance the same
+    way in every setup of a seed (A, A_long, B, C, D): the redraws depend only on the positives and
+    the two generators. Returns (negatives, number of first draws that were redrawn).
+    """
+    if hi <= lo:
+        raise ValueError(f"need at least two candidate destinations to draw a negative != dst, got [{lo}, {hi}]")
+    neg = torch.randint(lo, hi + 1, dst.shape, device=dst.device, generator=gen)
+    clash = neg == dst
+    k = n_clash = int(clash.sum())
+    while k:
+        neg[clash] = torch.randint(lo, hi + 1, (k,), device=dst.device, generator=redraw_gen)
+        clash = neg == dst
+        k = int(clash.sum())
+    return neg, n_clash
 
 
 def check_model_config(ck_model: dict, model_cfg: dict, path) -> None:
@@ -203,6 +229,8 @@ def train_supervised(
     bs = int(tc["batch_size"])
     gen = torch.Generator(device=device)
     gen.manual_seed(seed)
+    redraw_gen = torch.Generator(device=device)
+    redraw_gen.manual_seed(seed + REDRAW_SEED_OFFSET)
 
     log = {
         "dataset": data.name,
@@ -226,6 +254,7 @@ def train_supervised(
             model.encoder.eval()
         t_ep = time.time()
         losses = []
+        n_redrawn = 0
         steps = range(0, n_train, bs)
         if progress:
             from tqdm import tqdm
@@ -233,7 +262,8 @@ def train_supervised(
             steps = tqdm(steps, desc=f"epoch {epoch}", mininterval=10, leave=False)
         for s in steps:
             src, dst, t = tr_src[s : s + bs], tr_dst[s : s + bs], tr_t[s : s + bs]
-            neg = torch.randint(data.dst_min, data.dst_max + 1, src.shape, device=device, generator=gen)
+            neg, k = sample_negatives(dst, data.dst_min, data.dst_max, gen, redraw_gen)
+            n_redrawn += k
             B = src.numel()
             out = model.encode(hist, torch.cat([src, dst, neg]), torch.cat([t, t, t]), amp=amp)
             z = out["z"].float()
@@ -265,6 +295,7 @@ def train_supervised(
         entry = {
             "epoch": epoch,
             "loss": float(np.mean(losses)),
+            "neg_redrawn": n_redrawn,  # training negatives that hit the positive's dst and were redrawn
             "train_secs": train_secs,
             "val_mrr": vm["mrr"],
             "val_n": vm["n"],
