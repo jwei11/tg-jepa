@@ -6,6 +6,7 @@ python scripts/train_supervised.py --config configs/wiki.yaml --seed 0 \
 import argparse
 
 from tgjepa.data.datasets import load_dataset
+from tgjepa.train.state import resume_requested
 from tgjepa.train.supervised import train_supervised
 from tgjepa.utils import apply_overrides, load_config
 
@@ -40,7 +41,7 @@ def main():
         cfg["allow_incomplete_pretrain"] = True
 
     data = load_dataset(cfg["dataset"], root=cfg.get("data_root", "data"))
-    log = train_supervised(cfg, data, progress=not args.no_progress)
+    log = train_supervised(cfg, data, progress=not args.no_progress, resume=resume_requested())
     print("best epoch", log["best_epoch"], "of", log["epochs_run"])
 
 
