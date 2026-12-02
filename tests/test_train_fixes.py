@@ -242,3 +242,16 @@ def test_evaluate_rejects_non_finite_scores(where):
     else:
         with pytest.raises(FloatingPointError, match="non-finite scores"):
             evaluate(score_fn, data, "test", groups, batch_events=10, device="cpu")
+
+
+# ------------------------------------------------------------------ recorded edge_dim
+@pytest.mark.parametrize("use", [True, False])
+def test_edge_dim_recorded(tmp_path, use):
+    from tgjepa.train.pretrain import pretrain
+    from tgjepa.train.supervised import train_supervised
+
+    data = synthetic_data(num_events=200, edge_dim=4)
+    extra = [f"use_edge_feat={str(use).lower()}", "train.epochs=1", "pretrain.epochs=1", "pretrain.batch_size=50",
+             "pretrain.probe_size=32", "predictor.d_pred=8", "predictor.n_heads=2"]
+    assert train_supervised(_cfg(extra), data, run_dir=tmp_path / "s", progress=False)["edge_dim"] == (4 if use else 0)
+    assert pretrain(_cfg(extra), data, run_dir=tmp_path / "p", progress=False)["edge_dim"] == (4 if use else 0)

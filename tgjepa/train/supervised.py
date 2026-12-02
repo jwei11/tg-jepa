@@ -248,6 +248,7 @@ def train_supervised(
         "train_frac": tc.get("train_frac"),
         "min_epochs": min_epochs,
         "n_train_events": int(n_train),  # supervised positives per epoch (after train_frac)
+        "edge_dim": int(hist.edge_dim),  # edge-feature width the encoder sees (0 with use_edge_feat: false)
         "epochs": [],
     }
     best = {"val_mrr": -1.0, "epoch": -1, "state": None}

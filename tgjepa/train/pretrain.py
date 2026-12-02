@@ -158,7 +158,8 @@ def pretrain(cfg: dict, data: TGData, hist: HistoryIndex | None = None, run_dir=
     probe_nodes, probe_times = all_nodes[pidx].to(device), all_times[pidx].to(device)
 
     log = {"dataset": data.name, "setup_name": cfg["setup_name"], "seed": seed, "loss_kind": loss_kind,
-           "horizons": horizons, "n_train_events": n_train, "steps_per_epoch": steps_per_epoch, "epochs": []}
+           "horizons": horizons, "n_train_events": n_train, "steps_per_epoch": steps_per_epoch,
+           "edge_dim": int(hist.edge_dim), "epochs": []}
     init = probe_metrics(enc, target_enc, hist, probe_nodes, probe_times, amp)
     log["init_probe"] = init
     print("[init] " + " ".join(f"{k}={v:.4f}" for k, v in init.items()), flush=True)
