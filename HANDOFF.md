@@ -14,7 +14,7 @@ the user rejected) or `docs/experiment_handoff_prompt.md` (the first round), **t
 - **One commit per fix, each with a test.** Run `python -m pytest -q` before every commit. Never commit `runs/`,
   `data/`, `logs/` or checkpoints.
 - **Every number in the final report must come from runs at one code commit**, the one fixed at CHECK-IN 1
-  (section 3.3). Do not mix in first-round numbers; they are in `reference/` only for comparison and for testing
+  (section 3.3), or its replacement after a section 7 fix. Do not mix in first-round numbers; they are in `reference/` only for comparison and for testing
   analysis scripts.
 - **Talk to the user in short, simple language.** Give durations in minutes or hours (not UTC timestamps). When you
   produce a file the user should look at, give its full absolute path.
@@ -218,9 +218,13 @@ seed-to-seed variance; the t-test covers it). Holm at α = 0.05.
   the dataset(s).
 - The research hypothesis is **supported** if H-new and H-low are both supported, **partly supported** if exactly
   one is, and **not supported** otherwise.
-- **Specific to JEPA** is claimed for a supported test only if both intervals of B − D on the same dataset and group
-  are above 0. If both intervals of B − D lie inside [−0.01, +0.01], the report says CPC gives the same gain;
-  otherwise it says specificity is unresolved.
+- **Specific to JEPA** (only for a test labelled supported): compare both intervals of B − D on the same dataset
+  and group and use the **first** that applies: (1) both above 0 → the effect is specific to JEPA; (2) both inside
+  [−0.01, +0.01] → CPC gives the same gain; (3) otherwise → specificity is unresolved.
+- **If 5e is not completed at 5 seeds** (the user declines at CHECK-IN 2, or compute runs out): GoogleLocal's two
+  primary tests are labelled "not run" and count as p = 1 in the Holm family (the family size stays 6). H-new is
+  then "not tested", so the hypothesis can be at most partly supported. Wiki and uci new-pair labels are still
+  reported as weak evidence. Say this in the verdict and under Deviations.
 
 **Secondary** (reported with both intervals, no multiplicity correction, claimed only if both intervals exclude 0):
 overall MRR B − A; B − A_long; B − D; D − A; B − A at 10% labels on wiki (`B_jepa_ft_frac10 − A_scratch_frac10`, and
@@ -244,7 +248,10 @@ never cut seeds):
 1. **EdgeBank.** Wiki: `run_edgebank.py` (unlimited and time-window) equals `edgebank_tgb_reference.py --bs 1` to 4
    decimals (test 0.5250 / 0.6440), and `--bs 200` reproduces the leaderboard (test 0.4947 unlimited / 0.5710
    time-window; val 0.5267 / 0.5997). uci: `run_edgebank.py` must give round 1's values exactly (EdgeBank has no
-   randomness): test 0.1084 unlimited / 0.3234 time-window, val 0.1143 / 0.2300. GoogleLocal: `run_edgebank.py` only;
+   randomness): test 0.1084 unlimited / 0.3234 time-window, val 0.1143 / 0.2300. The uci TGB-protocol runs are not a
+   gate and need not equal `run_edgebank.py` (144 uci test events share a timestamp with the previous event;
+   `docs/experiment_report.md` section 3); round 1 gave `--bs 1` test 0.1086 / 0.3240, val 0.1143 / 0.2300 and
+   `--bs 200` test 0.0785 / 0.2216, val 0.0817 / 0.1601. Report them; stop only if they differ. GoogleLocal: `run_edgebank.py` only;
    both modes give 0.0196 (= 1/51: no pair repeats, so EdgeBank scores all 101 candidates 0 and they tie). That is
    expected, not a failed gate.
 2. Seed 0 of `A_scratch` and `A_scratch_pairfeats` on wiki land close to round 1 (seed 0: 0.4376 and 0.7988 test;
@@ -324,8 +331,11 @@ Commit the report locally and give the user its full path.
 Stop and investigate before continuing: a setup far above published numbers; identical metrics across seeds; a frozen
 encoder beating fine-tuning by a wide margin; large val/test disagreements; a pretraining loss near zero; a
 final-epoch RankMe well below its initial value (collapse); a dataset whose edge features look like ids or indices;
-a gate that fails. Any code fix: its own commit with a test, rerun every affected run, and tell the user what
-changed.
+a gate that fails. A code fix after CHECK-IN 1: ask the user first. If it touches `CODE_PATHS`, it gets its own
+commit with a test and becomes the new frozen code commit; every section-5 run is then rerun at it (`run_plan.py`
+treats all earlier runs as not done, and the report never mixes commits). Give the user the projected GPU-hours
+before relaunching, and record the old and new commit and the reason under Deviations. A fix outside `CODE_PATHS`
+(analysis, plans, report) needs no rerun.
 
 Known from round 1; report these, do not stop for them unless they are clearly worse:
 - uci JEPA: context RankMe 90–96 at init, minimum ~36–41, final 56–72 (partial collapse; the `var_weight` rerun is
