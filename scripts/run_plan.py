@@ -1400,9 +1400,11 @@ class Runner:
         return 128 + self.stop_sig
 
     # ------------------------------------------------------------------ datasets
-    def prepare(self, ds: str) -> bool | None:
+    def prepare(self, ds: str, skip_done: bool = False) -> bool | None:
         """Load dataset `ds` once (module doc, Datasets), one process at a time across runners. True if it worked,
-        False if not, None if a signal stopped it."""
+        False if not, None if a signal stopped it. skip_done (the `run` path): if another runner already prepared
+        `ds` successfully at this code commit (logs/prepare/<ds>/status.json), do not load it again; many runners
+        start together and would otherwise take turns loading every dataset."""
         pdir = self.logs / "prepare" / safe_name(ds)
         lock = pdir / ".lock"
         uid = f"{self.launch_id}:{self.nonce}:prepare:{ds}"
@@ -1413,6 +1415,12 @@ class Runner:
                 return None
             ok, _, holder = self.acquire(lock, info, f"prepare/{ds}")
             if ok:
+                prev = read_json(pdir / "status.json") if skip_done else None
+                if (isinstance(prev, dict) and prev.get("state") == "succeeded"
+                        and prev.get("code_commit") == self.code["code_commit"]):
+                    lock_release(lock, uid)
+                    self.event("prepare_skip", dataset=ds, prepared_by=prev.get("launch_id"))
+                    return True
                 break
             if holder != waited:
                 self.event("prepare_wait", dataset=ds, holder=holder)
@@ -1478,7 +1486,7 @@ class Runner:
         need = list(dict.fromkeys(j.get("dataset") for rd, j in self.jobs.items()
                                   if self.state[rd] == "pending" and j.get("dataset")))
         for ds in need:
-            ok = self.prepare(ds)
+            ok = self.prepare(ds, skip_done=True)
             if ok is None:
                 return False
             if not ok:

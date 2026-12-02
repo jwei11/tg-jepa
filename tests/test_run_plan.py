@@ -875,6 +875,11 @@ def test_prepare_loads_each_dataset_once_before_its_runs(repo, tmp_path):
     # nothing to run: nothing to prepare
     r = run(repo, "--plan", write_plan(tmp_path, jobs[:2], "p2"), "--gpus", "0", "--prepare-code", code, prepare=True)
     assert r.returncode == 0 and ledger(repo).count("prepare:d1") == 1
+    # a later `run` skips a dataset already prepared at this code commit (many runners start together)
+    e = rd("e")
+    r = run(repo, "--plan", write_plan(tmp_path, [job(e, dataset="d1")], "p3"), "--gpus", "0", "--prepare-code", code,
+            prepare=True)
+    assert r.returncode == 0 and ledger(repo).count("prepare:d1") == 1 and e in ledger(repo)
     # `prepare` alone (e.g. on a login node): every dataset of the plan
     r = run(repo, "--plan", plan, "--prepare-code", code, sub="prepare")
     assert r.returncode == 1 and ledger(repo).count("prepare:d1") == 2 and ledger(repo).count("prepare:d2") == 2
