@@ -9,18 +9,25 @@ python scripts/summarize.py --runs /tmp/round1/runs --delta B_jepa_ft C_jepa_fro
 ```
 
 Contents:
-- `runs/tgbl-wiki-v2/`, `runs/tgbl-uci/`: all 10 setups × seeds 0–4 (`metrics.json`, `config.yaml`,
-  `rr_{val,test}.npy`, `groups_{val,test}.npz`), EdgeBank (`edgebank_unlimited`, `edgebank_tw`) and the
-  pretraining runs (`metrics.json` with per-epoch collapse metrics).
-  Code commits: wiki `9874b7c`, uci `4208591` (uci with `use_edge_feat: false`).
+- `runs/tgbl-wiki-v2/`, `runs/tgbl-uci/`: the 8 supervised setups (A/B/C/D, with and without pair features) ×
+  seeds 0–4 (`metrics.json`, `config.yaml`, `rr_{val,test}.npy`, `groups_{val,test}.npz`); EdgeBank
+  (`edgebank_unlimited`, `edgebank_tw`, seed 0, same files); and `pretrain_jepa` / `pretrain_cpc` × seeds 0–4
+  (`metrics.json` with per-epoch collapse metrics, `config.yaml`; no rr files).
+  Code commits (`code_commit` in `logs/.../status.json`): wiki learned-model and pretraining runs `9874b7c`; uci
+  learned-model and pretraining runs `4208591` (uci with `use_edge_feat: false`); GoogleLocal pretraining `9874b7c`;
+  EdgeBank and TGB-reference runs: wiki `7ae4904`, uci `9874b7c` (EdgeBank never uses edge features).
 - `runs/GoogleLocal/`: `pretrain_jepa` seeds 0–1 and `pretrain_cpc` seed 0 (`metrics.json`, `config.yaml`).
   Other GoogleLocal pretrains were stopped by the user mid-run; no fine-tunes.
 - `logs/runs/...`: per-attempt Modal logs (`attempt<n>.log`, `attempt<n>.json` with argv, commits, GPU,
   wall-clock, utilisation, memory) and `status.json`.
 
 Use these for: comparing this round's gates (section 5a of `HANDOFF.md`), testing `scripts/stats.py` and
-`scripts/time_bins.py` on real data, and the "what changed since round 1" note in the final report. **Never** put
+`scripts/time_bins.py` on real data, and the "What changed since round 1" note in the final report. **Never** put
 round-1 numbers in the final report's result tables.
+
+GoogleLocal note: every (user, place) pair occurs once, so it has no repeated pairs at all (test: 43,546 events, all
+new; 4,933 low-history). The round-1 GoogleLocal pretraining `metrics.json` files show the JEPA RankMe dip in the
+first epochs and the recovery (section 7 of `HANDOFF.md`).
 
 Round-1 test MRR (seed 0 / mean of 5 seeds):
 

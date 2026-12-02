@@ -13,14 +13,15 @@ the user rejected) or `docs/experiment_handoff_prompt.md` (the first round), **t
   remote, push, or open a pull request unless the user explicitly tells you to in this session.
 - **One commit per fix, each with a test.** Run `python -m pytest -q` before every commit. Never commit `runs/`,
   `data/`, `logs/` or checkpoints.
-- **Every number in the final report must come from runs at the final code commit** (section 4). Do not mix in
-  first-round numbers; they are in `reference/` only for comparison and for testing analysis scripts.
+- **Every number in the final report must come from runs at one code commit**, the one fixed at CHECK-IN 1
+  (section 3.3). Do not mix in first-round numbers; they are in `reference/` only for comparison and for testing
+  analysis scripts.
 - **Talk to the user in short, simple language.** Give durations in minutes or hours (not UTC timestamps). When you
   produce a file the user should look at, give its full absolute path.
 - **Stop and check in** at the points marked **CHECK-IN** below, and whenever something looks wrong (section 7).
   Wait for an answer before continuing.
 - **Scope is fixed.** Do not run anything that is not in section 5, even if it looks useful. If you think something
-  else is needed, ask first. The user cut the plan deliberately (see section 8, "Not in scope").
+  else is needed, ask first. The user cut the plan deliberately (section 8, "Not in scope").
 
 ## 1. The research question
 
@@ -46,17 +47,23 @@ low-history). Setups (same encoder + scorer everywhere):
 
 Full details: `docs/experiment_report.md`. Raw results (no checkpoints): `reference/` (see `reference/README.md`).
 
-- **Evaluation is verified.** EdgeBank reproduces the TGB leaderboard exactly (tgbl-wiki-v2 test 0.5710 with
-  batch 200). A with pair features gets 0.801 on wiki, matching published DyGFormer (0.798). Plain A gets 0.446.
+- **Evaluation is verified.** EdgeBank reproduces the TGB leaderboard for tgbl-wiki-v2 exactly (batch 200, test:
+  0.4947 unlimited, 0.5710 time-window). A with pair features gets 0.801 on wiki, matching published DyGFormer
+  (0.798). Plain A gets 0.446.
 - **tgbl-wiki-v2:** B − A = +0.049 test MRR overall, but the gain is on repeated pairs (+0.056) and low-history
   (+0.032), **not on new pairs (−0.010)**. CPC gives the same gain (B − D ≈ 0). With pair features the gain is gone.
-  Wiki test is 89% repeated pairs, so it cannot really test the new-pair claim.
-- **tgbl-uci:** no effect anywhere (B − A = −0.008 ± 0.014). JEPA pretraining partly collapses on uci (RankMe
-  drops from ~90 at init to 56–72); CPC does not.
+  Wiki test is 89% repeated pairs, so it can only weakly test the new-pair claim.
+- **tgbl-uci:** no significant difference in any group (B − A = −0.008 ± 0.014 overall; new −0.003 ± 0.013,
+  low-history −0.008 ± 0.015). These intervals are wider than ±0.01, so under section 4 this would be
+  "inconclusive", not "no effect". JEPA pretraining partly collapses on uci (final-epoch context RankMe 56–72 vs
+  90–96 at init); CPC does not.
 - **Validation overstated the gain** compared with test on wiki (overall +0.085 val vs +0.049 test).
-- **GoogleLocal (TGB-Seq):** loader done and tested; 3 pretraining runs finished in round 1 (no collapse: RankMe
-  93 → 108–126), no fine-tuning. It is the dataset where most test edges should be new pairs, so it is the one that
-  actually tests the hypothesis.
+- **GoogleLocal (TGB-Seq):** loader done and tested. **Every (user, place) pair occurs exactly once**, so all val and
+  test events are new pairs (test: 43,546 events, 0 repeated; 4,933 = 11.3% low-history, all with 2–4 earlier
+  source events, so no cold-start sources). On GoogleLocal, new-pair MRR **is** overall MRR, and it is the one
+  dataset that really tests the new-pair claim. Round 1 ran 3 pretraining runs there (no collapse at the final
+  epoch: context RankMe 93 at init → 108–115 JEPA, 126 CPC; JEPA dips to 34–40 after epoch 1 and recovers by
+  epoch ~8) and no fine-tuning.
 
 So far the hypothesis is **not supported**: pretraining helps on wiki, but in the wrong place (repeated pairs), it is
 not specific to JEPA, and it may just be extra training. This round settles it.
@@ -64,10 +71,16 @@ not specific to JEPA, and it may just be extra training. This round settles it.
 ## 3. Step 1: code (before any run)
 
 Read first: `README.md`, `configs/base.yaml`, `tgjepa/train/supervised.py`, `tgjepa/train/pretrain.py`,
-`tgjepa/eval/evaluate.py`, `scripts/summarize.py`, `scripts/sweep_plan.py`, `scripts/run_plan.py`.
+`tgjepa/eval/evaluate.py`, `tgjepa/data/groups.py`, `scripts/summarize.py`, `scripts/sweep_plan.py`,
+`scripts/run_plan.py`.
 
-The repo state: `main` = upstream main + the first round's `experiments` branch merged (commit `c6380f0`), plus
-this handout. The test suite passes on CPU (48 passed, 2 GPU-only skipped).
+Repo state: `main` = upstream main + the first round's `experiments` branch merged (`c6380f0`), plus
+`scripts/run_plan.py`, this handout and the round-1 archive (see `git log`). The test suite passes on CPU
+(83 passed, 2 GPU-only skipped; about 3–6 minutes on a laptop CPU, mostly `tests/test_pretrain.py` and
+`tests/test_run_plan.py`).
+
+Before writing code, ask the user how their cluster runs jobs (SLURM or a plain multi-GPU machine), the GPU model and
+count, and whether compute nodes have internet. Set up the environment as in `README.md`.
 
 ### 3.1 Bug fixes (each its own commit + test)
 
@@ -75,94 +88,143 @@ this handout. The test suite passes on CPU (48 passed, 2 GPU-only skipped).
    index). Just confirm it is in effect. GoogleLocal loads no edge features (by design); wiki's `msg` is a real
    172-dim feature. Record this in the report.
 2. **Validation selection bias.** Early stopping picks the best epoch on a fixed 2,000-event val subsample
-   (`train.val_max_events`), then the full val split (which contains it) is reported. Add val metrics that
-   **exclude** the selection subsample (keep the old ones too). Test stays the primary result everywhere.
+   (`train.val_max_events`; positions `subsample_positions(n_val, train.val_max_events, eval.subsample_seed)` in
+   `tgjepa/eval/evaluate.py`, the same for every run), then the full val split (which contains it) is reported. Add
+   val metrics that **exclude** the selection subsample (keep the old ones too) and make `summarize.py` able to show
+   them. Test stays the primary result everywhere.
 3. **Training negative can equal the positive.** In `train_supervised`, `neg = torch.randint(dst_min, dst_max+1, ...)`
    does not exclude the true `dst`. Resample where `neg == dst`, using the same seeded generator `gen` so negatives
    stay identical across setups within a seed.
 4. **Crash when val MRR is always NaN.** `best["state"]` stays `None` and `load_state_dict(None)` fails at the end.
    Fail fast with a clear error instead.
 5. **`scripts/edgebank_tgb_reference.py` hard-codes `Evaluator(name="tgbl-wiki")`.** Use the dataset's py-tgb name
-   (`tgbl-uci` for uci). This script is for py-tgb datasets only (not GoogleLocal); make it refuse others clearly.
+   (`tgbl-uci` for uci). This script is for py-tgb datasets only; make it refuse others clearly. (`sweep_plan.py
+   gates --edgebank` already emits it only for `tgbl-*` datasets.)
 6. **No deterministic mode.** Add a config key (e.g. `deterministic: false`) wired to
    `seed_everything(deterministic=...)` and `torch.use_deterministic_algorithms(True, warn_only=True)`. Keep it
-   **off** for the sweeps; use it only to re-check single runs.
+   **off** for every run in section 5; use it only in a section 7 investigation, after asking the user.
 7. **`summarize.py --delta` silently skips** a setup with no seeds in common with the reference. Print a warning.
+8. **`--set` accepts unknown keys silently** (`tgjepa/utils/config.py` `apply_overrides`): a typo such as
+   `train.min_epoch=59` would quietly run a normal A. Make an unknown key an error (new keys must first be added to
+   `configs/base.yaml` with their default).
 
 ### 3.2 New code (each its own commit + tests on synthetic data; defaults must reproduce current behaviour)
 
 1. **A_long, the compute-matched baseline.** B gets 30 pretraining epochs plus fine-tuning; A gets only
    fine-tuning. Pretraining and supervised training both take `ceil(n_train / 200)` steps per epoch, so "same number
    of encoder gradient steps" means "same number of epochs". Add `train.min_epochs` (default `null` = current
-   behaviour): early stopping cannot trigger before it. Then
-   `A_long` = A with `train.min_epochs = train.epochs = pretrain.epochs + median(epochs_run of B_jepa_ft)` on the same
-   dataset, taken from **this round's** B runs (all 5 seeds). Best-epoch selection on the val subsample stays as it
-   is. (Round 1 for orientation: B's median epochs_run was 29 on wiki, 14 on uci, so A_long would be 59 and 44
-   epochs.) Record the number used in the report.
+   behaviour): early stopping cannot trigger before it. Then `A_long` = A with
+   `train.epochs = train.min_epochs = N`, where `N = pretrain.epochs + median(epochs_run of B_jepa_ft)` on the same
+   dataset, taken from **this round's** 5 B runs. Best-epoch selection on the val subsample stays as it is. (Round 1
+   for orientation: B's median epochs_run was 29 on wiki and 14 on uci, so N would be 59 and 44.) After the runs,
+   check that every A_long `metrics.json` has `epochs_run == N`; record N in the report.
 2. **Low-label setting.** `train.train_frac` already exists (fixed-seed subsample of the supervised positives only;
    histories and pretraining still use every event). Add a test that it never changes pretraining, if one is
    missing. Only 10% (`0.1`) is run in this round.
 3. **Pairing check.** Supervised batches are chronological (no shuffle) and negatives come from a generator seeded
    with the run seed, so for a given seed A, A_long, B, C, D should see the same batch order and the same negatives.
    Add a test that confirms this (after fix 3). Do not rebuild anything if it holds.
-4. **Event-level statistics** (`scripts/stats.py`, CPU only, reads `rr_test.npy` / `groups_test.npz`; also `val`):
-   for any two setups on one dataset,
-   - the paired per-seed difference with a 95% t-interval (what `summarize.py --delta` does);
-   - a **paired bootstrap over test events** (10,000 resamples, fixed seed): resample event indices once per
-     resample and use the same indices for both setups; within each resample average each setup's MRR over seeds,
-     then take the difference. Report the mean, the 95% percentile interval and a two-sided bootstrap p-value;
-   - **Holm-corrected** p-values over a family you pass in (section 4 defines the primary family).
-   Groups: overall, repeated, new, low-history (masks from `groups_*.npz`; `rr_*.npy` are aligned to the split's
-   events; NaN = not evaluated). Test it on synthetic data with a known answer, and run it once on
-   `reference/` (round 1) to check it agrees with the round-1 t-intervals.
-5. **Time-binned analysis** (`scripts/time_bins.py`, CPU only): split val and test events into time bins (e.g. 10
-   equal-count bins over event time) and report B − A per bin and per group, with bootstrap intervals. Exploratory:
-   it is meant to explain why validation overstated the gain on wiki.
+4. **Event-level statistics** (`scripts/stats.py`, CPU only; reads `rr_<split>.npy` and `groups_<split>.npz`;
+   `rr_*.npy` are aligned to the split's events, NaN = not evaluated). For two setups X, Y on one dataset and split,
+   per group (overall, repeated, new, low-history), compute:
+   - the **paired per-seed difference** X − Y over common seeds: mean, 95% t-interval and the two-sided paired
+     t-test p-value (df = seeds − 1);
+   - a **paired circular block bootstrap over events in time order**: 10,000 resamples, seed 0, blocks of 500
+     consecutive events (events are correlated in time; round-1 checks showed i.i.d. resampling gives intervals
+     about 3× too narrow on wiki). Draw block starts once per resample and use the same events for both setups and
+     every group. In each resample, a setup's group MRR = mean of its seed-averaged reciprocal ranks over the drawn
+     events in that group. Report the difference's mean, 95% percentile interval and two-sided p-value
+     `p = min(1, 2·min(1 + #{d* ≤ 0}, 1 + #{d* ≥ 0}) / (10,000 + 1))`;
+   - write all results to JSON, and provide a `--holm` step that reads several such JSONs (different datasets) and
+     Holm-adjusts a family you name (section 4's primary family spans 3 datasets).
+   An empty group (n = 0, e.g. repeated pairs on GoogleLocal) is reported as n = 0 / NaN, never a crash. On val,
+   report both all events and events outside the early-stopping subsample (fix 2). Test it on synthetic data with a
+   known answer. Then run it on `reference/` (round 1): its t-intervals must equal `summarize.py --delta` to 4
+   decimals and its full-sample point estimate must equal the per-seed mean difference. The bootstrap intervals will
+   be narrower than the t-intervals (they hold the trained models fixed); that is expected.
+5. **Time-binned analysis** (`scripts/time_bins.py`, CPU only): split val and test events into 10 equal-count bins
+   by event time and report B − A per bin and per group, with bootstrap intervals (same method as item 4, within
+   each bin). On val, use only events outside the early-stopping subsample and say so. Exploratory: it is meant to
+   explain why validation overstated the gain on wiki.
 6. **Plans.** Add a `lean` subcommand (or equivalent) to `scripts/sweep_plan.py` that writes the plans for
-   section 5, using the existing setup names (`A_scratch`, `pretrain_jepa`, `B_jepa_ft`, ...; 10% runs use the
-   existing `_frac10` suffix: `A_scratch_frac10`, `B_jepa_ft_frac10`, `D_cpc_ft_frac10`; fine-tunes at 10% load
-   the main `pretrain_*` run of the same seed). Fine-tune seed k always loads pretrain seed k.
+   section 5, using the existing setup names (`A_scratch`, `pretrain_jepa`, `B_jepa_ft`, ...). Fine-tune seed k
+   always loads pretrain seed k.
+   - 10% runs use the `_frac10` suffix of the existing `frac` ablation (`ABLATIONS["frac"]` emits only
+     `A_scratch_frac10` and `B_jepa_ft_frac10`; add `"D"` to its setups so it also emits `D_cpc_ft_frac10`). They load
+     the main `pretrain_*` run of the same seed (pretrain suffix `""`).
+   - A_long's plan is written in a second step, after B: e.g. `sweep_plan.py lean --a-long --config <cfg>` reads
+     `epochs_run` from `runs/<dataset>/B_jepa_ft/seed{0..4}/metrics.json`, refuses unless all 5 exist and their
+     `logs/.../status.json` say succeeded at the frozen code commit, computes N (item 1), writes
+     `sweeps/lean_<dataset>_along.json` with `--set train.epochs=N train.min_epochs=N`, and prints N.
 
 `scripts/run_plan.py` (already in the repo) runs a plan on local GPUs, one process per GPU, with dependencies,
-skip-if-done, per-run locks and per-run logs (`logs/<run_dir>/attempt<n>.{log,json}`, `status.json`). Its
-docstring and the README section "Running a plan on a GPU cluster" explain SLURM use
-(`scripts/slurm/run_plan.sbatch`). Adapt the template to the user's cluster; ask the user how their cluster
-schedules jobs if it is not obvious. `scripts/modal_sweep.py` is the old Modal launcher; do not use it.
+skip-if-done, per-run and per-GPU locks, a dataset prepare step and per-run logs (`logs/<run_dir>/attempt<n>.{log,json}`,
+`status.json`). Its docstring and the README section "Running a plan on a GPU cluster" explain plain-box and SLURM
+use (`scripts/slurm/run_plan.sbatch`). Adapt the template to the user's cluster. `scripts/modal_sweep.py` is the old
+Modal launcher; do not use it.
 
-**CHECK-IN 1.** Show the user: the list of commits (one line each), the test result, and the final code commit hash
-that every run in section 5 will use. Wait for a go-ahead.
+### 3.3 Freeze the code, then CHECK-IN 1
+
+`run_plan.py` identifies the code of a run by its **code commit** = the last commit touching `CODE_PATHS` in
+`scripts/run_plan.py` (`tgjepa/`, `configs/`, `pyproject.toml`, `scripts/train_supervised.py`, `scripts/pretrain.py`,
+`scripts/run_edgebank.py`, `scripts/edgebank_tgb_reference.py`), not HEAD:
+
+```bash
+git log -1 --format=%h -- tgjepa configs pyproject.toml scripts/train_supervised.py scripts/pretrain.py \
+    scripts/run_edgebank.py scripts/edgebank_tgb_reference.py
+```
+
+Any later commit or uncommitted edit under those paths makes every finished run "not done" (the next launch reruns
+it), and a change during a launch stops the launch (exit 3). So finish **every** change under those paths before
+CHECK-IN 1. Analysis and report code (`scripts/stats.py`, `scripts/time_bins.py`, `scripts/summarize.py`,
+`scripts/collect_report.py`, `scripts/sweep_plan.py`, the figure script, `sweeps/`, `docs/`) is outside `CODE_PATHS`
+and can change later. Never edit, pull or check out code in the checkout a launch is running from.
+
+**CHECK-IN 1.** Show the user: the list of commits (one line each), the test result, and the frozen code commit (the
+command above) that every run in section 5 will use. Wait for a go-ahead.
 
 ## 4. Analysis plan (pre-registered; fixed before any new run)
 
 This section was committed before any run of this round. Do not change it. If you must deviate, say so in the
-report's "Deviations" section.
+report's **Deviations** section.
 
-**Primary hypotheses** (test MRR, B − A, per dataset ∈ {tgbl-wiki-v2, tgbl-uci, GoogleLocal}):
+All intervals are 95%. "Both intervals" means the event-level block-bootstrap interval **and** the per-seed
+t-interval (section 3.2 item 4), for test MRR.
+
+**Primary hypotheses** (B − A, per dataset ∈ {tgbl-wiki-v2, tgbl-uci, GoogleLocal}):
 - **H-new:** B − A > 0 on new pairs.
 - **H-low:** B − A > 0 on low-history sources.
-- **Guard:** no loss above 0.01 on repeated pairs (lower end of the bootstrap 95% interval of B − A on repeated
-  pairs > −0.01).
+- **Guard:** no loss above 0.01 on repeated pairs: the lower ends of both intervals of B − A on repeated pairs are
+  above −0.01. On a dataset with no repeated test events the guard does not apply and counts as met: this is
+  GoogleLocal (write "n/a (no repeated pairs)" in the verdict table).
 
-**Primary family for Holm correction:** the 6 tests {wiki, uci, GoogleLocal} × {new, low-history}, two-sided
-bootstrap p-values, α = 0.05.
+**Primary family for Holm correction:** the 6 tests {wiki, uci, GoogleLocal} × {new, low-history}. One p-value per
+test: `p = max(bootstrap p, paired t-test p)` (the bootstrap holds the 5 trained models fixed and ignores
+seed-to-seed variance; the t-test covers it). Holm at α = 0.05.
 
-**Decision rule.** A primary hypothesis counts as **supported** on a dataset only if all of these hold:
-1. mean B − A > 0;
-2. the event-level bootstrap 95% interval excludes 0;
-3. the per-seed 95% t-interval (5 seeds) excludes 0;
-4. the Holm-adjusted p-value < 0.05;
-5. the guard holds on that dataset;
-6. it survives compute matching: B − A_long on the same group also has a bootstrap 95% interval above 0.
+**Decision rule.** A primary test is labelled with the **first** label that applies:
+1. **supported** if all of these hold: (a) mean B − A > 0; (b) both intervals exclude 0; (c) the Holm-adjusted
+   p < 0.05; (d) the guard holds on that dataset; (e) it survives compute matching: both intervals of B − A_long on
+   the same group are above 0.
+2. **not robust** if (a)–(c) hold but (d) or (e) fails (say which).
+3. **worse** if both intervals of B − A lie entirely below 0.
+4. **no effect** if both intervals of B − A lie inside [−0.01, +0.01].
+5. **inconclusive** otherwise.
 
-Otherwise it is **not supported**. Within "not supported", say **"no effect"** if the bootstrap 95% interval of
-B − A lies inside [−0.01, +0.01], and **"inconclusive"** if it is wider than that.
+**Overall verdict (fixed now).**
+- **H-new** takes GoogleLocal's label. Wiki and uci are reported beside it as weak evidence; a disagreement is
+  explained, not used to override GoogleLocal.
+- **H-low** is supported if it is labelled "supported" on at least one dataset and "worse" on none; the report names
+  the dataset(s).
+- The research hypothesis is **supported** if H-new and H-low are both supported, **partly supported** if exactly
+  one is, and **not supported** otherwise.
+- **Specific to JEPA** is claimed for a supported test only if both intervals of B − D on the same dataset and group
+  are above 0. If both intervals of B − D lie inside [−0.01, +0.01], the report says CPC gives the same gain;
+  otherwise it says specificity is unresolved.
 
-**GoogleLocal decides H-new.** Wiki and uci have few new-pair test events, so they test H-new only weakly. If
-GoogleLocal and wiki disagree on H-new, GoogleLocal's result is the headline, and the report says why.
-
-**Secondary** (reported with intervals, no multiplicity correction, claimed only if both the bootstrap and the
-t-interval exclude 0): overall MRR B − A; B − A_long; **B − D** (is the effect specific to JEPA?); D − A; B − A at
-10% labels on wiki (`B_jepa_ft_frac10 − A_scratch_frac10`); C − A.
+**Secondary** (reported with both intervals, no multiplicity correction, claimed only if both intervals exclude 0):
+overall MRR B − A; B − A_long; B − D; D − A; B − A at 10% labels on wiki (`B_jepa_ft_frac10 − A_scratch_frac10`, and
+the same for D); C − A.
 
 **Exploratory** (label as such): pair-feature variants, time-binned results, collapse metrics, val-vs-test gaps,
 anything not listed above.
@@ -178,37 +240,39 @@ the start; never use `--allow-incomplete-pretrain`. One single-GPU process per r
 Run in this order (priority order if compute is short: finish a block at full seed count before starting the next;
 never cut seeds):
 
-**5a. Gates (one seed, at the final code commit).**
-1. EdgeBank on wiki: `run_edgebank.py` (unlimited and time-window) equals `edgebank_tgb_reference.py --bs 1`, and
-   `--bs 200` reproduces the leaderboard (0.5710 test). Same two EdgeBank modes on uci and GoogleLocal
-   (`run_edgebank.py` only).
+**5a. Gates (one seed, at the frozen code commit).**
+1. **EdgeBank.** Wiki: `run_edgebank.py` (unlimited and time-window) equals `edgebank_tgb_reference.py --bs 1` to 4
+   decimals (test 0.5250 / 0.6440), and `--bs 200` reproduces the leaderboard (test 0.4947 unlimited / 0.5710
+   time-window; val 0.5267 / 0.5997). uci: `run_edgebank.py` must give round 1's values exactly (EdgeBank has no
+   randomness): test 0.1084 unlimited / 0.3234 time-window, val 0.1143 / 0.2300. GoogleLocal: `run_edgebank.py` only;
+   both modes give 0.0196 (= 1/51: no pair repeats, so EdgeBank scores all 101 candidates 0 and they tie). That is
+   expected, not a failed gate.
 2. Seed 0 of `A_scratch` and `A_scratch_pairfeats` on wiki land close to round 1 (seed 0: 0.4376 and 0.7988 test;
    5-seed means 0.446 and 0.801). The negative fix may move them slightly; a shift of more than ~0.02 means
    something else changed: stop and explain.
-3. For each pretraining run you use, check the collapse metrics in its `metrics.json` (context RankMe, per-dim std,
-   mean pairwise cosine) before relying on the fine-tunes. uci JEPA is known to partly collapse; report it, do not
-   fix it (the `var_weight` rerun is out of scope unless the user asks).
+3. For each pretraining run, check the final-epoch collapse metrics in its `metrics.json` (context RankMe, per-dim
+   std, mean pairwise cosine) before relying on the fine-tunes. Known patterns are listed in section 7.
 
 **5b. tgbl-wiki-v2 and tgbl-uci, 5 seeds:** `pretrain_jepa`, `pretrain_cpc`, A, B, C, D, each with and without
-pair features (the same 50 runs per dataset as round 1, now at the new commit). Then `A_long` (no pair features)
+pair features (the same 50 runs per dataset as round 1, now at the frozen commit). Then `A_long` (no pair features)
 once B is done on that dataset.
 
 **5c. Wiki at 10% labels, 5 seeds:** `A_scratch_frac10`, `B_jepa_ft_frac10`, `D_cpc_ft_frac10`
 (`train.train_frac=0.1`).
 
-**5d. GoogleLocal pilot (seed 0):** `pretrain_jepa`, A, B. These run at the final commit, so they become seed 0 of
+**5d. GoogleLocal pilot (seed 0):** `pretrain_jepa`, A, B. These run at the frozen commit, so they become seed 0 of
 5e (not wasted).
 
-**CHECK-IN 2.** Send the user the measured wall-clock, GPU memory and RAM per run, the test fraction of new pairs and
-low-history events on GoogleLocal, the pilot's B − A (one seed, say it is only one seed), and the projected time
-for 5e on their GPUs. Wait for a go-ahead.
+**CHECK-IN 2.** Send the user: the measured wall-clock, GPU memory and RAM per run; the GoogleLocal test group counts
+(expected 43,546 events, all new, 4,933 low-history); the pilot's B − A (say it is one seed only); and the projected
+time for 5e on their GPUs. Offer the optional runs below once, with their projected GPU-hours. Wait for a go-ahead.
 
 **5e. GoogleLocal, 5 seeds:** `pretrain_jepa`, `pretrain_cpc`, A, B, D (no pair features, no C). Then `A_long`,
-**only if** B − A on GoogleLocal has a bootstrap 95% interval above 0 on overall, new or low-history (otherwise it
-cannot change the verdict; say that you skipped it and why).
+**only if** B − A on GoogleLocal has a bootstrap 95% interval above 0 on overall or low-history (overall = new pairs
+here). Otherwise A_long cannot change any GoogleLocal label; say that you skipped it and why.
 
-**Optional, only if the user says yes:** GoogleLocal `A_scratch_pairfeats` / `B_jepa_ft_pairfeats` and C; uci JEPA
-with `pretrain.var_weight=0.1`.
+**Optional, only if the user says yes at CHECK-IN 2:** GoogleLocal C; uci JEPA with `pretrain.var_weight=0.1`.
+(Pair features are not useful on GoogleLocal: the positive pair never has any earlier co-occurrence.)
 
 Data: tgbl-wiki-v2 and tgbl-uci are downloaded by py-tgb into `data/` on first use; GoogleLocal is downloaded by
 `tgjepa/data/tgbseq.py` from HuggingFace at a pinned revision and sha256-checked. `run_plan.py run` loads each
@@ -231,34 +295,45 @@ event, no edge features.
 ## 6. Step 3: final report ("the final word")
 
 Write `docs/final_report.md` in the style of `docs/experiment_report.md` but shorter. Start with a one-paragraph
-**verdict** in plain language: is the hypothesis supported, on which dataset and group, and is the effect specific
-to JEPA. Then:
+**verdict** in plain language, following section 4's overall-verdict rule: is the hypothesis supported, on which
+dataset and group, and is the effect specific to JEPA. Then:
 
-1. **Verdict table**: for each of the 6 primary tests: B − A, bootstrap 95% interval, t-interval, Holm p, guard,
-   B − A_long, and the label (supported / no effect / inconclusive) from the section 4 rule.
-2. **Per dataset**: `summarize.py` tables (test; val, including the new val-excluding-selection numbers); paired
-   tables vs A, A_long and (wiki/uci) vs A with pair features; EdgeBank; published numbers for comparison
-   (TGB leaderboard for wiki/uci, TGB-Seq paper/leaderboard for GoogleLocal: DyGFormer, TGN, GraphMixer, EdgeBank),
-   with sources.
-3. **Secondary results** (section 4) and the 10%-label result.
+1. **Verdict table**: for each of the 6 primary tests: B − A with both intervals, bootstrap p, t-test p, Holm p,
+   guard, B − A_long with both intervals, and the label (supported / not robust / worse / no effect / inconclusive).
+2. **Per dataset**: `summarize.py` tables (test; val, including the val-excluding-selection numbers); paired tables
+   vs A, A_long and (wiki/uci) vs A with pair features; EdgeBank; published numbers for comparison with sources
+   (wiki: TGB leaderboard; uci has no official leaderboard: reuse the references in `docs/experiment_report.md`
+   section 3 and say so; GoogleLocal: TGB-Seq paper/leaderboard, e.g. DyGFormer, TGN, GraphMixer).
+3. **Secondary results** (section 4), including the 10%-label results.
 4. **Collapse metrics** at the final epoch for every pretraining run.
 5. **Exploratory**: time-binned B − A (val and test), pair-feature variants.
-6. **One figure** (PNG + the script in `scripts/` that makes it): B − A per group per dataset with bootstrap
-   intervals. A second figure for the time bins if it helps.
-7. **Environment and validity**: cluster, GPU type, driver, Python/torch versions, code commit of every run,
-   per-run wall-clock (`scripts/collect_report.py --runs runs --logs logs` builds the run table), every failure,
-   rerun and skip with the reason, and every deviation from this file.
-8. **Archive**: a `runs/` archive without checkpoints (`tar --exclude='*.pt' -czf ...`), with its path, so every
-   table can be recomputed from `rr_*.npy`.
+6. **One figure** (PNG + the script in `scripts/` that makes it; `matplotlib` is in the `dev` extra): B − A per group
+   per dataset with both intervals. A second figure for the time bins if it helps.
+7. **Environment and validity**: cluster, GPU type, driver, Python/torch versions, the frozen code commit, per-run
+   wall-clock (`python scripts/collect_report.py --runs runs --logs logs` builds the run table), every failure, rerun
+   and skip with the reason. A **Deviations** section listing every deviation from this file. A short **What changed
+   since round 1** note (the code fixes and their effect on the gate-2 seed-0 numbers); round-1 numbers may appear
+   only there, never in result tables.
+8. **Archive**: `runs/` and `logs/` without checkpoints (`tar --exclude='*.pt' -czf <path outside the repo>.tar.gz
+   runs logs`), with its path, so every table, including the run table, can be recomputed.
 
 Commit the report locally and give the user its full path.
 
 ## 7. If something looks wrong
 
 Stop and investigate before continuing: a setup far above published numbers; identical metrics across seeds; a frozen
-encoder beating fine-tuning by a wide margin; large val/test disagreements; a pretraining loss near zero or RankMe
-falling well below its initial value (collapse); a dataset whose edge features look like ids or indices; a gate
-that fails. Any code fix: its own commit with a test, rerun every affected run, and tell the user what changed.
+encoder beating fine-tuning by a wide margin; large val/test disagreements; a pretraining loss near zero; a
+final-epoch RankMe well below its initial value (collapse); a dataset whose edge features look like ids or indices;
+a gate that fails. Any code fix: its own commit with a test, rerun every affected run, and tell the user what
+changed.
+
+Known from round 1; report these, do not stop for them unless they are clearly worse:
+- uci JEPA: context RankMe 90–96 at init, minimum ~36–41, final 56–72 (partial collapse; the `var_weight` rerun is
+  optional, section 5).
+- JEPA RankMe dips sharply in the first epochs and recovers: wiki ~102 → 54–64 at epoch 1, back by epoch ~5, final
+  ~134; GoogleLocal 93 → 34–40, back by epoch ~8, final 108–115.
+- Wiki validation B − A larger than test (+0.085 vs +0.049 overall).
+- On wiki low-history, `C_jepa_frozen_pairfeats` beats `B_jepa_ft_pairfeats` (test 0.459 vs 0.415).
 
 ## 8. Not in scope (the user decided; do not run)
 
