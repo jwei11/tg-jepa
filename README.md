@@ -20,6 +20,14 @@ python -m pytest -q                       # fast, synthetic data, no downloads
 All commands below assume the activated venv and the repo root as working directory
 (every path is relative). Developed on Windows with one 8 GB RTX 2070 SUPER.
 
+On Stanford Sherlock (CentOS 7, glibc 2.17; round 2) the environment lives inside the repo, as the user asked:
+`.cache/setup/setup_env.sh` installs uv's Python 3.10.17 (same as round 1) into `.cache/python`, creates `.venv`,
+installs torch 2.6.0+cu124 and the pins with round 1's exact transitive versions (`.cache/setup/constraints-round1.txt`),
+binary wheels only. `pandas==2.3.3` has no glibc-2.17 wheel and was built from source with `ml gcc/12.4.0` and
+`LDFLAGS="-static-libstdc++ -static-libgcc"`; `clint`/`args` (py-tgb, pure Python) come as sdists. That Python does not
+find CentOS's CA bundle: `export SSL_CERT_FILE=/etc/pki/tls/certs/ca-bundle.crt` before any download (the sbatch
+template does). Tests need `ml system git/2.45.1` only for `git worktree`; they run with the system git 1.8.3.
+
 Datasets are downloaded by py-tgb on first use into `data/` (git-ignored).
 Names: `tgbl-wiki-v2` (py-tgb serves it as `tgbl-wiki`, version 2) and `tgbl-uci`.
 
@@ -28,14 +36,15 @@ Names: `tgbl-wiki-v2` (py-tgb serves it as `tgbl-wiki`, version 2) and `tgbl-uci
 ```bash
 # EdgeBank (unlimited + time-window), full val/test, through the shared evaluate()
 python scripts/run_edgebank.py --config configs/wiki.yaml
-# TGB's own EdgeBank protocol (per-batch memory updates) for comparison
+# TGB's own EdgeBank protocol (per-batch memory updates) for comparison; py-tgb (tgbl-*) datasets only
 python scripts/edgebank_tgb_reference.py --config configs/wiki.yaml
 
 # Setup A: supervised from scratch
 python scripts/train_supervised.py --config configs/wiki.yaml --seed 0 --setup-name A_scratch
 python scripts/train_supervised.py --config configs/wiki.yaml --seed 0 --setup-name A_scratch_pairfeats \
     --set scorer.pair_feats=true
-# any config key can be overridden: --set model.L=64 train.lr=3e-4 ...
+# any config key in configs/base.yaml can be overridden: --set model.L=64 train.lr=3e-4 ... (unknown keys are errors;
+# add a new key to base.yaml with its default first). train.min_epochs=N: early stopping cannot trigger before epoch N
 # train.max_minutes (default null) optionally caps wall-clock time; summarize.py flags runs it stopped (!T)
 # train.train_frac=0.1 fine-tunes on a fixed-seed 10% of the training events (positives only; histories and
 # pretraining still use every event; train.train_frac_seed picks the subset, the same for every run)
@@ -55,9 +64,12 @@ runs/<dataset>/<setup_name>/seed<k>/
   config.yaml        resolved config
   metrics.json       per-epoch log (loss, subsampled val MRR, timings) + final full
                      val/test metrics: overall and per group (repeated/new/low_history), with sizes
+                     + val_excl_sel: val metrics over the events outside the early-stopping subsample
   rr_val.npy         per-event reciprocal ranks, aligned to the split's events (NaN = not evaluated)
   rr_test.npy
-  groups_{val,test}.npz   global event_idx + boolean group labels, aligned with rr_*.npy
+  groups_{val,test}.npz   global event_idx, event times t, boolean group labels, aligned with rr_*.npy;
+                     groups_val.npz also holds `selection` (True = event in the early-stopping subsample)
+  train_state.pt     while a run is in progress: everything needed to resume it (deleted when it succeeds)
   ckpt.pt            {"encoder": state_dict, "scorer": state_dict, "config": ..., "epoch", "val_mrr"}
 ```
 
@@ -154,6 +166,17 @@ it then needs `--allow-incomplete-pretrain`.
 
 ## Running a plan on a GPU cluster
 
+Round 2 on Sherlock: the `lean` plans of HANDOFF.md section 5 (`python scripts/sweep_plan.py lean`, then
+`lean --a-long --config configs/<x>.yaml` once a dataset's 5 B runs succeeded) run as an array of 1-GPU runner jobs
+on the preemptible `owners` partition (`-C GPU_SKU:L40S`, `--requeue`), all on the same plans; locks keep them apart
+and `--exit-when-idle` releases a runner's GPU when nothing is left for it:
+
+```bash
+mkdir -p logs/slurm
+sbatch --array=0-39 scripts/slurm/run_plan.sbatch --plan sweeps/lean_gates.json --plan sweeps/lean_GoogleLocal.json \
+    --plan sweeps/lean_tgbl-wiki-v2.json --plan sweeps/lean_tgbl-uci.json --plan sweeps/lean_tgbl-wiki-v2_frac10.json
+```
+
 `scripts/sweep_plan.py` writes the sweep as a plan (`sweeps/*.json`: one job per run dir with its README command,
 GPU/CPU kind, dependencies, priority); `scripts/run_plan.py` (standard library only) runs plans on one machine's
 GPUs, one single-GPU process per run pinned with `CUDA_VISIBLE_DEVICES`, dependencies first, higher priority first.
@@ -179,8 +202,11 @@ python scripts/collect_report.py > report.md                                 # t
 - Datasets: before the first run, the runner loads each dataset once (download + preprocessing into `data/`), one
   process at a time, so parallel runs never download the same files; if that fails, that dataset's runs are
   blocked. Compute nodes without internet: run `prepare` on a login node first.
-- No resume: a run that fails, dies or is killed is rerun from scratch (its run dir is cleared first). `--retries R`
-  retries failed runs; dependents of a failed run are blocked, the rest continue.
+- Resume (round 2, user decision): a plan job marked `"resumable": true` (training jobs in the `lean` plans) whose
+  previous attempt was killed or lost (preemption, time limit, node failure) at the same code commit, environment,
+  argv and dependencies continues after its last finished epoch (`train_state.pt`, see `tgjepa/train/state.py`);
+  anything else starts from scratch with its run dir cleared. `--retries R` retries failed runs; dependents of a
+  failed run are blocked, the rest continue.
 - `logs/<run dir>/attempt<n>.{log,json}` hold each attempt's output and record (argv, commit, host, GPU, wall-clock,
   exit code, GPU utilisation / memory, peak RSS); `status.json` is the latest attempt; `logs/launches/<id>/` has the
   launch's event log and live status.
