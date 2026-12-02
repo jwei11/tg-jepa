@@ -131,7 +131,7 @@ def train_supervised(
     progress: bool = True,
 ) -> dict:
     seed = int(cfg["seed"])
-    seed_everything(seed)
+    seed_everything(seed, deterministic=bool(cfg.get("deterministic", False)))
     device = torch.device(cfg.get("device", "cuda") if torch.cuda.is_available() else "cpu")
     tc = cfg["train"]
     amp = bool(tc.get("amp", True)) and device.type == "cuda"

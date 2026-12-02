@@ -1,0 +1,68 @@
+"""Round-2 fixes to training and evaluation (HANDOFF.md section 3.1 and 3.2): deterministic mode,
+fail-fast early stopping, val metrics outside the selection subsample, training negatives, min_epochs,
+non-finite scores, recorded edge_dim and event times."""
+import json
+import os
+from pathlib import Path
+
+import numpy as np
+import pytest
+import torch
+
+from tgjepa.data.datasets import synthetic_data
+from tgjepa.utils import apply_overrides, load_config
+
+BASE_CFG = Path(__file__).resolve().parents[1] / "configs" / "base.yaml"
+SMALL = [
+    "model.d=16", "model.num_heads=2", "model.L=8", "model.d_time=8", "model.id_dim=8", "scorer.hidden=16", "device=cpu",
+    "train.epochs=2", "train.batch_size=50", "train.val_max_events=20", "eval.eval_chunk=128", "eval.batch_events=10",
+]
+
+
+def _cfg(extra=()):
+    return apply_overrides(load_config(BASE_CFG), SMALL + list(extra))
+
+
+# ------------------------------------------------------------------ deterministic mode (3.1.6)
+def test_deterministic_default_off():
+    assert load_config(BASE_CFG)["deterministic"] is False
+
+
+def test_seed_everything_deterministic_switch(monkeypatch):
+    from tgjepa.utils.seed import seed_everything
+
+    monkeypatch.setenv("CUBLAS_WORKSPACE_CONFIG", "placeholder")
+    monkeypatch.delenv("CUBLAS_WORKSPACE_CONFIG")  # restored to "absent" at teardown
+    try:
+        seed_everything(0, deterministic=True)
+        assert torch.are_deterministic_algorithms_enabled() and torch.is_deterministic_algorithms_warn_only_enabled()
+        assert torch.backends.cudnn.deterministic and not torch.backends.cudnn.benchmark
+        assert os.environ["CUBLAS_WORKSPACE_CONFIG"] == ":4096:8"
+    finally:
+        seed_everything(0)
+    assert not torch.are_deterministic_algorithms_enabled() and not torch.backends.cudnn.deterministic
+    # switching it on or off draws no random numbers
+    torch.manual_seed(5)
+    a = torch.rand(3)
+    torch.manual_seed(5)
+    seed_everything(5, deterministic=True)
+    seed_everything(5)
+    assert torch.equal(torch.rand(3), a)
+
+
+@pytest.mark.parametrize("which", ["supervised", "pretrain"])
+def test_trainers_pass_deterministic(tmp_path, monkeypatch, which):
+    from tgjepa.train import pretrain as pre_mod
+    from tgjepa.train import supervised as sup
+
+    mod = sup if which == "supervised" else pre_mod
+    seen = []
+    real = mod.seed_everything
+    monkeypatch.setattr(mod, "seed_everything", lambda seed, deterministic=False: (seen.append(deterministic), real(seed))[1])
+    data = synthetic_data(num_events=200)
+    fn = sup.train_supervised if which == "supervised" else pre_mod.pretrain
+    extra = ["train.epochs=1", "pretrain.epochs=1", "pretrain.batch_size=50", "pretrain.probe_size=32",
+             "predictor.d_pred=8", "predictor.n_heads=2"]
+    fn(_cfg(extra), data, run_dir=tmp_path / "a", progress=False)
+    fn(_cfg(extra + ["deterministic=true"]), data, run_dir=tmp_path / "b", progress=False)
+    assert seen == [False, True]
