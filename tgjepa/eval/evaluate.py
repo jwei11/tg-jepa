@@ -85,6 +85,13 @@ def evaluate(
         nb, nm = nb[:, :kmax], nm[:, :kmax]
         cand = torch.cat([dst.unsqueeze(1), nb], dim=1)
         scores = score_fn(src, cand, t).float()
+        # a NaN positive would rank first (every comparison is False) and score rr = 1: fail loudly
+        bad = ~torch.isfinite(scores[:, 0]) | (~torch.isfinite(scores[:, 1:]) & nm).any(1)
+        if bool(bad.any()):
+            raise FloatingPointError(
+                f"non-finite scores for {int(bad.sum())} {split} events (first: global event {int(ev[bad.cpu()][0])}); "
+                "NaN/inf would corrupt the reciprocal ranks"
+            )
         rr = reciprocal_ranks(scores[:, 0], scores[:, 1:], nm)
         rr_all[pos_b.numpy()] = rr.cpu().numpy()
     if device.type == "cuda":
