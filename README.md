@@ -151,3 +151,43 @@ Optional variants: `--init-encoder-key target_encoder` (fine-tune from the EMA e
 on the 2070 SUPER. `pretrain.max_minutes` (default null = no cap) optionally caps wall-clock time;
 a capped run stops before the LR/EMA schedules finish, leaves `completed: false`, and fine-tuning from
 it then needs `--allow-incomplete-pretrain`.
+
+## Running a plan on a GPU cluster
+
+`scripts/sweep_plan.py` writes the sweep as a plan (`sweeps/*.json`: one job per run dir with its README command,
+GPU/CPU kind, dependencies, priority); `scripts/run_plan.py` (standard library only) runs plans on one machine's
+GPUs, one single-GPU process per run pinned with `CUDA_VISIBLE_DEVICES`, dependencies first, higher priority first.
+Use it from the project's environment with `pip install -e .` done in this checkout (it refuses to start if the runs
+would import `tgjepa` from another checkout).
+
+```bash
+python scripts/run_plan.py run --plan sweeps/main_wiki.json --dry-run        # order; skipped (done) and blocked runs
+python scripts/run_plan.py run --plan sweeps/main_wiki.json --gpus 0,1,2,3   # a plain multi-GPU box
+sbatch scripts/slurm/run_plan.sbatch --plan sweeps/main_wiki.json            # SLURM: one node, its allocated GPUs
+python scripts/run_plan.py status --plan sweeps/main_wiki.json               # done / running / failed / blocked
+python scripts/run_plan.py prepare --plan sweeps/main_all.json               # datasets only (login node)
+python scripts/collect_report.py > report.md                                 # tables + per-run log table
+```
+
+- Rerunning the same command continues the plan: a run is skipped if it already succeeded at the same code commit
+  (last commit touching `tgjepa/`, `configs/`, `pyproject.toml`, the run scripts) and environment (Python, torch,
+  GPU model), its outputs exist and its dependencies were not rerun since. `--force GLOB` reruns runs,
+  `--only GLOB` restricts the launch; the runner refuses uncommitted changes to the code unless `--allow-dirty`.
+- Runs execute this checkout as it is when they start. Do not edit, commit, pull or check out code here while a
+  launch runs (develop in another clone): if the code changes, the runner starts nothing new, lets running runs
+  finish, does not reuse runs that saw the change, and exits with code 3. Rerun the command to continue.
+- Datasets: before the first run, the runner loads each dataset once (download + preprocessing into `data/`), one
+  process at a time, so parallel runs never download the same files; if that fails, that dataset's runs are
+  blocked. Compute nodes without internet: run `prepare` on a login node first.
+- No resume: a run that fails, dies or is killed is rerun from scratch (its run dir is cleared first). `--retries R`
+  retries failed runs; dependents of a failed run are blocked, the rest continue.
+- `logs/<run dir>/attempt<n>.{log,json}` hold each attempt's output and record (argv, commit, host, GPU, wall-clock,
+  exit code, GPU utilisation / memory, peak RSS); `status.json` is the latest attempt; `logs/launches/<id>/` has the
+  launch's event log and live status.
+- `logs/<run dir>/.lock` (atomic create) keeps two processes off one run dir, also across runners on different nodes
+  sharing the filesystem: start one runner per node with the same plans (merge plans with repeated `--plan` rather
+  than starting several runners on one machine; if you do, `logs/gpus/<host>/` locks keep them off each other's
+  GPUs). SIGTERM / SIGINT / SIGHUP (e.g. the SLURM time limit, see the template) kills the runs cleanly and marks
+  them `killed`. Run the runner in `tmux`/`screen` or with `nohup` on a plain box: closing the SSH session stops it.
+- Plan commands start with `python`; the runner substitutes its own interpreter. See the docstring of
+  `scripts/run_plan.py` for every option and for how locks left by dead runners are handled.

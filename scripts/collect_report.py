@@ -1,10 +1,12 @@
-"""Collect the experiment report from a runs/ + logs/ tree (run on Modal via `modal_sweep.py::report`).
+"""Collect the experiment report from a local runs/ + logs/ tree (logs/ as written by scripts/run_plan.py, or by
+scripts/modal_sweep.py for the earlier Modal runs; Modal itself is not needed).
 
-python scripts/collect_report.py --runs /vol/runs --logs /vol/logs [--datasets tgbl-wiki-v2 tgbl-uci GoogleLocal]
+python scripts/collect_report.py [--runs runs] [--logs logs] [--datasets tgbl-wiki-v2 tgbl-uci GoogleLocal] > report.md
 
 Prints markdown: summarize.py tables (test and val) with the paired delta tables, pretraining collapse metrics at
 the final epoch per setup and seed, and a per-run table (state, attempts, wall-clock, GPU, commits) with every
-failed / lost / rerun attempt listed.
+failed / lost / killed / rerun attempt listed. "runs in container" is the number of runs sharing the GPU (always 1
+with run_plan.py).
 """
 import argparse
 import json
@@ -20,7 +22,8 @@ DELTAS = [
 
 
 def summarize(runs: Path, split: str, delta, ref) -> str:
-    cmd = [sys.executable, "scripts/summarize.py", "--runs", str(runs), "--split", split]
+    script = Path(__file__).resolve().parent / "summarize.py"
+    cmd = [sys.executable, str(script), "--runs", str(runs), "--split", split]
     if delta:
         cmd += ["--delta", *delta, "--ref", ref]
     return subprocess.run(cmd, capture_output=True, text=True).stdout
