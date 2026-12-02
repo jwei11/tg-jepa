@@ -193,6 +193,11 @@ def train_supervised(
             f"early stopping needs val events and at least one epoch: {len(sel_pos)} of {n_val} val events selected "
             f"(train.val_max_events={tc.get('val_max_events')}), train.epochs={tc['epochs']}"
         )
+    min_epochs = tc.get("min_epochs")
+    if min_epochs is not None:
+        min_epochs = int(min_epochs)
+        if not 1 <= min_epochs <= int(tc["epochs"]):
+            raise ValueError(f"train.min_epochs={min_epochs} must be in [1, train.epochs={tc['epochs']}]")
 
     if hist is None:
         hist = HistoryIndex(data.src, data.dst, data.t, data.num_nodes, edge_features_for(cfg, data))
@@ -241,6 +246,7 @@ def train_supervised(
         "freeze_encoder": freeze,
         **pre_info,  # pretrain_completed / pretrain_epoch / pretrain_seed when fine-tuning
         "train_frac": tc.get("train_frac"),
+        "min_epochs": min_epochs,
         "n_train_events": int(n_train),  # supervised positives per epoch (after train_frac)
         "epochs": [],
     }
@@ -314,7 +320,7 @@ def train_supervised(
         else:
             bad += 1
         save_json(log, run_dir / "metrics.json")
-        if bad >= int(tc["patience"]):
+        if bad >= int(tc["patience"]) and (min_epochs is None or epoch >= min_epochs):
             print(f"early stop at epoch {epoch} (best epoch {best['epoch']})", flush=True)
             break
         if max_minutes is not None and (time.time() - t_start) / 60 > float(max_minutes):

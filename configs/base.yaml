@@ -36,6 +36,7 @@ train:
   batch_size: 200
   epochs: 50
   patience: 5
+  min_epochs: null         # early stopping cannot trigger before this epoch (A_long: = train.epochs); null = off
   val_max_events: 2000     # fixed-seed val subsample for early stopping; final eval is full
   amp: true
   grad_clip: null

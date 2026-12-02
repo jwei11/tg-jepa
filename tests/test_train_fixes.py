@@ -166,3 +166,43 @@ def test_training_negatives_exclude_dst(tmp_path, monkeypatch):
     assert [e["neg_redrawn"] for e in log["epochs"]] == [
         sum(k for _, _, k in seen[i * per_epoch:(i + 1) * per_epoch]) for i in range(len(log["epochs"]))
     ]
+
+
+# ------------------------------------------------------------------ min_epochs (3.2.1, A_long)
+def _falling_val(monkeypatch, sup):
+    """Per-epoch val MRR 0.9, 0.8, ...: no improvement after epoch 1, so patience triggers early."""
+    real = sup.run_eval
+    calls = []
+
+    def fake(model, hist, data, groups, split, cfg, device, max_events=None, **kw):
+        if max_events is not None:
+            calls.append(1)
+            return {"metrics": {"mrr": 1.0 - 0.1 * len(calls), "n": max_events, "seconds": 0.0}}
+        return real(model, hist, data, groups, split, cfg, device, max_events=max_events, **kw)
+
+    monkeypatch.setattr(sup, "run_eval", fake)
+
+
+def test_min_epochs_blocks_early_stopping(tmp_path, monkeypatch):
+    from tgjepa.train import supervised as sup
+
+    _falling_val(monkeypatch, sup)
+    data = synthetic_data(num_events=200)
+    log = sup.train_supervised(_cfg(["train.epochs=4", "train.patience=1"]), data, run_dir=tmp_path / "a", progress=False)
+    assert log["epochs_run"] == 2 and log["best_epoch"] == 1 and log["min_epochs"] is None
+    _falling_val(monkeypatch, sup)
+    log = sup.train_supervised(_cfg(["train.epochs=4", "train.patience=1", "train.min_epochs=4"]), data,
+                               run_dir=tmp_path / "b", progress=False)
+    assert log["epochs_run"] == 4 and log["best_epoch"] == 1 and log["min_epochs"] == 4
+
+
+@pytest.mark.parametrize("bad", ["train.min_epochs=0", "train.min_epochs=3"])
+def test_min_epochs_out_of_range(tmp_path, bad):
+    from tgjepa.train.supervised import train_supervised
+
+    with pytest.raises(ValueError, match="min_epochs"):
+        train_supervised(_cfg(["train.epochs=2", bad]), synthetic_data(num_events=200), run_dir=tmp_path, progress=False)
+
+
+def test_min_epochs_default_off():
+    assert load_config(BASE_CFG)["train"]["min_epochs"] is None
