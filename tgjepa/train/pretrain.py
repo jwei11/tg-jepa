@@ -99,7 +99,7 @@ def save_pretrain_ckpt(path, enc, target_enc, predictor, cfg, **extra):
 
 def pretrain(cfg: dict, data: TGData, hist: HistoryIndex | None = None, run_dir=None, progress: bool = True) -> dict:
     seed = int(cfg["seed"])
-    seed_everything(seed)
+    seed_everything(seed, deterministic=bool(cfg.get("deterministic", False)))
     device = torch.device(cfg.get("device", "cuda") if torch.cuda.is_available() else "cpu")
     pc = cfg["pretrain"]
     amp = bool(pc.get("amp", True)) and device.type == "cuda"
