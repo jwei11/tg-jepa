@@ -8,3 +8,5 @@ runs/
 *.egg-info/
 # py-tgb downloads datasets inside its own package dir by default; we redirect to data/
 *.zip
+/logs/
+/runs_*/
