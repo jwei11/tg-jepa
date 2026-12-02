@@ -66,3 +66,28 @@ def test_trainers_pass_deterministic(tmp_path, monkeypatch, which):
     fn(_cfg(extra), data, run_dir=tmp_path / "a", progress=False)
     fn(_cfg(extra + ["deterministic=true"]), data, run_dir=tmp_path / "b", progress=False)
     assert seen == [False, True]
+
+
+# ------------------------------------------------------------------ fail fast (3.1.4)
+@pytest.mark.parametrize("bad", ["train.val_max_events=0", "train.epochs=0"])
+def test_no_usable_early_stopping_fails_fast(tmp_path, bad):
+    from tgjepa.train.supervised import train_supervised
+
+    with pytest.raises(ValueError, match="early stopping needs"):
+        train_supervised(_cfg([bad]), synthetic_data(num_events=200), run_dir=tmp_path, progress=False)
+
+
+def test_all_nan_val_mrr_raises_clear_error(tmp_path, monkeypatch):
+    from tgjepa.train import supervised as sup
+
+    real = sup.run_eval
+
+    def nan_val(model, hist, data, groups, split, cfg, device, max_events=None, **kw):
+        if max_events is not None:  # the per-epoch selection eval
+            return {"metrics": {"mrr": float("nan"), "n": 0, "seconds": 0.0}}
+        return real(model, hist, data, groups, split, cfg, device, max_events=max_events, **kw)
+
+    monkeypatch.setattr(sup, "run_eval", nan_val)
+    with pytest.raises(RuntimeError, match="no epoch gave a finite val MRR"):
+        sup.train_supervised(_cfg(["train.epochs=3", "train.patience=2"]), synthetic_data(num_events=200), run_dir=tmp_path,
+                             progress=False)
