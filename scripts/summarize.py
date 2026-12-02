@@ -6,7 +6,14 @@ Test MRR per setup x {overall, repeated, new, low-history}: mean +- 95% CI
 (mean ± 95% t-CI over the seeds present in both; one common seed: the difference alone).
 Seed dirs not named seed<int> are skipped. Rows are flagged (!T/!I/!S, legend under the table)
 for runs stopped by the time budget, fine-tuned from an incomplete pretraining checkpoint, or
-fine-tuned from a different pretrain seed; differing seed sets in --delta are warned about.
+fine-tuned from a different pretrain seed; differing seed sets in --delta are warned about, and so is a setup with
+no seed in common with --ref (also when either side has no run with the split; the warning is printed even when no
+delta row is left). A warning is also printed when no run at all has the requested --split.
+
+--split: test (default; the primary result), val (the full val split, which contains the early-stopping subsample),
+or val_excl_sel (val events outside the early-stopping subsample, train.val_max_events; written by trained runs of
+this round only: EdgeBank and round-1 runs lack it; its "full split" column is NO by construction).
+--no-table prints only the --delta tables and warnings (used by scripts/collect_report.py).
 """
 import argparse
 import json
@@ -82,6 +89,10 @@ def seeds_str(seeds) -> str:
     return f"{len(seeds)} ({','.join(str(k) for k in seeds)})"
 
 
+def seeds_or_none(name: str, runs: dict, split: str) -> str:
+    return f"{name}: seeds {sorted(runs)}" if runs else f"{name}: no run with split '{split}'"
+
+
 def delta_table(ds_dir: Path, setups, ref: str, split: str) -> None:
     """Paired per-seed differences (setup - ref), mean ± 95% t-interval over common seeds."""
     ref_m = load_runs(ds_dir / ref, split)
@@ -90,6 +101,8 @@ def delta_table(ds_dir: Path, setups, ref: str, split: str) -> None:
         m = load_runs(ds_dir / s, split)
         common = sorted(set(m) & set(ref_m))
         if not common:
+            warns.append(f"WARNING: {s} vs {ref}: no seeds in common, no delta row "
+                         f"({seeds_or_none(s, m, split)}; {seeds_or_none(ref, ref_m, split)})")
             continue
         if set(m) != set(ref_m):
             warns.append(
@@ -98,14 +111,17 @@ def delta_table(ds_dir: Path, setups, ref: str, split: str) -> None:
             )
         cells = [fmt([m[k][split][c] - ref_m[k][split][c] for k in common]) for c, _ in COLS]
         rows.append([f"{s} - {ref}", seeds_str(common)] + cells)
-    if not rows:
+    if not rows and not warns:
         return
     print(f"\n### {ds_dir.name}: paired {split} MRR difference vs {ref} (mean ± 95% t-CI over common seeds)\n")
-    hdr = ["setup - ref", "n (seeds)"] + [c for _, c in COLS]
-    print("| " + " | ".join(hdr) + " |")
-    print("|" + "|".join("---" for _ in hdr) + "|")
-    for r in rows:
-        print("| " + " | ".join(r) + " |")
+    if rows:
+        hdr = ["setup - ref", "n (seeds)"] + [c for _, c in COLS]
+        print("| " + " | ".join(hdr) + " |")
+        print("|" + "|".join("---" for _ in hdr) + "|")
+        for r in rows:
+            print("| " + " | ".join(r) + " |")
+    else:
+        print(f"no setup has a seed in common with {ref}")
     for w in warns:
         print("\n" + w)
 
@@ -113,14 +129,17 @@ def delta_table(ds_dir: Path, setups, ref: str, split: str) -> None:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default="runs")
-    ap.add_argument("--split", default="test")
+    ap.add_argument("--split", default="test",
+                    help="test | val | val_excl_sel (val events outside the early-stopping subsample)")
     ap.add_argument("--delta", nargs="*", default=[], help="setups to compare against --ref with paired per-seed deltas")
     ap.add_argument("--ref", default="A_scratch")
+    ap.add_argument("--no-table", action="store_true", help="print only the --delta tables and warnings")
     args = ap.parse_args()
     root = Path(args.runs)
     if not root.exists():
         print(f"no runs under {root}")
         return
+    any_rows = False
     for ds_dir in sorted(p for p in root.iterdir() if p.is_dir()):
         rows, flagged = [], []
         for setup_dir in sorted(p for p in ds_dir.iterdir() if p.is_dir()):
@@ -143,12 +162,16 @@ def main():
             rows.append([name, seeds_str(list(runs))] + cells + [size_str, epochs, "yes" if full else "NO"])
         if not rows:
             continue
-        print(f"\n### {ds_dir.name} ({args.split} MRR)\n")
-        hdr = ["setup", "n (seeds)"] + [c for _, c in COLS] + ["events (all/rep/new/low)", "epochs", "full split"]
-        print("| " + " | ".join(hdr) + " |")
-        print("|" + "|".join("---" for _ in hdr) + "|")
-        for r in rows:
-            print("| " + " | ".join(r) + " |")
+        any_rows = True
+        if args.no_table:
+            flagged = []
+        else:
+            print(f"\n### {ds_dir.name} ({args.split} MRR)\n")
+            hdr = ["setup", "n (seeds)"] + [c for _, c in COLS] + ["events (all/rep/new/low)", "epochs", "full split"]
+            print("| " + " | ".join(hdr) + " |")
+            print("|" + "|".join("---" for _ in hdr) + "|")
+            for r in rows:
+                print("| " + " | ".join(r) + " |")
         if flagged:
             print()
             for setup, flags in flagged:
@@ -158,6 +181,8 @@ def main():
                         print(f"WARNING (!{c}) {setup}: {desc} -- seeds {','.join(map(str, seeds))}")
         if args.delta:
             delta_table(ds_dir, args.delta, args.ref, args.split)
+    if not any_rows:
+        print(f"\nWARNING: no run under {root} has split '{args.split}' in its metrics.json")
 
 
 if __name__ == "__main__":

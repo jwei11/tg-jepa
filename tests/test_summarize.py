@@ -56,3 +56,40 @@ def test_flags_and_seed_mismatch_warning(tmp_path, monkeypatch, capsys):
     assert "| B - A | 2 (0,1) |" in out
     assert "WARNING: B vs A: seed sets differ; dropped from B: [3], dropped from A: [2]" in out
     assert "WARNING: C vs A: seed sets differ; dropped from C: none, dropped from A: [1, 2]" in out
+
+
+def test_delta_warns_without_common_seeds(tmp_path, monkeypatch, capsys):
+    _write(tmp_path, "A", "seed0", 0.4)
+    _write(tmp_path, "A", "seed1", 0.5)
+    _write(tmp_path, "B", "seed2", 0.6)
+    _write(tmp_path, "B", "seed3", 0.6)
+    out = _summarize(monkeypatch, capsys, tmp_path, "--delta", "B", "Missing", "--ref", "A")
+    # no delta row at all, but the section and both warnings are printed
+    assert "### ds: paired test MRR difference vs A" in out and "no setup has a seed in common with A" in out
+    assert "| B - A |" not in out
+    assert "WARNING: B vs A: no seeds in common, no delta row (B: seeds [2, 3]; A: seeds [0, 1])" in out
+    assert "WARNING: Missing vs A: no seeds in common, no delta row (Missing: no run with split 'test'; " \
+           "A: seeds [0, 1])" in out
+    # the reference has no runs
+    out = _summarize(monkeypatch, capsys, tmp_path, "--delta", "B", "--ref", "Nope")
+    assert "WARNING: B vs Nope: no seeds in common, no delta row (B: seeds [2, 3]; Nope: no run with split 'test')" in out
+
+
+def test_split_warning_val_excl_sel_and_no_table(tmp_path, monkeypatch, capsys):
+    for k, v in enumerate([0.4, 0.5]):
+        _write(tmp_path, "A", f"seed{k}", v)
+        _write(tmp_path, "B", f"seed{k}", v + 0.1)
+    out = _summarize(monkeypatch, capsys, tmp_path, "--split", "val_excl_sel")
+    assert "WARNING: no run under" in out and "has split 'val_excl_sel'" in out
+    for setup, base in (("A", 0.4), ("B", 0.5)):
+        for k in range(2):
+            f = tmp_path / "ds" / setup / f"seed{k}" / "metrics.json"
+            m = json.loads(f.read_text())
+            m["val_excl_sel"] = {**m["test"], "mrr": base + k * 0.1, "full_split": False, "n_selection": 3}
+            f.write_text(json.dumps(m))
+    out = _summarize(monkeypatch, capsys, tmp_path, "--split", "val_excl_sel", "--delta", "B", "--ref", "A")
+    assert "### ds (val_excl_sel MRR)" in out and "WARNING: no run" not in out
+    assert "| NO |" in _row(out, "A |")  # a subset of val by construction
+    assert "| B - A | 2 (0,1) | 0.1000 ± 0.0000 |" in out
+    out = _summarize(monkeypatch, capsys, tmp_path, "--split", "val_excl_sel", "--delta", "B", "--ref", "A", "--no-table")
+    assert "### ds (val_excl_sel MRR)" not in out and "| B - A | 2 (0,1) |" in out
