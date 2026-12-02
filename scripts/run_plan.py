@@ -1,7 +1,8 @@
 """Run TG-JEPA job plans (sweeps/*.json) on a multi-GPU box or inside a SLURM allocation. Standard library only.
 
-A plan (scripts/sweep_plan.py) is {"name", "jobs": [{run_dir, outputs, dataset, kind, argv, deps, priority}]}. This
-runner executes the jobs of one or more plans as a dependency DAG, one single-GPU process per run.
+A plan (scripts/sweep_plan.py) is {"name", "jobs": [{run_dir, outputs, dataset, kind, argv, deps, priority,
+resumable}]} (resumable optional, default false). This runner executes the jobs of one or more plans as a dependency
+DAG, one single-GPU process per run.
 
 Usage, from the repo root, with the project's Python environment active and `pip install -e .` done in THIS checkout:
   python scripts/run_plan.py run --plan sweeps/main_wiki.json --gpus 0,1,2,3
@@ -11,7 +12,7 @@ Usage, from the repo root, with the project's Python environment active and `pip
   python scripts/run_plan.py run --plan sweeps/main_wiki.json --force 'runs/tgbl-wiki-v2/pretrain_jepa/*'
   python scripts/run_plan.py status --plan sweeps/main_wiki.json
   python scripts/run_plan.py prepare --plan sweeps/main_all.json             # datasets only (e.g. on a login node)
-  sbatch scripts/slurm/run_plan.sbatch --plan sweeps/main_wiki.json          # SLURM: one node, its allocated GPUs
+  sbatch --array=0-3 scripts/slurm/run_plan.sbatch --plan sweeps/main_wiki.json  # SLURM: 4 runners, 1 GPU each
   python scripts/collect_report.py > report.md                               # tables from runs/ + logs/
 
 GPUs. --gpus lists device ids (indices or GPU UUIDs). Without it: the entries of CUDA_VISIBLE_DEVICES when that is
@@ -53,29 +54,41 @@ broken (event stale_lock_broken), if
   - it was written on this host and both its runner and the run's process group are gone;
   - its attempt ended (status.json has the lock's uid, a final state and an end time) over 2 minutes ago, or was
     marked killed inside a SLURM job over 2 minutes after its kill deadline (runner SIGKILLed while stopping runs);
-  - its runner ran inside a SLURM job that squeue reports ended or pending again (no process of it is left).
+  - its runner ran inside a SLURM job that squeue reports ended or pending again (no process of it is left), or it is
+    this runner's own SLURM job before a requeue. squeue is asked at most once a minute per job.
 A lock written on this host whose runner is dead but whose run is alive (runner killed with SIGKILL) is an orphan:
 nobody can record that run any more, so it is killed (event orphan_killed) and rerun. Any other lock is respected:
-the job waits ("locked") and is re-checked every --lock-recheck s; when the lock is gone the job is skipped if the
-other runner finished it, else run here. Under its own lock, a job re-checks that its deps are still done and not
-being rerun by another runner before it starts.
+the job waits ("locked") and is re-checked every --lock-recheck s (default 60); when the lock is gone the job is
+skipped if the other runner finished it, else run here. Under its own lock, a job re-checks that its deps are still
+done and not being rerun by another runner before it starts.
 
-No resume. Starting an attempt deletes the job's outputs; a run that fails, dies or is killed reruns from scratch.
---retries R reruns a failed job up to R more times in the same launch. Dependents of a failed job are blocked;
-independent jobs continue. Exit code 0 if every job succeeded or was done, 1 if any failed or was blocked, 2 for
-usage errors / refusals, 3 if the code changed during the launch, 128 + signal when stopped by a signal.
+Fresh start or resume. Starting an attempt deletes the job's outputs and the run starts from scratch, unless ALL hold:
+the plan marks the job "resumable": true; it is not --force'd; the previous attempt (attempt<n-1>.json) was
+interrupted: killed, lost, or failed by a signal (exit code -N, or 128 + N for SIGTERM / SIGKILL / SIGINT / SIGHUP);
+that attempt had the same code commit (not dirty), env key, argv and dep attempts (dep_runs) as the new one; and
+<run_dir>/train_state.pt exists. Then the outputs are kept and the run gets TGJEPA_RESUME=1: it continues from its last
+finished epoch if train_state.pt fits its config and data (the training code checks), else starts over by itself. A
+fresh start never has TGJEPA_RESUME set. attempt<n>.json records resumed (bool) and resume_of (the attempt number it
+continues, or null); one event (resume / fresh) says which and why. resumable, like priority, is not part of a job's
+identity (skip-if-done ignores it). --retries R reruns a failed job up to R more times in the same launch (resumed by
+the same rule). Dependents of a failed job are blocked; independent jobs continue. Exit code 0 if every job succeeded
+or was done (or, with --exit-when-idle, was left to other runners), 1 if any failed or was blocked, 2 for usage
+errors / refusals, 3 if the code changed during the launch, 128 + signal when stopped by a signal.
 
 Signals. SIGINT / SIGTERM / SIGHUP: every run's process group gets SIGTERM at once, then SIGKILL after --kill-grace s
 (default 20, below SLURM's default KillWait of 30 s); the attempts are marked killed (with their kill deadline, so even
 a runner killed during the grace period leaves "killed"), locks released, exit 128 + signal. Logging errors (a closed
 stdout, a full disk) never stop the runner from stopping its runs. Under SLURM, `#SBATCH --signal=B:TERM@180` (see
-scripts/slurm/run_plan.sbatch) does this before the time limit; resubmitting the same command continues the plan.
+scripts/slurm/run_plan.sbatch) does this before the time limit, and a preemption sends SIGTERM to the runner and its
+run; resubmitting the same command (or SLURM's requeue) continues the plan, resumable runs from their last finished
+epoch (above).
 
 Logs (JSON written atomically: temp file + os.replace; paths relative to the repo root):
   logs/<run_dir>/attempt<n>.log    stdout+stderr of attempt n (first line: argv, commits, host, GPU, start)
   logs/<run_dir>/attempt<n>.json   argv, commits, env key, host, GPU, CUDA_VISIBLE_DEVICES, start/end, wall_minutes,
-                                   exit_code, state, dep_runs, GPU util / memory (nvidia-smi -i <device> every
-                                   --sample-interval s), peak RSS, tgjepa_path. Written with state=running at start.
+                                   exit_code, state, dep_runs, resumed, resume_of, GPU util / memory (nvidia-smi -i
+                                   <device> every --sample-interval s), peak RSS, tgjepa_path. Written with
+                                   state=running at start.
   logs/<run_dir>/status.json       copy of the latest attempt json (what skip-if-done and collect_report.py read)
   logs/<run_dir>/.lock             present while a runner owns the run dir
   logs/gpus/<host>/<gpu>.lock      present while a run uses that GPU
@@ -88,7 +101,11 @@ atomic on local disks, NFSv3+, Lustre and GPFS. Outside SLURM, a lock held by a 
 once its attempt ended: if that node died, `status` lists the lock (host, pid, SLURM job, minutes since its last
 refresh); delete logs/<run_dir>/.lock by hand once that runner is surely gone. Use nodes with the same GPU model (the
 env key includes it; a runner reruns what another finished on a different model), and do not --force a run on one
-node while another node runs its dependents.
+node while another node runs its dependents. Many 1-GPU runners on the same plans (e.g. a SLURM array): with
+--exit-when-idle a runner that can start nothing and whose remaining jobs are all held by other live runners' locks,
+or wait (transitively) for such a job, still so after one more --lock-recheck interval (the locks checked again),
+exits instead of waiting (releasing its GPU) and lists the jobs it left; the runners holding them run the rest. Give
+every runner the same plans and --only, or a dependent may be left undone.
 
 TGJEPA_RUNNER_CODE_COMMIT, only when set, replaces the git lookup of the code commit (tests; copies without .git).
 TGJEPA_NVIDIA_SMI / TGJEPA_SQUEUE override the nvidia-smi / squeue executables (tests).
@@ -133,6 +150,9 @@ GUARD_STALE_S = 60  # a .lock.break guard (held for milliseconds) or an unreadab
 FOREIGN_GRACE_S = 120  # a lock from another host whose attempt ended this long ago was left behind by its runner
 HEARTBEAT_S = 60  # the runner refreshes the mtime of its locks this often
 HEARTBEAT_WARN_S = 600  # a foreign lock not refreshed for this long is reported (its runner is probably dead)
+SQUEUE_TTL_S = 60  # squeue answers are reused this long (cluster etiquette: >= 60 s between scheduler queries)
+TRAIN_STATE = "train_state.pt"  # <run_dir>/TRAIN_STATE: the training code's per-epoch resume state
+RESUME_SIGNALS = {signal.SIGTERM, signal.SIGKILL, signal.SIGINT, signal.SIGHUP}  # exit 128 + N: stopped, not crashed
 # squeue states of a job none of whose processes is left (ended, or pending again after a requeue)
 SLURM_NO_PROCESSES = {"BOOT_FAIL", "CANCELLED", "COMPLETED", "DEADLINE", "FAILED", "NODE_FAIL", "OUT_OF_MEMORY",
                       "PREEMPTED", "TIMEOUT", "PENDING", "REQUEUED", "REQUEUE_HOLD", "REQUEUE_FED", "REVOKED"}
@@ -207,7 +227,8 @@ def exec_argv(argv: list[str]) -> list[str]:
 
 def load_plans(paths: list[str]) -> tuple[dict, list[str]]:
     """Merge plan files in the order given -> ({run_dir: job} in plan order, plan names). A run dir listed twice must
-    have the same argv (the first entry is kept). Rejects unknown kinds and dependency cycles."""
+    have the same argv (the first entry is kept). Rejects unknown kinds, a non-boolean resumable and dependency
+    cycles."""
     jobs, names = {}, []
     for p in paths:
         try:
@@ -225,8 +246,11 @@ def load_plans(paths: list[str]) -> tuple[dict, list[str]]:
             kind = j.get("kind", "gpu")
             if kind not in KINDS:
                 die(f"{rd}: unknown kind {kind!r} (expected one of {KINDS})")
+            resumable = j.get("resumable", False)
+            if not isinstance(resumable, bool):
+                die(f"{rd}: resumable must be true or false, not {resumable!r}")
             jobs[rd] = dict(j, kind=kind, deps=list(j.get("deps", [])), outputs=list(j.get("outputs", [rd])),
-                            priority=int(j.get("priority", 0)), plan=name)
+                            priority=int(j.get("priority", 0)), resumable=resumable, plan=name)
     color = {}  # cycle check (DFS): 1 = on the stack, 2 = finished
 
     def visit(rd, path):
@@ -422,6 +446,22 @@ def wait_child(proc: subprocess.Popen, block: bool = False) -> tuple[int | None,
     return proc.returncode, ru.ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024)
 
 
+def interrupted(a: dict) -> str | None:
+    """How attempt record `a` was interrupted (module doc, Fresh start or resume): 'killed', 'lost', 'failed by
+    SIGx' (exit code -N, or 128 + N for RESUME_SIGNALS); None if it was not (succeeded, failed, running)."""
+    state, rc = a.get("state"), a.get("exit_code")
+    if state in ("killed", "lost"):
+        return state
+    if state != "failed" or not isinstance(rc, int) or not (rc < 0 or rc - 128 in RESUME_SIGNALS):
+        return None
+    n = -rc if rc < 0 else rc - 128
+    try:
+        name = signal.Signals(n).name
+    except ValueError:
+        name = f"signal {n}"
+    return f"failed by {name} (exit {rc})"
+
+
 # ----------------------------------------------------------------------------- locks
 _SQUEUE_CACHE: dict = {}
 
@@ -435,7 +475,7 @@ def slurm_job_gone(holder: dict) -> bool:
     if jid == os.environ.get("SLURM_JOB_ID") and holder.get("slurm_restart") != os.environ.get("SLURM_RESTART_COUNT"):
         return True
     hit = _SQUEUE_CACHE.get(jid)
-    if hit and time.time() - hit[0] < 30:
+    if hit and time.time() - hit[0] < SQUEUE_TTL_S:
         return hit[1]
     try:
         r = subprocess.run([SQUEUE, "-h", "-j", str(jid), "-o", "%T"], capture_output=True, text=True, timeout=30)
@@ -690,6 +730,7 @@ class Runner:
         self.noted: set = set()  # one-time events already logged
         self.unkillable: set = set()  # orphan process groups we could not kill
         self.code_changed: str | None = None  # code identity seen when the code changed during the launch
+        self.left: dict[str, str] | None = None  # --exit-when-idle: jobs left to other runners -> why
         self.tgjepa_path: str | None = None
         self.prep_proc: subprocess.Popen | None = None
         self.stop_sig = None
@@ -987,6 +1028,29 @@ class Runner:
             changed = True
         return changed
 
+    def left_to_others(self) -> dict[str, str] | None:
+        """--exit-when-idle: {job: why} if every job still to do (pending / locked) is held by another runner's lock,
+        waits for a dep outside the launch that another runner is rerunning, or depends (transitively) on such a job;
+        else None (something here may still start: wait as usual). Call when nothing of ours runs."""
+        rest = [rd for rd, s in self.state.items() if s in ("pending", "locked")]
+        left = {}
+        for rd in rest:
+            if self.state[rd] == "locked":
+                h = self.holder.get(rd) or {}
+                left[rd] = (f"held by {h.get('host')}:{h.get('pid')} (SLURM job {h.get('slurm_job_id')}, launch "
+                            f"{h.get('launch_id')})")
+            elif self.next_try.get(rd, 0) > time.time():
+                left[rd] = "a dep outside this launch is being rerun by another runner"
+        grew = True
+        while grew:
+            grew = False
+            for rd in rest:
+                dep = next((d for d in self.jobs[rd]["deps"] if d in left), None) if rd not in left else None
+                if dep is not None:
+                    left[rd] = f"waits for {dep}"
+                    grew = True
+        return left if rest and len(left) == len(rest) else None
+
     def deps_still_ok(self, rd: str) -> bool:
         """Under rd's lock: every dep is still done and nobody is rerunning it (another runner may have taken one
         over since this launch saw it done). Otherwise rd does not start now."""
@@ -1061,8 +1125,34 @@ class Runner:
                 self.event("found_lost", run_dir=rd, attempt=a.get("attempt"), launch=a.get("launch_id"))
         return max(nums, default=0) + 1
 
+    def resume_decision(self, job: dict, attempt: int, env_key: str, dep_runs: dict) -> tuple[int | None, str]:
+        """(number of the previous attempt that attempt `attempt` continues, or None for a fresh start; why). Module
+        doc, Fresh start or resume. Called under the run's lock, after next_attempt marked dead attempts lost."""
+        rd, prev_n = job["run_dir"], attempt - 1
+        if not job["resumable"]:
+            return None, "job not resumable"
+        if rd in self.forced:
+            return None, "--force"
+        if prev_n < 1:
+            return None, "first attempt"
+        prev = read_json(self.logs / rd / f"attempt{prev_n}.json")
+        if not isinstance(prev, dict):
+            return None, f"attempt{prev_n}.json unreadable"
+        how = interrupted(prev)
+        if how is None:
+            return None, f"attempt {prev_n} {prev.get('state')} (exit {prev.get('exit_code')}), not interrupted"
+        if self.code["dirty"] or prev.get("dirty"):
+            return None, "dirty code"
+        for key, now in (("code_commit", self.code["code_commit"]), ("env_key", env_key), ("argv", job["argv"]),
+                         ("dep_runs", dep_runs)):
+            if prev.get(key) != now:
+                return None, f"attempt {prev_n} {how}, but its {key} differs"
+        if not (self.repo / rd / TRAIN_STATE).is_file():
+            return None, f"attempt {prev_n} {how}, but there is no {rd}/{TRAIN_STATE}"
+        return prev_n, f"attempt {prev_n} {how}; same code commit, env key, argv and deps; {TRAIN_STATE} present"
+
     def clear_outputs(self, job: dict) -> None:
-        """Starting a run deletes its previous results (no resume). Only relative paths inside the repo (checked on
+        """A fresh start deletes the run's previous results. Only relative paths inside the repo (checked on
         the path as written, so runs/ may be a symlink to scratch storage), at least two levels deep, not under or
         above the logs dir, and not a dependency's run dir."""
         logs = self.logs.resolve()
@@ -1092,8 +1182,10 @@ class Runner:
         write_json(ldir / "status.json", info)
 
     def child_env(self, cvd: str, omp=None) -> dict:
-        """Environment of a run: its GPU, this checkout's tgjepa first on the path (module doc, Code)."""
+        """Environment of a run: its GPU, this checkout's tgjepa first on the path (module doc, Code). TGJEPA_RESUME is
+        never inherited (only launch_attempt sets it, for a resumed attempt)."""
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=cvd, PYTHONUNBUFFERED="1")
+        env.pop("TGJEPA_RESUME", None)
         env["PYTHONPATH"] = str(self.repo) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
         env.setdefault("CUDA_DEVICE_ORDER", "PCI_BUS_ID")
         if omp:
@@ -1130,15 +1222,21 @@ class Runner:
         ldir = self.logs / rd
         attempt = self.next_attempt(ldir, rd)
         self.tries[rd] += 1
-        self.clear_outputs(job)
         gpu_job = job["kind"] in GPU_KINDS
+        env_key = self.gpu_key[device] if gpu_job else self.cpu_key
+        dep_runs = {d: self.fingerprint(d) for d in job["deps"]}
+        resume_of, why = self.resume_decision(job, attempt, env_key, dep_runs)
+        self.event("resume" if resume_of is not None else "fresh", run_dir=rd, attempt=attempt, resume_of=resume_of,
+                   why=why)
+        if resume_of is None:
+            self.clear_outputs(job)
         cvd = device if gpu_job else ""
         now = time.time()
         info = {
             "run_dir": rd, "argv": job["argv"], "exec_argv": exec_argv(job["argv"]), "kind": job["kind"],
             "deps": job["deps"], "outputs": job["outputs"], "dataset": job.get("dataset"),
             "priority": job["priority"], "commit": self.code["commit"], "code_commit": self.code["code_commit"],
-            "dirty": self.code["dirty"], "env_key": self.gpu_key[device] if gpu_job else self.cpu_key,
+            "dirty": self.code["dirty"], "env_key": env_key,
             "python": platform.python_version(), "torch": self.torch_version, "torch_cuda": self.torch_cuda,
             "tgjepa_path": self.tgjepa_path, "launcher_sha": LAUNCHER_SHA, "launch_id": self.launch_id,
             "plan": job["plan"], "uid": uid, "host": HOST, "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
@@ -1146,8 +1244,8 @@ class Runner:
             "gpu_uuid": self.gpu_uuid.get(device) if gpu_job else None, "cuda_visible_devices": cvd,
             "co_running_at_start": 1 if gpu_job else 1 + sum(a.device is None for a in self.running.values()),
             "runner_pid": os.getpid(), "pid": None, "state": "running", "start": utc(now), "start_unix": now,
-            "attempt": attempt, "try_in_launch": self.tries[rd],
-            "dep_runs": {d: self.fingerprint(d) for d in job["deps"]},
+            "attempt": attempt, "try_in_launch": self.tries[rd], "dep_runs": dep_runs,
+            "resumed": resume_of is not None, "resume_of": resume_of,
             "gpu_util_mean": None, "gpu_util_max": None, "gpu_mem_used_max_mib": None, "rss_max_mib": None,
             "exit_code": None, "end": None, "end_unix": None, "wall_minutes": None,
         }
@@ -1155,9 +1253,11 @@ class Runner:
         att = Attempt(rd, device if gpu_job else None, info, lock_path, uid)
         env = self.child_env(cvd, job.get("omp_threads") or self.args.omp_threads)
         env["TGJEPA_RUN_UID"] = uid
+        if resume_of is not None:
+            env["TGJEPA_RESUME"] = "1"
         att.logf = open(ldir / f"attempt{attempt}.log", "w")
         head = ["run_dir", "attempt", "argv", "commit", "code_commit", "dirty", "host", "gpu", "cuda_visible_devices",
-                "start"]
+                "start", "resumed", "resume_of"]
         att.logf.write("# " + json.dumps({k: info[k] for k in head}) + "\n")
         att.logf.flush()
         try:
@@ -1419,6 +1519,7 @@ class Runner:
                 self.event("blocked", run_dir=rd, reason=self.reason.get(rd))
         self.write_launch_status()
         last_write = last_hb = time.time()
+        idle_since = None  # --exit-when-idle: since when everything left is held by other runners
         try:
             if not self.args.no_prepare and not self.prepare_all():
                 return self.shutdown()
@@ -1430,6 +1531,14 @@ class Runner:
                     break
                 states = set(self.state.values())
                 if not self.running and not states & {"pending", "locked"}:
+                    break
+                left = self.left_to_others() if self.args.exit_when_idle and not self.running else None
+                if left is None:
+                    idle_since = None
+                elif idle_since is None:
+                    idle_since = time.time()
+                elif time.time() - idle_since >= self.args.lock_recheck:  # still so after the locks were rechecked
+                    self.left = left
                     break
                 if not self.running and not changed and "locked" not in states and not self.ready():
                     for rd in [r for r, s in self.state.items() if s == "pending"]:  # cannot happen; never spin
@@ -1458,6 +1567,9 @@ class Runner:
             self.write_launch_status(finished=True)
             self.summary()
             return 3
+        if self.left is not None:
+            self.event("idle_exit", left=sorted(self.left),
+                       note="every job still to do is held by another runner or waits for one (--exit-when-idle)")
         self.event("finished", counts=self.counts())
         self.write_launch_status(finished=True)
         self.summary()
@@ -1475,6 +1587,10 @@ class Runner:
                 say(f"  blocked  {rd}  ({self.reason.get(rd)})")
             elif s in ("pending", "locked") and self.code_changed is not None:
                 say(f"  {s:8s} {rd}  (not started: the code changed during the launch)")
+            elif self.left is not None and rd in self.left:
+                say(f"  left     {rd}  ({self.left[rd]})")
+        if self.left is not None:
+            say(f"{len(self.left)} jobs left to the runners holding them or their deps (--exit-when-idle)")
         if self.code_changed is not None:
             say(f"the code changed during the launch ({self.code['code_commit'][:20]} -> {self.code_changed}): "
                 f"commit or revert, then rerun the same command")
@@ -1611,7 +1727,8 @@ def main(argv=None) -> int:
     for x in (r, p):
         x.add_argument("--prepare-code", default=PREPARE_CODE, help=argparse.SUPPRESS)
         x.add_argument("--poll-interval", type=float, default=1.0, help=argparse.SUPPRESS)
-        x.add_argument("--lock-recheck", type=float, default=30.0, help="seconds between checks of a locked job")
+        x.add_argument("--lock-recheck", type=float, default=60.0,
+                       help="seconds between checks of a locked job / busy GPU / dataset being prepared (default 60)")
         x.add_argument("--kill-grace", type=float, default=20.0, help="seconds from SIGTERM to SIGKILL on shutdown")
     r.add_argument("--gpus", default=None, help="comma list of device ids / UUIDs (default: CUDA_VISIBLE_DEVICES, "
                                                 "else nvidia-smi -L)")
@@ -1624,6 +1741,9 @@ def main(argv=None) -> int:
     r.add_argument("--omp-threads", type=int, default=None, help="OMP_NUM_THREADS for every run")
     r.add_argument("--no-prepare", action="store_true", help="do not load the datasets before the runs")
     r.add_argument("--sample-interval", type=float, default=15.0, help="seconds between nvidia-smi samples")
+    r.add_argument("--exit-when-idle", action=argparse.BooleanOptionalAction, default=False,
+                   help="exit instead of waiting when, for --lock-recheck s, every job still to do is held by another "
+                        "runner or waits for one (many runners on the same plans)")
     p.add_argument("--launch-id", default=None)
     args = ap.parse_args(argv)
     if args.cmd == "status":

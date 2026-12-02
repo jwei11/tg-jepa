@@ -24,8 +24,8 @@ pytestmark = pytest.mark.skipif(shutil.which("git") is None or os.name != "posix
 def git(repo, *args):
     env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
                GIT_COMMITTER_EMAIL="t@t")
-    subprocess.run(["git", "-C", str(repo), "-c", "commit.gpgsign=false", *args], check=True, env=env,
-                   capture_output=True)
+    # cwd instead of `git -C` (old cluster gits, e.g. 1.8, lack -C)
+    subprocess.run(["git", "-c", "commit.gpgsign=false", *args], cwd=repo, check=True, env=env, capture_output=True)
 
 
 @pytest.fixture
@@ -40,7 +40,7 @@ def repo(tmp_path):
     return r
 
 
-def job(rd, deps=(), priority=0, kind="gpu", sleep=0.0, rc=0, pre="", dataset="ds"):
+def job(rd, deps=(), priority=0, kind="gpu", sleep=0.0, rc=0, pre="", dataset="ds", resumable=None):
     """A run that checks its deps finished, appends its run dir to ledger.txt, sleeps, writes out.json."""
     code = textwrap.dedent(f"""\
         import json, os, sys, time
@@ -61,7 +61,20 @@ def job(rd, deps=(), priority=0, kind="gpu", sleep=0.0, rc=0, pre="", dataset="d
         sys.exit({rc})
         """)
     return {"run_dir": rd, "outputs": [rd], "dataset": dataset, "kind": kind, "argv": [sys.executable, "-c", code],
-            "deps": list(deps), "priority": priority}
+            "deps": list(deps), "priority": priority, **({} if resumable is None else {"resumable": resumable})}
+
+
+def resumable_job(rdir, first, **kw):
+    """A job that appends TGJEPA_RESUME to <rdir>/env.txt (an output: a fresh start deletes it), writes
+    <rdir>/train_state.pt and, on its first attempt (no ./marker yet), runs the expression `first` (sleep, exit...)."""
+    pre = ("open(os.path.join(rd, 'env.txt'), 'a').write(str(os.environ.get('TGJEPA_RESUME')) + chr(10)); "
+           "open(os.path.join(rd, 'train_state.pt'), 'a').close(); "
+           f"first = not os.path.exists('marker'); open('marker', 'a').close(); first and {first}")
+    return job(rdir, pre=pre, **kw)
+
+
+def env_lines(repo, rdir):
+    return (repo / rdir / "env.txt").read_text().split()
 
 
 def write_plan(tmp_path, jobs, name="t"):
@@ -408,6 +421,26 @@ def test_two_runners_never_share_a_run_dir(repo, tmp_path):
         assert len(list((repo / "logs" / r).glob("attempt*.json"))) == 1
 
 
+def test_exit_when_idle_leaves_held_jobs_to_their_runner(repo, tmp_path):
+    x, y, z = rd("x"), rd("y"), rd("z")
+    plan = write_plan(tmp_path, [job(x, sleep=5.0, priority=9), job(y, deps=[x]), job(z)])
+    p1 = subprocess.Popen(cmd(repo, "run", "--plan", plan, "--gpus", "0"), stdout=subprocess.PIPE, text=True,
+                          env=runner_env())
+    try:
+        assert wait_for(lambda: (repo / x / "pid").exists())
+        r2 = run(repo, "--plan", plan, "--gpus", "1", "--exit-when-idle")  # z is free: it runs that, then exits
+        t_exit = time.time()
+        o1, _ = p1.communicate(timeout=30)
+    finally:
+        p1.kill()
+    assert r2.returncode == 0, r2.stdout + r2.stderr
+    assert out(repo, x)["end"] > t_exit  # it did not wait for x
+    assert out(repo, z)["cvd"] == "1" and "idle_exit" in r2.stdout
+    assert f"left     {x}  (held by" in r2.stdout and f"left     {y}  (waits for {x})" in r2.stdout
+    assert p1.returncode == 0, o1
+    assert ledger(repo) == [x, z, y] and len(list((repo / "logs" / z).glob("attempt*.json"))) == 1
+
+
 def test_stale_same_host_lock_is_broken(repo, tmp_path):
     a = rd("a")
     plan = write_plan(tmp_path, [job(a)])
@@ -471,6 +504,106 @@ def test_sigterm_kills_children_and_marks_killed(repo, tmp_path):
     # next launch reruns the killed runs from scratch
     r = run(repo, "--plan", write_plan(tmp_path, [job(a), job(b), job(c, deps=[a])]), "--gpus", "0,1")
     assert r.returncode == 0 and status(repo, a)["attempt"] == 2
+
+
+# ----------------------------------------------------------------------------- resume
+def test_resumable_run_interrupted_by_sigterm_resumes(repo, tmp_path):
+    a = rd("a")
+    plan = write_plan(tmp_path, [resumable_job(a, "time.sleep(60)", resumable=True)])
+    # TGJEPA_RESUME in the runner's own environment is never passed on to a fresh start
+    p = subprocess.Popen(cmd(repo, "run", "--plan", plan, "--gpus", "0"), stdout=subprocess.PIPE, text=True,
+                         env=runner_env({"TGJEPA_RESUME": "1"}))
+    try:
+        assert wait_for(lambda: (repo / a / "train_state.pt").exists())
+        time.sleep(0.3)
+        p.send_signal(signal.SIGTERM)
+        stdout, _ = p.communicate(timeout=30)
+    finally:
+        p.kill()
+    assert p.returncode == 128 + signal.SIGTERM, stdout
+    st = status(repo, a)
+    assert st["state"] == "killed" and st["resumed"] is False and st["resume_of"] is None
+    assert env_lines(repo, a) == ["None"]
+    r = run(repo, "--plan", plan, "--gpus", "0")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert env_lines(repo, a) == ["None", "1"]  # outputs kept, TGJEPA_RESUME=1
+    assert (repo / a / "train_state.pt").exists() and ledger(repo) == [a, a]
+    st = status(repo, a)
+    assert st["state"] == "succeeded" and st["attempt"] == 2 and st["resumed"] is True and st["resume_of"] == 1
+    assert json.loads((repo / "logs" / a / "attempt2.json").read_text())["resume_of"] == 1
+    assert f"] resume {a} " in r.stdout and "attempt 1 killed" in r.stdout
+    # resumable is not part of the job's identity: dropping it does not rerun the finished job
+    r = run(repo, "--plan", write_plan(tmp_path, [resumable_job(a, "time.sleep(60)")], "p2"), "--gpus", "0")
+    assert r.returncode == 0 and ledger(repo) == [a, a] and "skip_done" in r.stdout
+
+
+def test_retry_after_a_signal_resumes_in_the_same_launch(repo, tmp_path):
+    a = rd("a")
+    plan = write_plan(tmp_path, [resumable_job(a, "os.kill(os.getpid(), 9)", resumable=True)])
+    r = run(repo, "--plan", plan, "--gpus", "0", "--retries", "1")
+    assert r.returncode == 0, r.stdout + r.stderr
+    a1 = json.loads((repo / "logs" / a / "attempt1.json").read_text())
+    assert a1["state"] == "failed" and a1["exit_code"] == -signal.SIGKILL
+    st = status(repo, a)
+    assert st["attempt"] == 2 and st["resumed"] is True and st["resume_of"] == 1 and "SIGKILL" in r.stdout
+    assert env_lines(repo, a) == ["None", "1"]
+
+
+@pytest.mark.parametrize("case", ["same", "not_resumable", "force", "code_commit", "argv", "no_train_state",
+                                  "ordinary_failure"])
+def test_resume_only_when_everything_matches(repo, tmp_path, case):
+    """Attempt 1 fails with exit 128 + SIGTERM (stopped; exit 1 for ordinary_failure), attempt 2 starts in a new
+    launch after `case`: only `same` resumes; every other case starts fresh (outputs cleared, no TGJEPA_RESUME)."""
+    a = rd("a")
+    first = "sys.exit(1)" if case == "ordinary_failure" else "sys.exit(128 + 15)"
+    plan = write_plan(tmp_path, [resumable_job(a, first, resumable=None if case == "not_resumable" else True)])
+    r = run(repo, "--plan", plan, "--gpus", "0")
+    assert r.returncode == 1 and status(repo, a)["state"] == "failed", r.stdout + r.stderr
+    extra = []
+    if case == "force":
+        extra = ["--force", a]
+    elif case == "code_commit":
+        (repo / "tgjepa" / "__init__.py").write_text("x = 2\n")
+        git(repo, "commit", "-qam", "change code")
+    elif case == "argv":
+        plan = write_plan(tmp_path, [resumable_job(a, first, resumable=True, sleep=0.01)], "p2")
+    elif case == "no_train_state":
+        (repo / a / "train_state.pt").unlink()
+    r = run(repo, "--plan", plan, "--gpus", "0", *extra)
+    assert r.returncode == 0, r.stdout + r.stderr
+    st = status(repo, a)
+    assert st["attempt"] == 2 and st["state"] == "succeeded"
+    if case == "same":
+        assert env_lines(repo, a) == ["None", "1"] and st["resumed"] is True and st["resume_of"] == 1
+        assert f"] resume {a} " in r.stdout and "SIGTERM" in r.stdout
+    else:
+        assert env_lines(repo, a) == ["None"] and st["resumed"] is False and st["resume_of"] is None
+        assert f"] fresh {a} " in r.stdout
+
+
+def test_interrupted_attempts_resumable_flag_and_squeue_cache(tmp_path):
+    mod = load_runner_module()
+    f = mod.interrupted
+    assert f({"state": "killed", "exit_code": -15}) == "killed" and f({"state": "lost", "exit_code": None}) == "lost"
+    for rc, name in ((-9, "SIGKILL"), (-15, "SIGTERM"), (143, "SIGTERM"), (137, "SIGKILL"), (130, "SIGINT"),
+                     (129, "SIGHUP")):
+        assert name in f({"state": "failed", "exit_code": rc})
+    for rc in (0, 1, 2, 139, None):  # 139 = 128 + SIGSEGV: a crash, not a stop
+        assert f({"state": "failed", "exit_code": rc}) is None
+    assert f({"state": "succeeded", "exit_code": 0}) is None and f({"state": "running"}) is None
+    with pytest.raises(SystemExit):
+        mod.load_plans([write_plan(tmp_path, [job(rd("a"), resumable="yes")])])
+    jobs, _ = mod.load_plans([write_plan(tmp_path, [job(rd("a")), job(rd("b"), resumable=True)], "p2")])
+    assert jobs[rd("a")]["resumable"] is False and jobs[rd("b")]["resumable"] is True
+    # squeue: at most one query per SLURM job per minute
+    calls = tmp_path / "calls"
+    squeue = tmp_path / "squeue"
+    squeue.write_text(f'#!/bin/sh\necho x >> "{calls}"\necho RUNNING\n')
+    squeue.chmod(0o755)
+    mod.SQUEUE = str(squeue)
+    holder = {"slurm_job_id": "777", "slurm_node": "n1"}
+    assert not mod.slurm_job_gone(holder) and not mod.slurm_job_gone(holder)
+    assert calls.read_text().split() == ["x"] and mod.SQUEUE_TTL_S >= 60
 
 
 # ----------------------------------------------------------------------------- report
