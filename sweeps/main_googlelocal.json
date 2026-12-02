@@ -1,0 +1,710 @@
+{
+ "name": "main_googlelocal",
+ "jobs": [
+  {
+   "run_dir": "runs/GoogleLocal/A_scratch/seed0",
+   "outputs": [
+    "runs/GoogleLocal/A_scratch/seed0"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "A_scratch",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 81
+  },
+  {
+   "run_dir": "runs/GoogleLocal/pretrain_jepa/seed0",
+   "outputs": [
+    "runs/GoogleLocal/pretrain_jepa/seed0"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "pretrain_jepa",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200
+  },
+  {
+   "run_dir": "runs/GoogleLocal/pretrain_cpc/seed0",
+   "outputs": [
+    "runs/GoogleLocal/pretrain_cpc/seed0"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200
+  },
+  {
+   "run_dir": "runs/GoogleLocal/B_jepa_ft/seed0",
+   "outputs": [
+    "runs/GoogleLocal/B_jepa_ft/seed0"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_jepa/seed0/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_jepa/seed0"
+   ],
+   "priority": 80
+  },
+  {
+   "run_dir": "runs/GoogleLocal/C_jepa_frozen/seed0",
+   "outputs": [
+    "runs/GoogleLocal/C_jepa_frozen/seed0"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "C_jepa_frozen",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_jepa/seed0/ckpt.pt",
+    "--freeze-encoder",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_jepa/seed0"
+   ],
+   "priority": 80
+  },
+  {
+   "run_dir": "runs/GoogleLocal/D_cpc_ft/seed0",
+   "outputs": [
+    "runs/GoogleLocal/D_cpc_ft/seed0"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_cpc/seed0/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_cpc/seed0"
+   ],
+   "priority": 80
+  },
+  {
+   "run_dir": "runs/GoogleLocal/A_scratch/seed1",
+   "outputs": [
+    "runs/GoogleLocal/A_scratch/seed1"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "A_scratch",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 81
+  },
+  {
+   "run_dir": "runs/GoogleLocal/pretrain_jepa/seed1",
+   "outputs": [
+    "runs/GoogleLocal/pretrain_jepa/seed1"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "pretrain_jepa",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200
+  },
+  {
+   "run_dir": "runs/GoogleLocal/pretrain_cpc/seed1",
+   "outputs": [
+    "runs/GoogleLocal/pretrain_cpc/seed1"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200
+  },
+  {
+   "run_dir": "runs/GoogleLocal/B_jepa_ft/seed1",
+   "outputs": [
+    "runs/GoogleLocal/B_jepa_ft/seed1"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_jepa/seed1/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_jepa/seed1"
+   ],
+   "priority": 80
+  },
+  {
+   "run_dir": "runs/GoogleLocal/C_jepa_frozen/seed1",
+   "outputs": [
+    "runs/GoogleLocal/C_jepa_frozen/seed1"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "C_jepa_frozen",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_jepa/seed1/ckpt.pt",
+    "--freeze-encoder",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_jepa/seed1"
+   ],
+   "priority": 80
+  },
+  {
+   "run_dir": "runs/GoogleLocal/D_cpc_ft/seed1",
+   "outputs": [
+    "runs/GoogleLocal/D_cpc_ft/seed1"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_cpc/seed1/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_cpc/seed1"
+   ],
+   "priority": 80
+  },
+  {
+   "run_dir": "runs/GoogleLocal/A_scratch/seed2",
+   "outputs": [
+    "runs/GoogleLocal/A_scratch/seed2"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "A_scratch",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 81
+  },
+  {
+   "run_dir": "runs/GoogleLocal/pretrain_jepa/seed2",
+   "outputs": [
+    "runs/GoogleLocal/pretrain_jepa/seed2"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "pretrain_jepa",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200
+  },
+  {
+   "run_dir": "runs/GoogleLocal/pretrain_cpc/seed2",
+   "outputs": [
+    "runs/GoogleLocal/pretrain_cpc/seed2"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200
+  },
+  {
+   "run_dir": "runs/GoogleLocal/B_jepa_ft/seed2",
+   "outputs": [
+    "runs/GoogleLocal/B_jepa_ft/seed2"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_jepa/seed2/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_jepa/seed2"
+   ],
+   "priority": 80
+  },
+  {
+   "run_dir": "runs/GoogleLocal/C_jepa_frozen/seed2",
+   "outputs": [
+    "runs/GoogleLocal/C_jepa_frozen/seed2"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "C_jepa_frozen",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_jepa/seed2/ckpt.pt",
+    "--freeze-encoder",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_jepa/seed2"
+   ],
+   "priority": 80
+  },
+  {
+   "run_dir": "runs/GoogleLocal/D_cpc_ft/seed2",
+   "outputs": [
+    "runs/GoogleLocal/D_cpc_ft/seed2"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_cpc/seed2/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_cpc/seed2"
+   ],
+   "priority": 80
+  },
+  {
+   "run_dir": "runs/GoogleLocal/A_scratch/seed3",
+   "outputs": [
+    "runs/GoogleLocal/A_scratch/seed3"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "A_scratch",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 81
+  },
+  {
+   "run_dir": "runs/GoogleLocal/pretrain_jepa/seed3",
+   "outputs": [
+    "runs/GoogleLocal/pretrain_jepa/seed3"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "pretrain_jepa",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200
+  },
+  {
+   "run_dir": "runs/GoogleLocal/pretrain_cpc/seed3",
+   "outputs": [
+    "runs/GoogleLocal/pretrain_cpc/seed3"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200
+  },
+  {
+   "run_dir": "runs/GoogleLocal/B_jepa_ft/seed3",
+   "outputs": [
+    "runs/GoogleLocal/B_jepa_ft/seed3"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_jepa/seed3/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_jepa/seed3"
+   ],
+   "priority": 80
+  },
+  {
+   "run_dir": "runs/GoogleLocal/C_jepa_frozen/seed3",
+   "outputs": [
+    "runs/GoogleLocal/C_jepa_frozen/seed3"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "C_jepa_frozen",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_jepa/seed3/ckpt.pt",
+    "--freeze-encoder",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_jepa/seed3"
+   ],
+   "priority": 80
+  },
+  {
+   "run_dir": "runs/GoogleLocal/D_cpc_ft/seed3",
+   "outputs": [
+    "runs/GoogleLocal/D_cpc_ft/seed3"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_cpc/seed3/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_cpc/seed3"
+   ],
+   "priority": 80
+  },
+  {
+   "run_dir": "runs/GoogleLocal/A_scratch/seed4",
+   "outputs": [
+    "runs/GoogleLocal/A_scratch/seed4"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "A_scratch",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 81
+  },
+  {
+   "run_dir": "runs/GoogleLocal/pretrain_jepa/seed4",
+   "outputs": [
+    "runs/GoogleLocal/pretrain_jepa/seed4"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "pretrain_jepa",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200
+  },
+  {
+   "run_dir": "runs/GoogleLocal/pretrain_cpc/seed4",
+   "outputs": [
+    "runs/GoogleLocal/pretrain_cpc/seed4"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 200
+  },
+  {
+   "run_dir": "runs/GoogleLocal/B_jepa_ft/seed4",
+   "outputs": [
+    "runs/GoogleLocal/B_jepa_ft/seed4"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_jepa/seed4/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_jepa/seed4"
+   ],
+   "priority": 80
+  },
+  {
+   "run_dir": "runs/GoogleLocal/C_jepa_frozen/seed4",
+   "outputs": [
+    "runs/GoogleLocal/C_jepa_frozen/seed4"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "C_jepa_frozen",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_jepa/seed4/ckpt.pt",
+    "--freeze-encoder",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_jepa/seed4"
+   ],
+   "priority": 80
+  },
+  {
+   "run_dir": "runs/GoogleLocal/D_cpc_ft/seed4",
+   "outputs": [
+    "runs/GoogleLocal/D_cpc_ft/seed4"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs/GoogleLocal/pretrain_cpc/seed4/ckpt.pt",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs/GoogleLocal/pretrain_cpc/seed4"
+   ],
+   "priority": 80
+  }
+ ]
+}

@@ -5,6 +5,7 @@ runs_root: runs
 setup_name: A_scratch
 seed: 0
 device: cuda
+use_edge_feat: true       # false: the encoder ignores the dataset's edge features (see configs/uci.yaml)
 
 # fine-tune stage of setups B/C/D; null/false = setup A
 init_encoder: null         # path to a pretraining ckpt (scripts/pretrain.py), loaded strictly
@@ -38,6 +39,9 @@ train:
   amp: true
   grad_clip: null
   max_minutes: null        # optional wall-clock cap per run (final eval excluded); null = epochs + early stopping only
+  train_frac: null         # fraction of training events used as supervised positives (fixed-seed subsample,
+                           # chronological order kept); null = all. Histories and pretraining are unaffected.
+  train_frac_seed: 0       # seed of that subsample (independent of the run seed: same subset for every run)
 
 eval:
   batch_events: 100        # positive events per evaluation batch

@@ -1,0 +1,54 @@
+{
+ "name": "gate12_uci",
+ "jobs": [
+  {
+   "run_dir": "runs/tgbl-uci/edgebank_unlimited/seed0",
+   "outputs": [
+    "runs/tgbl-uci/edgebank_unlimited/seed0",
+    "runs/tgbl-uci/edgebank_tw/seed0"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/run_edgebank.py",
+    "--config",
+    "configs/uci.yaml"
+   ],
+   "deps": [],
+   "priority": 9
+  },
+  {
+   "run_dir": "runs/tgbl-uci/edgebank_tgb_reference_bs1/seed0",
+   "outputs": [],
+   "dataset": "tgbl-uci",
+   "kind": "cpu",
+   "argv": [
+    "python",
+    "scripts/edgebank_tgb_reference.py",
+    "--config",
+    "configs/uci.yaml",
+    "--bs",
+    "1"
+   ],
+   "deps": [],
+   "priority": 9
+  },
+  {
+   "run_dir": "runs/tgbl-uci/edgebank_tgb_reference_bs200/seed0",
+   "outputs": [],
+   "dataset": "tgbl-uci",
+   "kind": "cpu",
+   "argv": [
+    "python",
+    "scripts/edgebank_tgb_reference.py",
+    "--config",
+    "configs/uci.yaml",
+    "--bs",
+    "200"
+   ],
+   "deps": [],
+   "priority": 9
+  }
+ ]
+}
