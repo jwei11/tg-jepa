@@ -1,0 +1,210 @@
+{
+ "kind": "verdict",
+ "x": "B_jepa_ft",
+ "y": "A_scratch",
+ "split": "test",
+ "holm_file": "docs/stats/holm_primary.json",
+ "tests": [
+  {
+   "dataset": "tgbl-wiki-v2",
+   "group": "new",
+   "p_holm": 0.3091860860878061,
+   "p": 0.07729652152195153,
+   "not_run": false,
+   "n_events": 2544,
+   "diff": -0.010869920033919067,
+   "boot_lo": -0.018024234289163575,
+   "boot_hi": -0.004300180794317242,
+   "t_lo": -0.02363448922049488,
+   "t_hi": 0.0018946491526567397,
+   "boot_p": 0.00019998000199980003,
+   "t_p": 0.07729652152195153,
+   "guard": "met (boot lo +0.0468, t lo +0.0494)",
+   "guard_ok": true,
+   "criteria": {
+    "a": false,
+    "b": false,
+    "c": false,
+    "d": true,
+    "e": false
+   },
+   "label": "inconclusive",
+   "a_long": {
+    "diff": 0.008397881008659736,
+    "boot_lo": 0.003968003505640707,
+    "boot_hi": 0.012939486599641862,
+    "t_lo": -0.0014849922455796999,
+    "t_hi": 0.01828075426289918
+   }
+  },
+  {
+   "dataset": "tgbl-wiki-v2",
+   "group": "low_history",
+   "p_holm": 0.0931875974601154,
+   "p": 0.015531266243352567,
+   "not_run": false,
+   "n_events": 2493,
+   "diff": 0.023348326377183592,
+   "boot_lo": 0.012528236818622172,
+   "boot_hi": 0.03424311944819182,
+   "t_lo": 0.007324889388270802,
+   "t_hi": 0.03937176336609638,
+   "boot_p": 0.00019998000199980003,
+   "t_p": 0.015531266243352567,
+   "guard": "met (boot lo +0.0468, t lo +0.0494)",
+   "guard_ok": true,
+   "criteria": {
+    "a": true,
+    "b": true,
+    "c": false,
+    "d": true,
+    "e": true
+   },
+   "label": "inconclusive",
+   "a_long": {
+    "diff": 0.012360327200018173,
+    "boot_lo": 0.0038530336682297502,
+    "boot_hi": 0.02131152586576503,
+    "t_lo": 0.008432864717232057,
+    "t_hi": 0.016287789682804345
+   }
+  },
+  {
+   "dataset": "tgbl-uci",
+   "group": "new",
+   "p_holm": 1.0,
+   "p": 0.9055683497053512,
+   "not_run": false,
+   "n_events": 2577,
+   "diff": 0.00041285235458983494,
+   "boot_lo": -0.0022533464839322942,
+   "boot_hi": 0.0030809447041035797,
+   "t_lo": -0.008660907502751539,
+   "t_hi": 0.009486612211931226,
+   "boot_p": 0.7689231076892311,
+   "t_p": 0.9055683497053512,
+   "guard": "not met (boot lo -0.0084, t lo -0.0208)",
+   "guard_ok": false,
+   "criteria": {
+    "a": true,
+    "b": false,
+    "c": false,
+    "d": false,
+    "e": false
+   },
+   "label": "no effect",
+   "a_long": {
+    "diff": 0.002045487903655205,
+    "boot_lo": -0.00029476897788766965,
+    "boot_hi": 0.00448069336925202,
+    "t_lo": -0.009158211173255324,
+    "t_hi": 0.013249186980565717
+   }
+  },
+  {
+   "dataset": "tgbl-uci",
+   "group": "low_history",
+   "p_holm": 0.3091860860878061,
+   "p": 0.08167696530033908,
+   "not_run": false,
+   "n_events": 430,
+   "diff": -0.007548351472048742,
+   "boot_lo": -0.012256934443656097,
+   "boot_hi": -0.002768054604045488,
+   "t_lo": -0.016605400952758472,
+   "t_hi": 0.0015086980086609983,
+   "boot_p": 0.0025997400259974,
+   "t_p": 0.08167696530033908,
+   "guard": "not met (boot lo -0.0084, t lo -0.0208)",
+   "guard_ok": false,
+   "criteria": {
+    "a": false,
+    "b": false,
+    "c": false,
+    "d": false,
+    "e": false
+   },
+   "label": "inconclusive",
+   "a_long": {
+    "diff": -0.005948274283734872,
+    "boot_lo": -0.01057616475595136,
+    "boot_hi": -0.001039730060810201,
+    "t_lo": -0.016171424478687437,
+    "t_hi": 0.004274875911217714
+   }
+  },
+  {
+   "dataset": "GoogleLocal",
+   "group": "new",
+   "p_holm": 0.11991185954351483,
+   "p": 0.023982371908702966,
+   "not_run": false,
+   "n_events": 43546,
+   "diff": -0.021189533274185213,
+   "boot_lo": -0.023499355169772907,
+   "boot_hi": -0.018877047901467155,
+   "t_lo": -0.03780187178094734,
+   "t_hi": -0.004577194767422972,
+   "boot_p": 0.00019998000199980003,
+   "t_p": 0.023982371908702966,
+   "guard": "n/a (no repeated pairs)",
+   "guard_ok": true,
+   "criteria": {
+    "a": false,
+    "b": true,
+    "c": false,
+    "d": true,
+    "e": false
+   },
+   "label": "worse",
+   "a_long": null
+  },
+  {
+   "dataset": "GoogleLocal",
+   "group": "low_history",
+   "p_holm": 1.0,
+   "p": 0.8337106843552826,
+   "not_run": false,
+   "n_events": 4933,
+   "diff": -0.002451315473220639,
+   "boot_lo": -0.006804808670067776,
+   "boot_hi": 0.001984646003726587,
+   "t_lo": -0.0328307631111439,
+   "t_hi": 0.0279281321647026,
+   "boot_p": 0.27717228277172284,
+   "t_p": 0.8337106843552826,
+   "guard": "n/a (no repeated pairs)",
+   "guard_ok": true,
+   "criteria": {
+    "a": false,
+    "b": false,
+    "c": false,
+    "d": true,
+    "e": false
+   },
+   "label": "inconclusive",
+   "a_long": null
+  }
+ ],
+ "h_new": {
+  "label": "worse",
+  "dataset": "GoogleLocal",
+  "supported": false,
+  "weak_evidence": {
+   "tgbl-wiki-v2": "inconclusive",
+   "tgbl-uci": "no effect"
+  }
+ },
+ "h_low": {
+  "supported": false,
+  "supported_on": [],
+  "worse_on": [],
+  "labels": {
+   "tgbl-wiki-v2": "inconclusive",
+   "tgbl-uci": "inconclusive",
+   "GoogleLocal": "inconclusive"
+  }
+ },
+ "hypothesis": "not supported",
+ "notes": []
+}
