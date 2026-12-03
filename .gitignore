@@ -14,3 +14,4 @@ runs/
 /round1/
 /.worktrees/
 slurm-*.out
+/archive/

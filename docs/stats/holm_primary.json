@@ -1,0 +1,115 @@
+{
+ "kind": "holm",
+ "x": "B_jepa_ft",
+ "y": "A_scratch",
+ "split": "test",
+ "view": "all",
+ "alpha": 0.05,
+ "family": {
+  "datasets": [
+   "tgbl-wiki-v2",
+   "tgbl-uci",
+   "GoogleLocal"
+  ],
+  "groups": [
+   "new",
+   "low_history"
+  ],
+  "size": 6
+ },
+ "not_run": [],
+ "p_rule": "p = max(bootstrap p, t p); NaN t p -> 1; not run -> 1",
+ "tests": [
+  {
+   "dataset": "tgbl-wiki-v2",
+   "group": "new",
+   "not_run": false,
+   "source": "docs/stats/tgbl-wiki-v2_test_B_jepa_ft_vs_A_scratch.json",
+   "n_seeds": 5,
+   "diff": -0.010869920033919067,
+   "boot_p": 0.00019998000199980003,
+   "t_p": 0.07729652152195153,
+   "p": 0.07729652152195153,
+   "note": null,
+   "n_events": 2544,
+   "p_holm": 0.3091860860878061,
+   "reject": false
+  },
+  {
+   "dataset": "tgbl-wiki-v2",
+   "group": "low_history",
+   "not_run": false,
+   "source": "docs/stats/tgbl-wiki-v2_test_B_jepa_ft_vs_A_scratch.json",
+   "n_seeds": 5,
+   "diff": 0.023348326377183592,
+   "boot_p": 0.00019998000199980003,
+   "t_p": 0.015531266243352567,
+   "p": 0.015531266243352567,
+   "note": null,
+   "n_events": 2493,
+   "p_holm": 0.0931875974601154,
+   "reject": false
+  },
+  {
+   "dataset": "tgbl-uci",
+   "group": "new",
+   "not_run": false,
+   "source": "docs/stats/tgbl-uci_test_B_jepa_ft_vs_A_scratch.json",
+   "n_seeds": 5,
+   "diff": 0.00041285235458983494,
+   "boot_p": 0.7689231076892311,
+   "t_p": 0.9055683497053512,
+   "p": 0.9055683497053512,
+   "note": null,
+   "n_events": 2577,
+   "p_holm": 1.0,
+   "reject": false
+  },
+  {
+   "dataset": "tgbl-uci",
+   "group": "low_history",
+   "not_run": false,
+   "source": "docs/stats/tgbl-uci_test_B_jepa_ft_vs_A_scratch.json",
+   "n_seeds": 5,
+   "diff": -0.007548351472048742,
+   "boot_p": 0.0025997400259974,
+   "t_p": 0.08167696530033908,
+   "p": 0.08167696530033908,
+   "note": null,
+   "n_events": 430,
+   "p_holm": 0.3091860860878061,
+   "reject": false
+  },
+  {
+   "dataset": "GoogleLocal",
+   "group": "new",
+   "not_run": false,
+   "source": "docs/stats/GoogleLocal_test_B_jepa_ft_vs_A_scratch.json",
+   "n_seeds": 5,
+   "diff": -0.021189533274185213,
+   "boot_p": 0.00019998000199980003,
+   "t_p": 0.023982371908702966,
+   "p": 0.023982371908702966,
+   "note": null,
+   "n_events": 43546,
+   "p_holm": 0.11991185954351483,
+   "reject": false
+  },
+  {
+   "dataset": "GoogleLocal",
+   "group": "low_history",
+   "not_run": false,
+   "source": "docs/stats/GoogleLocal_test_B_jepa_ft_vs_A_scratch.json",
+   "n_seeds": 5,
+   "diff": -0.002451315473220639,
+   "boot_p": 0.27717228277172284,
+   "t_p": 0.8337106843552826,
+   "p": 0.8337106843552826,
+   "note": null,
+   "n_events": 4933,
+   "p_holm": 1.0,
+   "reject": false
+  }
+ ],
+ "notes": []
+}
