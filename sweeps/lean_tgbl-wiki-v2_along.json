@@ -1,0 +1,130 @@
+{
+ "name": "lean_tgbl-wiki-v2_along",
+ "jobs": [
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_long/seed0",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_long/seed0"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "0",
+    "--setup-name",
+    "A_long",
+    "--set",
+    "train.epochs=59",
+    "train.min_epochs=59",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 150,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_long/seed1",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_long/seed1"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "1",
+    "--setup-name",
+    "A_long",
+    "--set",
+    "train.epochs=59",
+    "train.min_epochs=59",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 150,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_long/seed2",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_long/seed2"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "2",
+    "--setup-name",
+    "A_long",
+    "--set",
+    "train.epochs=59",
+    "train.min_epochs=59",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 150,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_long/seed3",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_long/seed3"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "3",
+    "--setup-name",
+    "A_long",
+    "--set",
+    "train.epochs=59",
+    "train.min_epochs=59",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 150,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs/tgbl-wiki-v2/A_long/seed4",
+   "outputs": [
+    "runs/tgbl-wiki-v2/A_long/seed4"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "4",
+    "--setup-name",
+    "A_long",
+    "--set",
+    "train.epochs=59",
+    "train.min_epochs=59",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 150,
+   "resumable": true
+  }
+ ]
+}
