@@ -1,0 +1,28 @@
+# TG-JEPA follow-up prompt
+
+You are preparing the TG-JEPA paper. Test whether adding JEPA embedding prediction to contrastive pretraining improves new-pair link prediction on GoogleLocal. This is an exploratory follow-up motivated by the original results. Preserve the original primary verdict and analysis.
+
+## Verify the experiment repository
+
+Work from the frozen round-2 training commit `c669e8a4b895a93ae9ff4f26dc47507886a96aac` in the experiment repository described in [the report](report.md#121-code-and-plan-commits). The paper repository on GitHub does not contain that commit, and a fetch by SHA returned “not our ref.” Obtain the experiment repository and run artifacts from the team or Sherlock. Verify the training commit independently of the later launcher and statistics commits.
+
+Before implementation, confirm the GoogleLocal loader (`tgjepa/data/tgbseq.py`), round-2 configs (including `configs/googlelocal.yaml` and `configs/wiki.yaml`), sweep plans, launcher (`scripts/run_plan.py` and `scripts/slurm/run_plan.sbatch`), and original metrics, checkpoint-selection records, and event-level reciprocal ranks and group files for seeds 0–4. Verify that the original statistics script accepts the declared hybrid code lineage while still checking alignment and provenance. Report any missing inputs and obtain them before proceeding with dependent work.
+
+## Implement the hybrid objective
+
+Use the existing JEPA cosine and CPC InfoNCE implementations on the same predictions and future-partner targets. Minimize `(1 - alpha) * L_JEPA + alpha * L_CPC`. Preserve CPC temperature, in-batch negative masking, empty and invalid target handling, and target stop-gradient. Reuse the original history encoder, predictor, target encoder and EMA schedule, horizons, scorer, training data, and fine-tuning protocol. Use the original pure loss path at each endpoint, including its handling of any auxiliary terms.
+
+On an approved experiment environment, use a fixed batch and identical model weights to verify the scalar loss and predictor gradients against original JEPA at alpha 0 and CPC at alpha 1. Include masked candidates and confirm that the target stays detached. Log both component losses and occasionally measure unweighted and weighted predictor-gradient norms before the optimizer step, without changing the update. Keep instrumentation frequency fixed. Perform experiment execution on the authorized remote environment.
+
+## GoogleLocal pilot and decision
+
+- Try alpha **0.5 and 0.9** on seed **0**. Alpha 0.9 puts more weight on CPC, the stronger observed baseline. Use the round-2 L40S setup, **30 pretraining epochs**, and the original fine-tuning rule (**50-epoch cap**, patience **5**, and original validation checkpoint selection).
+- Compare selected checkpoints on the same validation new-pair MRR and event IDs. Verify which validation event scope was used for checkpoint selection and which was used for overall validation reporting. Reuse seed-0 CPC only if its protocol, GPU type, data, and validation event scope match. Price any necessary baseline rerun before submitting.
+- Advance the candidate with the highest validation new-pair MRR only if it strictly beats CPC. If the two advancing candidates tie, choose alpha 0.9. Stop if neither beats CPC. Use validation results for the entire pilot decision.
+- If a hybrid advances, freeze alpha and complete the original five seeds, reusing its seed-0 checkpoint if it has the exact final protocol. Report the all-five-seed result and note that seed 0 contributed to pilot selection. Report paired new-pair test MRR deltas versus CPC, JEPA, and scratch, with the original paired seed-level t intervals and paired circular event-block bootstrap (500-event blocks, 10,000 draws, seed 0). Reuse saved baseline outputs if seed, dataset, split, event order, negatives, and evaluation match. A baseline with only seed-level metrics can support the seed-level comparison. Recover comparable per-event outputs from checkpoints for the bootstrap or report the missing comparison. Report actual GPU-hours including attempts and identify reused runs.
+
+## Budget and the Wikipedia control
+
+Appendix E of [the report](report.md#appendix-e-round-2-run-details) records GoogleLocal medians of 132–135 min for pretraining and 74–109 min for CPC/JEPA fine-tuning. Budget **7–9 L40S GPU-hours** for two pilot candidates, then **14–18 more** for four remaining seeds if the winner’s pilot checkpoint is reused. Total **21–27 L40S GPU-hours** assumes eligible baseline reuse. These estimates use the original medians and exclude additional overhead for instrumentation or retries. A seed-0 CPC rerun would add roughly **3.5 L40S GPU-hours** using the CPC medians. Report a stage-specific budget with headroom and wait for the user’s approval before submitting any training jobs.
+
+If the budget covers only one small experiment, prioritize the Wikipedia control. Run five `A_frac10` scratch seeds with the original 10% subset, seeds, validation selection rule, and 50 epochs (`train.epochs=50` and `train.min_epochs=50` in the frozen repo). The original early-stopped scratch runs totaled 14.4 H100 GPU-minutes, and five 50-epoch `B_frac10` fine-tunes totaled 30.1 H100 GPU-minutes. Use the latter as a sizing proxy for **about 0.5 H100 GPU-hours**, and confirm the estimate against the frozen config. Compare against the original `B_frac10` and report the remaining overall gap relative to **+0.1407 MRR**, plus new-pair and low-history differences and paired uncertainty. Describe this control as matching supervised training duration. Account for pretraining separately.
