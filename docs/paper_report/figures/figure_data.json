@@ -1,0 +1,1730 @@
+{
+ "fig1_b_minus_a": {
+  "tgbl-wiki-v2": {
+   "source": "docs/stats/tgbl-wiki-v2_test_B_jepa_ft_vs_A_scratch.json",
+   "new": {
+    "diff": -0.0109,
+    "boot_lo": -0.018,
+    "boot_hi": -0.0043,
+    "t_lo": -0.0236,
+    "t_hi": 0.0019,
+    "boot_p": 0.0002,
+    "t_p": 0.0773,
+    "n_events": 2544,
+    "p_holm": 0.3092,
+    "label": "inconclusive",
+    "holm_source": "docs/stats/holm_primary.json",
+    "label_source": "docs/stats/verdict.json"
+   },
+   "low_history": {
+    "diff": 0.0233,
+    "boot_lo": 0.0125,
+    "boot_hi": 0.0342,
+    "t_lo": 0.0073,
+    "t_hi": 0.0394,
+    "boot_p": 0.0002,
+    "t_p": 0.01553,
+    "n_events": 2493,
+    "p_holm": 0.0932,
+    "label": "inconclusive",
+    "holm_source": "docs/stats/holm_primary.json",
+    "label_source": "docs/stats/verdict.json"
+   },
+   "repeated": {
+    "diff": 0.0577,
+    "boot_lo": 0.0468,
+    "boot_hi": 0.0684,
+    "t_lo": 0.0494,
+    "t_hi": 0.066,
+    "boot_p": 0.0002,
+    "t_p": 4.199e-05,
+    "n_events": 21077
+   },
+   "overall": {
+    "diff": 0.0503,
+    "boot_lo": 0.0405,
+    "boot_hi": 0.0599,
+    "t_lo": 0.0429,
+    "t_hi": 0.0577,
+    "boot_p": 0.0002,
+    "t_p": 4.656e-05,
+    "n_events": 23621
+   }
+  },
+  "tgbl-uci": {
+   "source": "docs/stats/tgbl-uci_test_B_jepa_ft_vs_A_scratch.json",
+   "new": {
+    "diff": 0.0004,
+    "boot_lo": -0.0023,
+    "boot_hi": 0.0031,
+    "t_lo": -0.0087,
+    "t_hi": 0.0095,
+    "boot_p": 0.7689,
+    "t_p": 0.9056,
+    "n_events": 2577,
+    "p_holm": 1.0,
+    "label": "no effect",
+    "holm_source": "docs/stats/holm_primary.json",
+    "label_source": "docs/stats/verdict.json"
+   },
+   "low_history": {
+    "diff": -0.0075,
+    "boot_lo": -0.0123,
+    "boot_hi": -0.0028,
+    "t_lo": -0.0166,
+    "t_hi": 0.0015,
+    "boot_p": 0.0026,
+    "t_p": 0.08168,
+    "n_events": 430,
+    "p_holm": 0.3092,
+    "label": "inconclusive",
+    "holm_source": "docs/stats/holm_primary.json",
+    "label_source": "docs/stats/verdict.json"
+   },
+   "repeated": {
+    "diff": -0.0047,
+    "boot_lo": -0.0084,
+    "boot_hi": -0.001,
+    "t_lo": -0.0208,
+    "t_hi": 0.0114,
+    "boot_p": 0.0132,
+    "t_p": 0.4653,
+    "n_events": 6399
+   },
+   "overall": {
+    "diff": -0.0032,
+    "boot_lo": -0.0061,
+    "boot_hi": -0.0004,
+    "t_lo": -0.0151,
+    "t_hi": 0.0087,
+    "boot_p": 0.024,
+    "t_p": 0.4941,
+    "n_events": 8976
+   }
+  },
+  "GoogleLocal": {
+   "source": "docs/stats/GoogleLocal_test_B_jepa_ft_vs_A_scratch.json",
+   "new": {
+    "diff": -0.0212,
+    "boot_lo": -0.0235,
+    "boot_hi": -0.0189,
+    "t_lo": -0.0378,
+    "t_hi": -0.0046,
+    "boot_p": 0.0002,
+    "t_p": 0.02398,
+    "n_events": 43546,
+    "p_holm": 0.1199,
+    "label": "worse",
+    "holm_source": "docs/stats/holm_primary.json",
+    "label_source": "docs/stats/verdict.json"
+   },
+   "low_history": {
+    "diff": -0.0025,
+    "boot_lo": -0.0068,
+    "boot_hi": 0.002,
+    "t_lo": -0.0328,
+    "t_hi": 0.0279,
+    "boot_p": 0.2772,
+    "t_p": 0.8337,
+    "n_events": 4933,
+    "p_holm": 1.0,
+    "label": "inconclusive",
+    "holm_source": "docs/stats/holm_primary.json",
+    "label_source": "docs/stats/verdict.json"
+   },
+   "repeated": null,
+   "overall": {
+    "diff": -0.0212,
+    "boot_lo": -0.0235,
+    "boot_hi": -0.0189,
+    "t_lo": -0.0378,
+    "t_hi": -0.0046,
+    "boot_p": 0.0002,
+    "t_p": 0.02398,
+    "n_events": 43546
+   }
+  }
+ },
+ "fig2_main_results": {
+  "note": "mean test MRR over seeds 0-4 and 95% t half-width (df=4)",
+  "values": {
+   "tgbl-wiki-v2": {
+    "A_scratch": {
+     "mrr": {
+      "mean": 0.4432,
+      "t_half": 0.0096,
+      "source": "runs/tgbl-wiki-v2/A_scratch/seed0-4/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "mean": 0.097,
+      "t_half": 0.0067,
+      "source": "runs/tgbl-wiki-v2/A_scratch/seed0-4/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "mean": 0.2407,
+      "t_half": 0.0158,
+      "source": "runs/tgbl-wiki-v2/A_scratch/seed0-4/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "A_long": {
+     "mrr": {
+      "mean": 0.4807,
+      "t_half": 0.0074,
+      "source": "runs/tgbl-wiki-v2/A_long/seed0-4/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "mean": 0.0777,
+      "t_half": 0.0132,
+      "source": "runs/tgbl-wiki-v2/A_long/seed0-4/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "mean": 0.2517,
+      "t_half": 0.0084,
+      "source": "runs/tgbl-wiki-v2/A_long/seed0-4/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "B_jepa_ft": {
+     "mrr": {
+      "mean": 0.4935,
+      "t_half": 0.0112,
+      "source": "runs/tgbl-wiki-v2/B_jepa_ft/seed0-4/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "mean": 0.0861,
+      "t_half": 0.0152,
+      "source": "runs/tgbl-wiki-v2/B_jepa_ft/seed0-4/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "mean": 0.264,
+      "t_half": 0.0063,
+      "source": "runs/tgbl-wiki-v2/B_jepa_ft/seed0-4/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "C_jepa_frozen": {
+     "mrr": {
+      "mean": 0.4446,
+      "t_half": 0.0109,
+      "source": "runs/tgbl-wiki-v2/C_jepa_frozen/seed0-4/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "mean": 0.0529,
+      "t_half": 0.007,
+      "source": "runs/tgbl-wiki-v2/C_jepa_frozen/seed0-4/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "mean": 0.1961,
+      "t_half": 0.0074,
+      "source": "runs/tgbl-wiki-v2/C_jepa_frozen/seed0-4/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "D_cpc_ft": {
+     "mrr": {
+      "mean": 0.4821,
+      "t_half": 0.0272,
+      "source": "runs/tgbl-wiki-v2/D_cpc_ft/seed0-4/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "mean": 0.0939,
+      "t_half": 0.0084,
+      "source": "runs/tgbl-wiki-v2/D_cpc_ft/seed0-4/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "mean": 0.2689,
+      "t_half": 0.0167,
+      "source": "runs/tgbl-wiki-v2/D_cpc_ft/seed0-4/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "edgebank_tw": {
+     "mrr": {
+      "value": 0.644,
+      "source": "runs/tgbl-wiki-v2/edgebank_tw/seed0/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "value": 0.002,
+      "source": "runs/tgbl-wiki-v2/edgebank_tw/seed0/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "value": 0.3867,
+      "source": "runs/tgbl-wiki-v2/edgebank_tw/seed0/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "edgebank_unlimited": {
+     "mrr": {
+      "value": 0.525,
+      "source": "runs/tgbl-wiki-v2/edgebank_unlimited/seed0/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "value": 0.002,
+      "source": "runs/tgbl-wiki-v2/edgebank_unlimited/seed0/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "value": 0.4281,
+      "source": "runs/tgbl-wiki-v2/edgebank_unlimited/seed0/metrics.json [test.mrr_low_history]"
+     }
+    }
+   },
+   "tgbl-uci": {
+    "A_scratch": {
+     "mrr": {
+      "mean": 0.2301,
+      "t_half": 0.0084,
+      "source": "runs/tgbl-uci/A_scratch/seed0-4/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "mean": 0.0815,
+      "t_half": 0.0056,
+      "source": "runs/tgbl-uci/A_scratch/seed0-4/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "mean": 0.1739,
+      "t_half": 0.0075,
+      "source": "runs/tgbl-uci/A_scratch/seed0-4/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "A_long": {
+     "mrr": {
+      "mean": 0.2287,
+      "t_half": 0.008,
+      "source": "runs/tgbl-uci/A_long/seed0-4/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "mean": 0.0798,
+      "t_half": 0.0054,
+      "source": "runs/tgbl-uci/A_long/seed0-4/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "mean": 0.1723,
+      "t_half": 0.0076,
+      "source": "runs/tgbl-uci/A_long/seed0-4/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "B_jepa_ft": {
+     "mrr": {
+      "mean": 0.2268,
+      "t_half": 0.0146,
+      "source": "runs/tgbl-uci/B_jepa_ft/seed0-4/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "mean": 0.0819,
+      "t_half": 0.0103,
+      "source": "runs/tgbl-uci/B_jepa_ft/seed0-4/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "mean": 0.1663,
+      "t_half": 0.0081,
+      "source": "runs/tgbl-uci/B_jepa_ft/seed0-4/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "C_jepa_frozen": {
+     "mrr": {
+      "mean": 0.1622,
+      "t_half": 0.014,
+      "source": "runs/tgbl-uci/C_jepa_frozen/seed0-4/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "mean": 0.0716,
+      "t_half": 0.005,
+      "source": "runs/tgbl-uci/C_jepa_frozen/seed0-4/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "mean": 0.1088,
+      "t_half": 0.0139,
+      "source": "runs/tgbl-uci/C_jepa_frozen/seed0-4/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "D_cpc_ft": {
+     "mrr": {
+      "mean": 0.2175,
+      "t_half": 0.015,
+      "source": "runs/tgbl-uci/D_cpc_ft/seed0-4/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "mean": 0.076,
+      "t_half": 0.0108,
+      "source": "runs/tgbl-uci/D_cpc_ft/seed0-4/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "mean": 0.1583,
+      "t_half": 0.0134,
+      "source": "runs/tgbl-uci/D_cpc_ft/seed0-4/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "edgebank_tw": {
+     "mrr": {
+      "value": 0.3234,
+      "source": "runs/tgbl-uci/edgebank_tw/seed0/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "value": 0.002,
+      "source": "runs/tgbl-uci/edgebank_tw/seed0/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "value": 0.2497,
+      "source": "runs/tgbl-uci/edgebank_tw/seed0/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "edgebank_unlimited": {
+     "mrr": {
+      "value": 0.1084,
+      "source": "runs/tgbl-uci/edgebank_unlimited/seed0/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "value": 0.0019,
+      "source": "runs/tgbl-uci/edgebank_unlimited/seed0/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "value": 0.2888,
+      "source": "runs/tgbl-uci/edgebank_unlimited/seed0/metrics.json [test.mrr_low_history]"
+     }
+    }
+   },
+   "GoogleLocal": {
+    "A_scratch": {
+     "mrr": {
+      "mean": 0.4215,
+      "t_half": 0.0127,
+      "source": "runs/GoogleLocal/A_scratch/seed0-4/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "mean": 0.4215,
+      "t_half": 0.0127,
+      "source": "runs/GoogleLocal/A_scratch/seed0-4/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "mean": 0.2722,
+      "t_half": 0.0226,
+      "source": "runs/GoogleLocal/A_scratch/seed0-4/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "B_jepa_ft": {
+     "mrr": {
+      "mean": 0.4004,
+      "t_half": 0.0048,
+      "source": "runs/GoogleLocal/B_jepa_ft/seed0-4/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "mean": 0.4004,
+      "t_half": 0.0048,
+      "source": "runs/GoogleLocal/B_jepa_ft/seed0-4/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "mean": 0.2697,
+      "t_half": 0.0093,
+      "source": "runs/GoogleLocal/B_jepa_ft/seed0-4/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "D_cpc_ft": {
+     "mrr": {
+      "mean": 0.4373,
+      "t_half": 0.0054,
+      "source": "runs/GoogleLocal/D_cpc_ft/seed0-4/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "mean": 0.4373,
+      "t_half": 0.0054,
+      "source": "runs/GoogleLocal/D_cpc_ft/seed0-4/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "mean": 0.3061,
+      "t_half": 0.0152,
+      "source": "runs/GoogleLocal/D_cpc_ft/seed0-4/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "edgebank_tw": {
+     "mrr": {
+      "value": 0.0196,
+      "source": "runs/GoogleLocal/edgebank_tw/seed0/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "value": 0.0196,
+      "source": "runs/GoogleLocal/edgebank_tw/seed0/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "value": 0.0196,
+      "source": "runs/GoogleLocal/edgebank_tw/seed0/metrics.json [test.mrr_low_history]"
+     }
+    },
+    "edgebank_unlimited": {
+     "mrr": {
+      "value": 0.0196,
+      "source": "runs/GoogleLocal/edgebank_unlimited/seed0/metrics.json [test.mrr]"
+     },
+     "mrr_new": {
+      "value": 0.0196,
+      "source": "runs/GoogleLocal/edgebank_unlimited/seed0/metrics.json [test.mrr_new]"
+     },
+     "mrr_low_history": {
+      "value": 0.0196,
+      "source": "runs/GoogleLocal/edgebank_unlimited/seed0/metrics.json [test.mrr_low_history]"
+     }
+    }
+   }
+  }
+ },
+ "fig3_compute_matching_wiki": {
+  "epochs_run": {
+   "A_scratch": [
+    22,
+    18,
+    14,
+    25,
+    30
+   ],
+   "A_long": [
+    59,
+    59,
+    59,
+    59,
+    59
+   ],
+   "B_jepa_ft": [
+    23,
+    42,
+    24,
+    29,
+    49
+   ],
+   "D_cpc_ft": [
+    47,
+    35,
+    32,
+    39,
+    23
+   ]
+  },
+  "pretrain_epochs": {
+   "B_jepa_ft": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "D_cpc_ft": [
+    30,
+    30,
+    30,
+    30,
+    30
+   ]
+  },
+  "epochs_source": "runs/tgbl-wiki-v2/<setup>/seed0-4/metrics.json [epochs_run]",
+  "means": {
+   "A_scratch": {
+    "mrr": {
+     "mean": 0.4432,
+     "t_half": 0.0096
+    },
+    "mrr_new": {
+     "mean": 0.097,
+     "t_half": 0.0067
+    },
+    "mrr_low_history": {
+     "mean": 0.2407,
+     "t_half": 0.0158
+    }
+   },
+   "A_long": {
+    "mrr": {
+     "mean": 0.4807,
+     "t_half": 0.0074
+    },
+    "mrr_new": {
+     "mean": 0.0777,
+     "t_half": 0.0132
+    },
+    "mrr_low_history": {
+     "mean": 0.2517,
+     "t_half": 0.0084
+    }
+   },
+   "B_jepa_ft": {
+    "mrr": {
+     "mean": 0.4935,
+     "t_half": 0.0112
+    },
+    "mrr_new": {
+     "mean": 0.0861,
+     "t_half": 0.0152
+    },
+    "mrr_low_history": {
+     "mean": 0.264,
+     "t_half": 0.0063
+    }
+   },
+   "D_cpc_ft": {
+    "mrr": {
+     "mean": 0.4821,
+     "t_half": 0.0272
+    },
+    "mrr_new": {
+     "mean": 0.0939,
+     "t_half": 0.0084
+    },
+    "mrr_low_history": {
+     "mean": 0.2689,
+     "t_half": 0.0167
+    }
+   }
+  },
+  "diffs": {
+   "overall": {
+    "B-A": {
+     "diff": 0.0503,
+     "boot_lo": 0.0405,
+     "boot_hi": 0.0599,
+     "t_lo": 0.0429,
+     "t_hi": 0.0577
+    },
+    "B-A_long": {
+     "diff": 0.0129,
+     "boot_lo": 0.006,
+     "boot_hi": 0.0197,
+     "t_lo": 0.0014,
+     "t_hi": 0.0243
+    },
+    "source": [
+     "docs/stats/tgbl-wiki-v2_test_B_jepa_ft_vs_A_scratch.json",
+     "docs/stats/tgbl-wiki-v2_test_B_jepa_ft_vs_A_long.json"
+    ]
+   },
+   "new": {
+    "B-A": {
+     "diff": -0.0109,
+     "boot_lo": -0.018,
+     "boot_hi": -0.0043,
+     "t_lo": -0.0236,
+     "t_hi": 0.0019
+    },
+    "B-A_long": {
+     "diff": 0.0084,
+     "boot_lo": 0.004,
+     "boot_hi": 0.0129,
+     "t_lo": -0.0015,
+     "t_hi": 0.0183
+    },
+    "source": [
+     "docs/stats/tgbl-wiki-v2_test_B_jepa_ft_vs_A_scratch.json",
+     "docs/stats/tgbl-wiki-v2_test_B_jepa_ft_vs_A_long.json"
+    ]
+   },
+   "low_history": {
+    "B-A": {
+     "diff": 0.0233,
+     "boot_lo": 0.0125,
+     "boot_hi": 0.0342,
+     "t_lo": 0.0073,
+     "t_hi": 0.0394
+    },
+    "B-A_long": {
+     "diff": 0.0124,
+     "boot_lo": 0.0039,
+     "boot_hi": 0.0213,
+     "t_lo": 0.0084,
+     "t_hi": 0.0163
+    },
+    "source": [
+     "docs/stats/tgbl-wiki-v2_test_B_jepa_ft_vs_A_scratch.json",
+     "docs/stats/tgbl-wiki-v2_test_B_jepa_ft_vs_A_long.json"
+    ]
+   }
+  }
+ },
+ "fig4_googlelocal_per_seed": {
+  "per_seed": {
+   "B − A": {
+    "new": [
+     -0.0035,
+     -0.0113,
+     -0.0362,
+     -0.0261,
+     -0.0288
+    ],
+    "low_history": [
+     0.0183,
+     0.0276,
+     -0.031,
+     -0.0145,
+     -0.0126
+    ]
+   },
+   "D − A": {
+    "new": [
+     0.03,
+     0.0234,
+     0.0073,
+     0.0129,
+     0.005
+    ],
+    "low_history": [
+     0.0538,
+     0.0551,
+     0.0254,
+     0.0222,
+     0.0131
+    ]
+   }
+  },
+  "mean": {
+   "B − A": {
+    "new": {
+     "diff": -0.0212,
+     "boot_lo": -0.0235,
+     "boot_hi": -0.0189,
+     "t_lo": -0.0378,
+     "t_hi": -0.0046
+    },
+    "source": "docs/stats/GoogleLocal_test_B_jepa_ft_vs_A_scratch.json",
+    "low_history": {
+     "diff": -0.0025,
+     "boot_lo": -0.0068,
+     "boot_hi": 0.002,
+     "t_lo": -0.0328,
+     "t_hi": 0.0279
+    }
+   },
+   "D − A": {
+    "new": {
+     "diff": 0.0157,
+     "boot_lo": 0.0131,
+     "boot_hi": 0.0183,
+     "t_lo": 0.0025,
+     "t_hi": 0.029
+    },
+    "source": "docs/stats/GoogleLocal_test_D_cpc_ft_vs_A_scratch.json",
+    "low_history": {
+     "diff": 0.0339,
+     "boot_lo": 0.0285,
+     "boot_hi": 0.0391,
+     "t_lo": 0.0099,
+     "t_hi": 0.0579
+    }
+   }
+  },
+  "best_epoch": {
+   "A_scratch": {
+    "best_epoch": [
+     35,
+     28,
+     50,
+     47,
+     37
+    ],
+    "epochs_run": [
+     40,
+     33,
+     50,
+     50,
+     42
+    ],
+    "source": "runs/GoogleLocal/A_scratch/seed0-4/metrics.json [best_epoch, epochs_run]"
+   },
+   "B_jepa_ft": {
+    "best_epoch": [
+     36,
+     41,
+     31,
+     25,
+     33
+    ],
+    "epochs_run": [
+     41,
+     46,
+     36,
+     30,
+     38
+    ],
+    "source": "runs/GoogleLocal/B_jepa_ft/seed0-4/metrics.json [best_epoch, epochs_run]"
+   },
+   "D_cpc_ft": {
+    "best_epoch": [
+     20,
+     22,
+     25,
+     16,
+     9
+    ],
+    "epochs_run": [
+     25,
+     27,
+     30,
+     21,
+     14
+    ],
+    "source": "runs/GoogleLocal/D_cpc_ft/seed0-4/metrics.json [best_epoch, epochs_run]"
+   }
+  },
+  "corr_BminusA_new_vs_bestepoch_A_minus_B": {
+   "r": -0.7347,
+   "p": 0.1573,
+   "n": 5
+  }
+ },
+ "fig5_wiki_10pct_labels": {
+  "curves": {
+   "A_scratch_frac10": {
+    "0": {
+     "best_epoch": 4,
+     "epochs_run": 9,
+     "best_val_mrr": 0.1909,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "1": {
+     "best_epoch": 3,
+     "epochs_run": 8,
+     "best_val_mrr": 0.1831,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "2": {
+     "best_epoch": 3,
+     "epochs_run": 8,
+     "best_val_mrr": 0.182,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "3": {
+     "best_epoch": 3,
+     "epochs_run": 8,
+     "best_val_mrr": 0.1858,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "4": {
+     "best_epoch": 5,
+     "epochs_run": 10,
+     "best_val_mrr": 0.1845,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "source": "runs/tgbl-wiki-v2/A_scratch_frac10/seed0-4/metrics.json [epochs[].val_mrr, best_epoch, epochs_run]"
+   },
+   "B_jepa_ft_frac10": {
+    "0": {
+     "best_epoch": 50,
+     "epochs_run": 50,
+     "best_val_mrr": 0.3579,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "1": {
+     "best_epoch": 48,
+     "epochs_run": 50,
+     "best_val_mrr": 0.3662,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "2": {
+     "best_epoch": 46,
+     "epochs_run": 50,
+     "best_val_mrr": 0.3701,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "3": {
+     "best_epoch": 50,
+     "epochs_run": 50,
+     "best_val_mrr": 0.3833,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "4": {
+     "best_epoch": 47,
+     "epochs_run": 50,
+     "best_val_mrr": 0.396,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "source": "runs/tgbl-wiki-v2/B_jepa_ft_frac10/seed0-4/metrics.json [epochs[].val_mrr, best_epoch, epochs_run]"
+   },
+   "D_cpc_ft_frac10": {
+    "0": {
+     "best_epoch": 46,
+     "epochs_run": 50,
+     "best_val_mrr": 0.348,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "1": {
+     "best_epoch": 50,
+     "epochs_run": 50,
+     "best_val_mrr": 0.352,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "2": {
+     "best_epoch": 49,
+     "epochs_run": 50,
+     "best_val_mrr": 0.3529,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "3": {
+     "best_epoch": 49,
+     "epochs_run": 50,
+     "best_val_mrr": 0.3218,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "4": {
+     "best_epoch": 3,
+     "epochs_run": 8,
+     "best_val_mrr": 0.1792,
+     "n_train_events": 11023,
+     "val_n": 2000
+    },
+    "source": "runs/tgbl-wiki-v2/D_cpc_ft_frac10/seed0-4/metrics.json [epochs[].val_mrr, best_epoch, epochs_run]"
+   }
+  },
+  "test": {
+   "A_scratch_frac10": {
+    "mrr": {
+     "mean": 0.1963,
+     "t_half": 0.0015,
+     "per_seed": [
+      0.1962,
+      0.1969,
+      0.1948,
+      0.1978,
+      0.1956
+     ]
+    },
+    "mrr_new": {
+     "mean": 0.0719,
+     "t_half": 0.0047,
+     "per_seed": [
+      0.0713,
+      0.077,
+      0.0742,
+      0.0675,
+      0.0696
+     ]
+    },
+    "mrr_low_history": {
+     "mean": 0.1244,
+     "t_half": 0.006,
+     "per_seed": [
+      0.1288,
+      0.1281,
+      0.1267,
+      0.1182,
+      0.1202
+     ]
+    }
+   },
+   "B_jepa_ft_frac10": {
+    "mrr": {
+     "mean": 0.337,
+     "t_half": 0.0134,
+     "per_seed": [
+      0.3253,
+      0.3404,
+      0.3275,
+      0.3403,
+      0.3516
+     ]
+    },
+    "mrr_new": {
+     "mean": 0.0427,
+     "t_half": 0.0096,
+     "per_seed": [
+      0.0419,
+      0.036,
+      0.0559,
+      0.0399,
+      0.0396
+     ]
+    },
+    "mrr_low_history": {
+     "mean": 0.1527,
+     "t_half": 0.0052,
+     "per_seed": [
+      0.1504,
+      0.151,
+      0.1601,
+      0.1506,
+      0.1514
+     ]
+    }
+   },
+   "D_cpc_ft_frac10": {
+    "mrr": {
+     "mean": 0.2901,
+     "t_half": 0.0707,
+     "per_seed": [
+      0.3222,
+      0.3294,
+      0.32,
+      0.2863,
+      0.1926
+     ]
+    },
+    "mrr_new": {
+     "mean": 0.0442,
+     "t_half": 0.0163,
+     "per_seed": [
+      0.0406,
+      0.0426,
+      0.0324,
+      0.0387,
+      0.0667
+     ]
+    },
+    "mrr_low_history": {
+     "mean": 0.1412,
+     "t_half": 0.0203,
+     "per_seed": [
+      0.1454,
+      0.1604,
+      0.1434,
+      0.1417,
+      0.1152
+     ]
+    }
+   }
+  },
+  "diff_vs_A_frac10": {
+   "B_jepa_ft_frac10": {
+    "overall": {
+     "diff": 0.1407,
+     "boot_lo": 0.1299,
+     "boot_hi": 0.151,
+     "t_lo": 0.1277,
+     "t_hi": 0.1538
+    },
+    "new": {
+     "diff": -0.0292,
+     "boot_lo": -0.0518,
+     "boot_hi": -0.0114,
+     "t_lo": -0.0393,
+     "t_hi": -0.0192
+    },
+    "low_history": {
+     "diff": 0.0283,
+     "boot_lo": 0.0072,
+     "boot_hi": 0.0467,
+     "t_lo": 0.0214,
+     "t_hi": 0.0352
+    },
+    "source": "docs/stats/tgbl-wiki-v2_test_B_jepa_ft_frac10_vs_A_scratch_frac10.json"
+   },
+   "D_cpc_ft_frac10": {
+    "overall": {
+     "diff": 0.0938,
+     "boot_lo": 0.0861,
+     "boot_hi": 0.1011,
+     "t_lo": 0.0233,
+     "t_hi": 0.1644
+    },
+    "new": {
+     "diff": -0.0277,
+     "boot_lo": -0.0469,
+     "boot_hi": -0.0129,
+     "t_lo": -0.046,
+     "t_hi": -0.0094
+    },
+    "low_history": {
+     "diff": 0.0168,
+     "boot_lo": -0.0001,
+     "boot_hi": 0.0313,
+     "t_lo": -0.0003,
+     "t_hi": 0.0339
+    },
+    "source": "docs/stats/tgbl-wiki-v2_test_D_cpc_ft_frac10_vs_A_scratch_frac10.json"
+   }
+  }
+ },
+ "fig6_pretraining_rankme": {
+  "note": "epoch 0 = init_probe (before pretraining); values = ctx_rankme",
+  "values": {
+   "tgbl-wiki-v2": {
+    "pretrain_jepa": {
+     "init_range": [
+      100.8082,
+      103.7528
+     ],
+     "min_epochs1to30_range": [
+      54.3235,
+      64.3799
+     ],
+     "min_epoch_range": [
+      1,
+      1
+     ],
+     "final_range": [
+      133.7978,
+      134.225
+     ],
+     "final_mean": 134.0066,
+     "source": "runs/tgbl-wiki-v2/pretrain_jepa/seed0-4/metrics.json [init_probe.ctx_rankme, epochs[].ctx_rankme]"
+    },
+    "pretrain_cpc": {
+     "init_range": [
+      100.8082,
+      103.7528
+     ],
+     "min_epochs1to30_range": [
+      110.5162,
+      112.5786
+     ],
+     "min_epoch_range": [
+      1,
+      1
+     ],
+     "final_range": [
+      134.4501,
+      134.9091
+     ],
+     "final_mean": 134.7336,
+     "source": "runs/tgbl-wiki-v2/pretrain_cpc/seed0-4/metrics.json [init_probe.ctx_rankme, epochs[].ctx_rankme]"
+    }
+   },
+   "tgbl-uci": {
+    "pretrain_jepa": {
+     "init_range": [
+      90.1552,
+      96.3309
+     ],
+     "min_epochs1to30_range": [
+      35.9372,
+      41.2519
+     ],
+     "min_epoch_range": [
+      7,
+      10
+     ],
+     "final_range": [
+      56.5223,
+      72.3314
+     ],
+     "final_mean": 66.3967,
+     "source": "runs/tgbl-uci/pretrain_jepa/seed0-4/metrics.json [init_probe.ctx_rankme, epochs[].ctx_rankme]"
+    },
+    "pretrain_cpc": {
+     "init_range": [
+      90.1552,
+      96.3309
+     ],
+     "min_epochs1to30_range": [
+      93.4101,
+      96.4513
+     ],
+     "min_epoch_range": [
+      1,
+      1
+     ],
+     "final_range": [
+      124.143,
+      125.0356
+     ],
+     "final_mean": 124.5562,
+     "source": "runs/tgbl-uci/pretrain_cpc/seed0-4/metrics.json [init_probe.ctx_rankme, epochs[].ctx_rankme]"
+    }
+   },
+   "GoogleLocal": {
+    "pretrain_jepa": {
+     "init_range": [
+      92.9574,
+      98.4729
+     ],
+     "min_epochs1to30_range": [
+      29.2616,
+      39.5169
+     ],
+     "min_epoch_range": [
+      1,
+      1
+     ],
+     "final_range": [
+      108.6522,
+      114.8273
+     ],
+     "final_mean": 110.7078,
+     "source": "runs/GoogleLocal/pretrain_jepa/seed0-4/metrics.json [init_probe.ctx_rankme, epochs[].ctx_rankme]"
+    },
+    "pretrain_cpc": {
+     "init_range": [
+      92.9574,
+      98.4729
+     ],
+     "min_epochs1to30_range": [
+      93.7162,
+      97.3026
+     ],
+     "min_epoch_range": [
+      1,
+      1
+     ],
+     "final_range": [
+      125.387,
+      127.1959
+     ],
+     "final_mean": 126.3142,
+     "source": "runs/GoogleLocal/pretrain_cpc/seed0-4/metrics.json [init_probe.ctx_rankme, epochs[].ctx_rankme]"
+    }
+   }
+  }
+ },
+ "fig7_time_bins": {
+  "x": "bin midpoint, days since the first validation event (runs/<ds>/A_scratch/seed0/groups_val.npz [t].min())",
+  "series": {
+   "tgbl-wiki-v2 val (excl_selection)": {
+    "overall": {
+     "x_days": [
+      0.2,
+      0.6,
+      1.01,
+      1.38,
+      1.8,
+      2.23,
+      2.63,
+      3.04,
+      3.43,
+      3.86
+     ],
+     "diff": [
+      0.1461,
+      0.0782,
+      0.1109,
+      0.0681,
+      0.071,
+      0.1046,
+      0.0957,
+      0.1076,
+      0.0551,
+      0.051
+     ],
+     "boot_lo": [
+      0.1362,
+      0.0537,
+      0.0923,
+      0.0531,
+      0.0297,
+      0.0911,
+      0.0691,
+      0.0794,
+      0.0268,
+      0.0165
+     ],
+     "boot_hi": [
+      0.1563,
+      0.1054,
+      0.1303,
+      0.0861,
+      0.1084,
+      0.1195,
+      0.1211,
+      0.1322,
+      0.0853,
+      0.0828
+     ],
+     "source": "docs/stats/timebins_tgbl-wiki-v2_val_B_jepa_ft_vs_A_scratch.json"
+    },
+    "new": {
+     "x_days": [
+      0.2,
+      0.6,
+      1.01,
+      1.38,
+      1.8,
+      2.23,
+      2.63,
+      3.04,
+      3.43,
+      3.86
+     ],
+     "diff": [
+      0.0094,
+      0.0065,
+      0.0099,
+      0.0042,
+      -0.0006,
+      -0.0053,
+      -0.008,
+      -0.0034,
+      -0.0076,
+      0.0199
+     ],
+     "boot_lo": [
+      -0.0151,
+      -0.0092,
+      -0.0017,
+      -0.0138,
+      -0.0123,
+      -0.0136,
+      -0.0239,
+      -0.0139,
+      -0.0152,
+      0.0124
+     ],
+     "boot_hi": [
+      0.0336,
+      0.0229,
+      0.023,
+      0.0258,
+      0.0094,
+      0.0024,
+      0.0091,
+      0.0137,
+      -0.0007,
+      0.027
+     ],
+     "source": "docs/stats/timebins_tgbl-wiki-v2_val_B_jepa_ft_vs_A_scratch.json"
+    },
+    "low_history": {
+     "x_days": [
+      0.2,
+      0.6,
+      1.01,
+      1.38,
+      1.8,
+      2.23,
+      2.63,
+      3.04,
+      3.43,
+      3.86
+     ],
+     "diff": [
+      0.0707,
+      0.081,
+      0.0854,
+      0.0383,
+      0.0247,
+      0.0718,
+      0.0618,
+      0.0627,
+      0.0168,
+      0.0698
+     ],
+     "boot_lo": [
+      0.041,
+      0.0525,
+      0.0693,
+      -0.0014,
+      -0.0141,
+      0.0356,
+      0.0364,
+      0.0241,
+      -0.0063,
+      0.0294
+     ],
+     "boot_hi": [
+      0.0962,
+      0.1054,
+      0.1018,
+      0.071,
+      0.0541,
+      0.1086,
+      0.0858,
+      0.1006,
+      0.0471,
+      0.1021
+     ],
+     "source": "docs/stats/timebins_tgbl-wiki-v2_val_B_jepa_ft_vs_A_scratch.json"
+    }
+   },
+   "tgbl-wiki-v2 test (all)": {
+    "overall": {
+     "x_days": [
+      4.31,
+      4.75,
+      5.2,
+      5.69,
+      6.24,
+      6.8,
+      7.35,
+      7.9,
+      8.54,
+      9.16
+     ],
+     "diff": [
+      0.0776,
+      0.0439,
+      0.0252,
+      0.0492,
+      0.0646,
+      0.0332,
+      0.0734,
+      0.0139,
+      0.0553,
+      0.0667
+     ],
+     "boot_lo": [
+      0.0537,
+      0.0224,
+      0.0103,
+      0.0294,
+      0.048,
+      -0.0023,
+      0.0529,
+      -0.0155,
+      0.0323,
+      0.055
+     ],
+     "boot_hi": [
+      0.1046,
+      0.0637,
+      0.0413,
+      0.0695,
+      0.0807,
+      0.0657,
+      0.0938,
+      0.0427,
+      0.0808,
+      0.0787
+     ],
+     "source": "docs/stats/timebins_tgbl-wiki-v2_test_B_jepa_ft_vs_A_scratch.json"
+    },
+    "new": {
+     "x_days": [
+      4.31,
+      4.75,
+      5.2,
+      5.69,
+      6.24,
+      6.8,
+      7.35,
+      7.9,
+      8.54,
+      9.16
+     ],
+     "diff": [
+      -0.0046,
+      -0.0162,
+      -0.0146,
+      -0.0058,
+      -0.0153,
+      -0.0027,
+      -0.0053,
+      -0.0075,
+      -0.0035,
+      -0.0343
+     ],
+     "boot_lo": [
+      -0.017,
+      -0.0392,
+      -0.0215,
+      -0.0176,
+      -0.0252,
+      -0.0211,
+      -0.0156,
+      -0.0295,
+      -0.0332,
+      -0.0618
+     ],
+     "boot_hi": [
+      0.0096,
+      0.0043,
+      -0.0064,
+      0.0061,
+      -0.0041,
+      0.014,
+      0.0034,
+      0.0162,
+      0.0181,
+      -0.0102
+     ],
+     "source": "docs/stats/timebins_tgbl-wiki-v2_test_B_jepa_ft_vs_A_scratch.json"
+    },
+    "low_history": {
+     "x_days": [
+      4.31,
+      4.75,
+      5.2,
+      5.69,
+      6.24,
+      6.8,
+      7.35,
+      7.9,
+      8.54,
+      9.16
+     ],
+     "diff": [
+      0.0367,
+      0.026,
+      0.0214,
+      0.0358,
+      0.0094,
+      0.0237,
+      0.014,
+      0.0382,
+      0.0259,
+      0.0006
+     ],
+     "boot_lo": [
+      0.0075,
+      -0.0189,
+      0.0047,
+      0.0125,
+      -0.0092,
+      0.0086,
+      -0.0244,
+      0.009,
+      -0.0012,
+      -0.0493
+     ],
+     "boot_hi": [
+      0.0629,
+      0.0622,
+      0.0382,
+      0.0635,
+      0.0272,
+      0.0373,
+      0.0487,
+      0.0695,
+      0.0596,
+      0.0422
+     ],
+     "source": "docs/stats/timebins_tgbl-wiki-v2_test_B_jepa_ft_vs_A_scratch.json"
+    }
+   },
+   "GoogleLocal test (all)": {
+    "new": {
+     "x_days": [
+      113.39,
+      123.43,
+      133.36,
+      144.28,
+      155.39,
+      166.06,
+      175.86,
+      185.41,
+      194.87,
+      205.34
+     ],
+     "diff": [
+      -0.0218,
+      -0.0197,
+      -0.02,
+      -0.0206,
+      -0.0237,
+      -0.0284,
+      -0.016,
+      -0.0157,
+      -0.0205,
+      -0.0255
+     ],
+     "boot_lo": [
+      -0.0283,
+      -0.0257,
+      -0.0276,
+      -0.025,
+      -0.0331,
+      -0.0351,
+      -0.0231,
+      -0.0215,
+      -0.0264,
+      -0.0348
+     ],
+     "boot_hi": [
+      -0.0147,
+      -0.014,
+      -0.0134,
+      -0.0162,
+      -0.0139,
+      -0.0219,
+      -0.0084,
+      -0.01,
+      -0.0147,
+      -0.0181
+     ],
+     "source": "docs/stats/timebins_GoogleLocal_test_B_jepa_ft_vs_A_scratch.json"
+    },
+    "low_history": {
+     "x_days": [
+      113.39,
+      123.43,
+      133.36,
+      144.28,
+      155.39,
+      166.06,
+      175.86,
+      185.41,
+      194.87,
+      205.34
+     ],
+     "diff": [
+      -0.0054,
+      -0.0063,
+      0.0015,
+      -0.0058,
+      -0.0092,
+      -0.002,
+      0.0023,
+      -0.0043,
+      0.0031,
+      0.0043
+     ],
+     "boot_lo": [
+      -0.0163,
+      -0.0215,
+      -0.0095,
+      -0.0255,
+      -0.0174,
+      -0.0206,
+      -0.0102,
+      -0.0161,
+      -0.0106,
+      -0.0085
+     ],
+     "boot_hi": [
+      0.0081,
+      0.0074,
+      0.012,
+      0.0127,
+      -0.0016,
+      0.0158,
+      0.0159,
+      0.007,
+      0.0183,
+      0.0171
+     ],
+     "source": "docs/stats/timebins_GoogleLocal_test_B_jepa_ft_vs_A_scratch.json"
+    }
+   }
+  }
+ },
+ "figS1_pair_features": {
+  "tgbl-wiki-v2": {
+   "A_scratch_pairfeats": {
+    "mrr": {
+     "mean": 0.802,
+     "t_half": 0.0025,
+     "without_pair_feats": 0.4432
+    },
+    "mrr_new": {
+     "mean": 0.0796,
+     "t_half": 0.0017,
+     "without_pair_feats": 0.097
+    },
+    "mrr_low_history": {
+     "mean": 0.4225,
+     "t_half": 0.0275,
+     "without_pair_feats": 0.2407
+    }
+   },
+   "B_jepa_ft_pairfeats": {
+    "mrr": {
+     "mean": 0.7987,
+     "t_half": 0.0031,
+     "without_pair_feats": 0.4935
+    },
+    "mrr_new": {
+     "mean": 0.0798,
+     "t_half": 0.0044,
+     "without_pair_feats": 0.0861
+    },
+    "mrr_low_history": {
+     "mean": 0.4153,
+     "t_half": 0.0182,
+     "without_pair_feats": 0.264
+    }
+   },
+   "C_jepa_frozen_pairfeats": {
+    "mrr": {
+     "mean": 0.7741,
+     "t_half": 0.0017,
+     "without_pair_feats": 0.4446
+    },
+    "mrr_new": {
+     "mean": 0.035,
+     "t_half": 0.0061,
+     "without_pair_feats": 0.0529
+    },
+    "mrr_low_history": {
+     "mean": 0.4632,
+     "t_half": 0.0082,
+     "without_pair_feats": 0.1961
+    }
+   },
+   "D_cpc_ft_pairfeats": {
+    "mrr": {
+     "mean": 0.8005,
+     "t_half": 0.0013,
+     "without_pair_feats": 0.4821
+    },
+    "mrr_new": {
+     "mean": 0.0777,
+     "t_half": 0.0081,
+     "without_pair_feats": 0.0939
+    },
+    "mrr_low_history": {
+     "mean": 0.4161,
+     "t_half": 0.0174,
+     "without_pair_feats": 0.2689
+    }
+   }
+  },
+  "tgbl-uci": {
+   "A_scratch_pairfeats": {
+    "mrr": {
+     "mean": 0.445,
+     "t_half": 0.004,
+     "without_pair_feats": 0.2301
+    },
+    "mrr_new": {
+     "mean": 0.0405,
+     "t_half": 0.0039,
+     "without_pair_feats": 0.0815
+    },
+    "mrr_low_history": {
+     "mean": 0.3227,
+     "t_half": 0.0052,
+     "without_pair_feats": 0.1739
+    }
+   },
+   "B_jepa_ft_pairfeats": {
+    "mrr": {
+     "mean": 0.4437,
+     "t_half": 0.0051,
+     "without_pair_feats": 0.2268
+    },
+    "mrr_new": {
+     "mean": 0.0421,
+     "t_half": 0.0044,
+     "without_pair_feats": 0.0819
+    },
+    "mrr_low_history": {
+     "mean": 0.3201,
+     "t_half": 0.007,
+     "without_pair_feats": 0.1663
+    }
+   },
+   "C_jepa_frozen_pairfeats": {
+    "mrr": {
+     "mean": 0.4131,
+     "t_half": 0.004,
+     "without_pair_feats": 0.1622
+    },
+    "mrr_new": {
+     "mean": 0.0278,
+     "t_half": 0.0035,
+     "without_pair_feats": 0.0716
+    },
+    "mrr_low_history": {
+     "mean": 0.3452,
+     "t_half": 0.0254,
+     "without_pair_feats": 0.1088
+    }
+   },
+   "D_cpc_ft_pairfeats": {
+    "mrr": {
+     "mean": 0.4412,
+     "t_half": 0.004,
+     "without_pair_feats": 0.2175
+    },
+    "mrr_new": {
+     "mean": 0.0404,
+     "t_half": 0.002,
+     "without_pair_feats": 0.076
+    },
+    "mrr_low_history": {
+     "mean": 0.3091,
+     "t_half": 0.0121,
+     "without_pair_feats": 0.1583
+    }
+   }
+  }
+ }
+}
