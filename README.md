@@ -1,30 +1,127 @@
-# TG-JEPA
+# TG-JEPA: does JEPA pretraining help temporal graphs predict new links?
 
-**Stanford CS224W final project** (Peem Puangmaha, Maleeka Raddygala, Jackie Wei).
-Question: does JEPA-style self-supervised pretraining of a temporal-graph encoder improve future link prediction
-on **new node pairs** and **low-history nodes**, compared with training the same model from scratch?
-Answer: no. On GoogleLocal (every test link is new) JEPA lowers test MRR on all five seeds (0.400 vs 0.422),
-while the same pipeline with a contrastive (CPC/InfoNCE) objective raises it (0.437). Our analysis points to
-averaging: a single predicted embedding converges to the mean of a user's plausible futures.
+Peem Puangmaha, Maleeka Raddygala, Jackie Wei. Stanford CS224W course project (Fall 2026).
 
-## Where to look
+## Summary
 
-| What | Where |
+**Task.** Future link prediction on temporal graphs. The data is a stream of timestamped interactions
+(*u*, *v*, *t*): a Wikipedia editor edits a page, a UC Irvine student messages another student, a Google Maps user
+reviews a place. For each event, the model sees only what happened before *t* and must rank the true destination *v*
+above the benchmark's fixed list of wrong candidates (official negatives). The metric is mean reciprocal rank (MRR).
+We report it on three test groups: **new pairs** (*u* and *v* never interacted), **repeated pairs**, and
+**low-history sources** (*u* has fewer than 5 earlier events).
+
+**Data.** `tgbl-wiki-v2` and `tgbl-uci` from the Temporal Graph Benchmark (TGB), and `GoogleLocal` from TGB-Seq, where
+every test link is a new pair. All three download automatically on first use, with the official chronological
+train/validation/test splits and negatives.
+
+**Model.** Each node is represented by its own recent history: its last *L* = 32 interactions before *t*. A 2-layer
+Transformer (the history encoder) turns that sequence into an embedding *z_u(t)*, and an MLP scores the pair
+[*z_u(t)*; *z_v(t)*]. JEPA pretraining trains the encoder without labels: from *u*'s history, a predictor guesses the
+embedding (computed by an EMA copy of the encoder) of *u*'s 1st, 2nd, 4th and 8th future neighbor.
+
+**Setups.** A = supervised from scratch. A_long = A, trained for as many epochs as B in total. B = JEPA pretraining,
+then supervised fine-tuning. C = JEPA pretraining, encoder frozen, only the scorer trained. D = the same pretraining
+with a contrastive (CPC/InfoNCE) loss instead of JEPA's. Five seeds per setup; the analysis plan and decision rules
+were fixed before the final runs.
+
+**Findings.**
+- JEPA pretraining does not improve new-pair or low-history prediction on any dataset. On GoogleLocal it lowers test
+  MRR on all five seeds (0.422 to 0.400).
+- On Wikipedia, about three quarters of JEPA's overall gain (+0.050) comes from training longer (A_long).
+- The same pipeline with a contrastive loss (D) beats both scratch and JEPA on GoogleLocal, so the problem lies in
+  JEPA's objective rather than in pretraining.
+- Our best explanation is averaging: one predicted embedding drifts to the mean of a user's many plausible futures.
+  A synthetic test and two pre-registered tests on Wikipedia support it; UCI does not.
+
+## Repository map
+
+| Path | What it contains |
 |---|---|
-| Runnable walkthrough (data, model, training, evaluation; runs on a free Colab T4 in about 12 min) | [`notebook/TG_JEPA_CS224W.ipynb`](notebook/TG_JEPA_CS224W.ipynb) |
-| Model code: history encoder, scorer, JEPA predictor, losses, training | [`tgjepa/`](tgjepa/) |
-| Main results (round 2: 3 datasets x 5 seeds x setups A, A_long, B, C, D; pre-registered) | [`docs/final_report.md`](docs/final_report.md), tables in [`docs/final_report_tables.md`](docs/final_report_tables.md), per-test statistics in [`docs/stats/`](docs/stats/) |
-| Analysis plan fixed before the final runs | [`HANDOFF.md`](HANDOFF.md) (sections 3-4) |
-| Follow-up experiments (seeds 5-9: replication, 10% labels, variance penalty), plan and results | [`FOLLOWUPS.md`](FOLLOWUPS.md), [`submission/results_seeds5_9/followups_results_final.md`](submission/results_seeds5_9/followups_results_final.md), run metrics in [`colab_results/`](colab_results/) |
-| Why JEPA fails: synthetic test of the averaging mechanism | [`submission/e1_synthetic/`](submission/e1_synthetic/) (`PREREG.md`, `RESULTS.md`) |
-| Why JEPA fails: real-data tests (entropy of past neighbors; removing the shared direction) | [`submission/claim2_entropy/`](submission/claim2_entropy/), [`submission/e2_shared_direction/`](submission/e2_shared_direction/) |
-| How often sampled negatives are future links | [`submission/false_negatives/`](submission/false_negatives/) |
-| All blog figures and GIFs, with the scripts that draw them | [`submission/figs_paper/`](submission/figs_paper/) |
-| Raw per-event outputs of the follow-up runs (rank arrays, logs) | `reference/followups_runs_seeds5_9_colab.tar.gz` |
-| Audit of which claims the evidence supports | [`docs/evidence_audit.md`](docs/evidence_audit.md) |
+| [`notebook/TG_JEPA_CS224W.ipynb`](notebook/TG_JEPA_CS224W.ipynb) | Self-contained walkthrough: data loading, model, pretraining, training, evaluation and statistics, with an explanation above every cell. Runs on a free Colab T4 in about 12 minutes (quick mode). |
+| [`tgjepa/data/`](tgjepa/data/) | Data preprocessing: dataset loaders (TGB, TGB-Seq GoogleLocal), chronological splits, per-node history index (strictly past events only), test groups. |
+| [`tgjepa/models/`](tgjepa/models/) | Model definition: time encoding, history encoder, link scorer (with optional pair counts), JEPA predictor, JEPA and InfoNCE losses. |
+| [`tgjepa/train/`](tgjepa/train/), [`tgjepa/eval/`](tgjepa/eval/) | Training and evaluation: supervised training with early stopping, pretraining loop, ranking against official negatives, MRR per group. |
+| [`scripts/`](scripts/) | Command-line entry points: `train_supervised.py`, `pretrain.py`, `run_edgebank.py`, `stats.py` (paired intervals, Holm correction, verdicts), `run_plan.py` (runs a whole plan on one or more GPUs). |
+| [`configs/`](configs/), [`sweeps/`](sweeps/) | Hyperparameters (`configs/base.yaml` plus one file per dataset) and the exact run plans we executed. |
+| [`tests/`](tests/) | Unit tests (`python -m pytest -q`; synthetic data, no downloads). |
+| [`HANDOFF.md`](HANDOFF.md) | The round-2 analysis plan, fixed before the final runs (sections 3-4: hypotheses, statistics, decision rules). |
+| [`docs/final_report.md`](docs/final_report.md) | Main results (3 datasets x 5 seeds x setups A, A_long, B, C, D), with tables in [`docs/final_report_tables.md`](docs/final_report_tables.md) and per-test statistics in [`docs/stats/`](docs/stats/). |
+| [`docs/failure_analysis_report.md`](docs/failure_analysis_report.md) | Where JEPA falls behind: label-free, frozen-encoder and fine-tuned comparisons with CPC on GoogleLocal. |
+| [`FOLLOWUPS.md`](FOLLOWUPS.md), [`submission/results_seeds5_9/`](submission/results_seeds5_9/), [`colab_results/`](colab_results/) | Follow-up runs on seeds 5-9 (replication, 10% labels, variance penalty): plan, results and per-run metrics. |
+| [`submission/e1_synthetic/`](submission/e1_synthetic/) | Synthetic test of the averaging explanation. |
+| [`submission/claim2_entropy/`](submission/claim2_entropy/), [`submission/e2_shared_direction/`](submission/e2_shared_direction/) | Two pre-registered real-data tests of the averaging explanation. |
+| [`submission/false_negatives/`](submission/false_negatives/) | How often sampled negatives later become real links. |
+| [`submission/figs_paper/`](submission/figs_paper/) | Blog figures and GIFs, each with the script that draws it. |
+| [`reference/`](reference/) | Archived raw outputs (per-event ranks, logs) of the follow-up runs and round 1. |
 
-Each experiment folder has a `PREREG.md` written before its results existed, the analysis code, unit tests,
-and the results it produced. Datasets (TGB `tgbl-wiki-v2`, `tgbl-uci`; TGB-Seq `GoogleLocal`) download on first use.
+Each experiment folder under `submission/` has a `PREREG.md` written before its results existed, the analysis code,
+unit tests and the results it produced.
+
+## Reproducing the results
+
+**1. Install** (Python 3.10, CUDA 12.x):
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+python -m pip install -e .[dev]
+python -m pytest -q          # unit tests, synthetic data, no downloads
+```
+
+**2. Quick look:** open `notebook/TG_JEPA_CS224W.ipynb` (Colab or Jupyter) and run all cells.
+
+**3. Main results** (blog Section 5; Figures 3-6, Tables 2-3). For one dataset and seed:
+
+```bash
+CFG=configs/wiki.yaml; P=runs/tgbl-wiki-v2; k=0          # also configs/uci.yaml, configs/googlelocal.yaml
+python scripts/train_supervised.py --config $CFG --seed $k --setup-name A_scratch
+python scripts/pretrain.py         --config $CFG --seed $k --setup-name pretrain_jepa
+python scripts/pretrain.py         --config $CFG --seed $k --setup-name pretrain_cpc --set pretrain.loss=infonce
+python scripts/train_supervised.py --config $CFG --seed $k --setup-name B_jepa_ft     --init-encoder $P/pretrain_jepa/seed$k/ckpt.pt
+python scripts/train_supervised.py --config $CFG --seed $k --setup-name C_jepa_frozen --init-encoder $P/pretrain_jepa/seed$k/ckpt.pt --freeze-encoder
+python scripts/train_supervised.py --config $CFG --seed $k --setup-name D_cpc_ft      --init-encoder $P/pretrain_cpc/seed$k/ckpt.pt
+python scripts/run_edgebank.py     --config $CFG
+```
+
+Seeds 0-4, A_long and the pair-count variants are in the full loop under "Pretraining (setups B, C, D)" below; the exact
+plans we ran are `sweeps/lean_*.json` (`python scripts/run_plan.py run --plan sweeps/lean_tgbl-wiki-v2.json --gpus 0`).
+Statistics and verdicts: `scripts/stats.py` (usage in its header) writes `docs/stats/`, and
+`scripts/report_tables.py --stats docs/stats` writes the secondary tables.
+
+**4. Follow-ups on seeds 5-9** (replication, 10% labels, variance penalty):
+`python scripts/run_plan.py run --plan sweeps/followups_budget.json --gpus 0`, then
+`python scripts/followups_report.py --runs colab_results/runs_colab --stats-dir colab_results/stats_colab`.
+
+**5. Why JEPA fails** (blog Section 6):
+
+```bash
+python submission/e1_synthetic/e1.py --geom iid --out submission/e1_synthetic/results_iid.json   # Figure 9
+python submission/e1_synthetic/e1.py --geom hub --out submission/e1_synthetic/results_hub.json   # (CPU, ~5 min)
+PYTHONPATH=. python submission/e2_shared_direction/e2.py --runs-root runs_colab \     # Figure 10 (needs the
+  --datasets tgbl-wiki-v2 tgbl-uci --seeds 5 6 7 8 9 --n-val 5000 --n-fit 20000        #  pretraining checkpoints)
+PYTHONPATH=. python submission/claim2_entropy/analyze_entropy.py --runs-root colab_results/runs_colab \
+  --data-root data/tgb --download --datasets tgbl-wiki-v2 tgbl-uci --seeds 5 6 7 8 9 \
+  --out submission/claim2_entropy/results                                               # entropy test
+python submission/false_negatives/measure.py --data-root data/tgb \
+  --out submission/false_negatives/results.json                                         # Figure 12
+```
+
+The exact E2 run is `submission/e2_shared_direction/run_on_colab.sh`; each folder's README and `PREREG.md` give details.
+
+**6. Figures.** Each script in `submission/figs_paper/scripts/` and `submission/figs_paper/gif/scripts/` redraws its
+figure from the saved results (`cd` into the script's folder, then `python <script>.py`):
+
+| Blog figure | Script |
+|---|---|
+| Fig. 1 (event-stream GIF), Fig. 8 (averaging GIF), Fig. 11 (false-negative GIF) | `gif/scripts/gif_events.py`, `gif_averaging.py`, `gif_negative_sampling.py` |
+| Fig. 2 (TG-JEPA architecture) | `svg/fig_jepa_arch.svg` |
+| Fig. 7 (three training stages) | `scripts/charts.py` |
+| Fig. 9 (synthetic test) | `scripts/analyze.py` |
+| Fig. 10 (shared direction), Fig. 12 (false negatives) | `scripts/make_new.py` |
+| Entropy and replication figures (not in the blog) | `scripts/entropy.py`, `scripts/replication.py` |
+
+Figures 3-6 and Tables 1-3 plot numbers from `docs/stats/` and `docs/final_report_tables.md`.
 
 ---
 

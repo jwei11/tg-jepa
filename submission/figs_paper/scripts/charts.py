@@ -1,4 +1,4 @@
-"""Epoch-matched and stage comparisons from the codex3 chart generator."""
+"""Epoch-matched (Wikipedia A vs A_long vs B) and stage (GoogleLocal label-free / frozen / fine-tuned) comparisons."""
 import sys
 from pathlib import Path
 

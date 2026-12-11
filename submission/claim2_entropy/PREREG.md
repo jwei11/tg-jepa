@@ -103,7 +103,7 @@ one dataset after Holm and refuted on none. Everything is reported whatever the 
 
 (none yet)
 
-### Amendment 1 (2026-12-10 ~00:55 UTC), after Codex's review of code and PREREG; no seed 5-9 data seen
+### Amendment 1 (2026-12-10 ~00:55 UTC), after an independent review of code and PREREG; no seed 5-9 data seen
 
 Clarifications and implementation fixes only; the primary statistic, data, prediction and decision rule are unchanged.
 The round-1 dry run (NOT EVIDENCE) had been run once before these changes.

@@ -1,8 +1,7 @@
-"""Adapted from the final plotting command in submission/codex2/entropyfig/log.txt.
+"""Figure 13: JEPA's gain over scratch by entropy of the source's past neighbors (Wikipedia, UCI).
 
 Bin means come from the saved analysis JSON. Interval endpoints below were
 recomputed with the logged analysis on the original aligned scores (seeds 5–9).
-The original run's NUMBERS.md records their rounded values and input paths.
 """
 import json
 

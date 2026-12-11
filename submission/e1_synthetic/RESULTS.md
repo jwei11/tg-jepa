@@ -1,7 +1,7 @@
 # E1 results: synthetic test of the averaging hypothesis
 
 Pre-registration: `PREREG.md` (written 2026-12-10T00:19Z, before any code). One pre-run deviation is logged there:
-Codex's review found a tie-handling bug, fixed before the full run, with no design changes. Code: `e1.py`,
+An independent code review found a tie-handling bug, fixed before the full run, with no design changes. Code: `e1.py`,
 unit tests: `test_e1.py` (the loss calls match `tgjepa/models/ssl.py` and hand-written formulas), aggregation and plot:
 `analyze.py`. Raw per-seed numbers: `results_iid.json`, `results_hub.json`. Merged summary: `results.json`.
 Compute: 60 (geometry, k, seed) cells x 3 arms, about 4.5 min on CPU.

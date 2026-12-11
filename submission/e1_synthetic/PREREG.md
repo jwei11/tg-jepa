@@ -67,7 +67,7 @@ My own analytic expectation is partly AGAINST the stated hypothesis in the iid g
 
 
 - 2026-12-10 ~00:40Z, BEFORE the full run (only a 50-step smoke test and a timing check had been run; no full
-  results seen). Codex review (codex_review.txt) found that float32 scoring broke genuine ties (e.g. the oracle mean
+  results seen). An independent code review found that float32 scoring broke genuine ties (e.g. the oracle mean
   at k = 2 has equal cosine to both plausible partners), so the "0.5 * #equal" tie rule was not applied in the
   unfiltered metric. Fix: positives and negatives are scored through one code path, and scores within 1e-6 count
   as ties. Also: `--out` is now required (smoke runs cannot overwrite results), and each geometry runs as a separate

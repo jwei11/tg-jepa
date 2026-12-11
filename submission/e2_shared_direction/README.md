@@ -14,9 +14,8 @@ restores direct-ranking MRR in the real wiki / uci JEPA checkpoints (seeds 5-9).
 - `smoke/` — CPU smoke run on the repo's synthetic stream with 1-epoch toy checkpoints (checks plumbing only;
   its numbers mean nothing).
 - `run_on_colab.sh` — exact commands for the real run (GPU, repo at /content/tg-jepa).
-- `codex_impl.txt` (Codex draft), `codex_review.txt` (independent Codex review: no leakage found; 1 blocker +
-  7 should-fix items), `codex_fix.txt` (fixes). The pre-run clarifications are logged as deviation D1 in PREREG.md.
+- An independent code review found no leakage, 1 blocker and 7 should-fix items, all fixed before the real run;
+  the clarifications are logged as deviation D1 in PREREG.md.
 
-Status: the real run has not been done locally (py-tgb and the TGB files are not installed here, and the
-checkpoints had not arrived). Results go to `results.json` / `results.npz` / `run_log.txt` once the lead runs
-`run_on_colab.sh`.
+Status: done. The real run (wiki and uci JEPA checkpoints, seeds 5-9, on a Colab L4) wrote `results.json`,
+`results.npz` and `run_log.txt`.

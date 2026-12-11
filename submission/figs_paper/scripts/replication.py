@@ -19,7 +19,7 @@ SUBMISSION = FIG_DIR.parent
 
 def main():
     rows = {}
-    table = (SUBMISSION / "codex2/replfig/NUMBERS.md").read_text()
+    table = (SUBMISSION / "results_seeds5_9/replication_numbers.md").read_text()
     for line in table.splitlines():
         if line.startswith("| tgbl-"):
             dataset, group, cohort, mean, lo, hi, _ = map(str.strip, line.strip("|").split("|"))

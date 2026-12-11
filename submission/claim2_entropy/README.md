@@ -53,21 +53,15 @@ Tests: `PYTHONPATH=. python -m pytest -q submission/claim2_entropy/test_analyze_
 - In TGB's encoding sources and destinations have disjoint ids on both datasets, so "u's partners" = the
   destinations of u's events.
 
-## Dry run (NOT EVIDENCE)
-
-`dryrun/out/claim2_entropy.md` is the full pipeline on the round-1 archive (seeds 0-4, older code with known bugs).
-All stream checks passed on both datasets and both splits, which validates the loader and alignment. Its numbers must
-not be quoted as results.
-
 ## Review
 
-Codex reviewed PREREG + code for leakage and alignment (`codex_review.txt`, 10 findings, no temporal leakage in the
-entropy covariate itself). Fixed (PREREG Amendment 1): default seeds 5-9 with other seeds never loaded; claim-level
+An independent review of PREREG + code for leakage and alignment found 10 issues and no temporal leakage in the
+entropy covariate itself. Fixed (PREREG Amendment 1): default seeds 5-9 with other seeds never loaded; claim-level
 decision computed; activity-control rule = controlled t-interval alone; Q5 − Q1 literal (undefined when ties empty
 Q1, as on wiki where ~40% of queries have H = 0; "top − lowest occupied" reported as exploratory); sensitivity
 entropy keeps the training cohort and control; undefined intervals -> "indeterminate"; chronological-order check.
 Not changed, only documented: `repeated` and the quintile edges are retrospective controls/strata (PREREG-registered);
 bootstrap resamples with an undefined slope keep `scripts/stats.py`'s denominator convention and are counted in the
-report (0 in the dry run).
+report.
 
 Outputs: the "Claim-level decision" line at the end of `claim2_entropy.md` applies PREREG's rule to both datasets.

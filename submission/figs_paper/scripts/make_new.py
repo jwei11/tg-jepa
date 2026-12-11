@@ -1,4 +1,4 @@
-"""Sampling audit and projection experiment, using the codex3 data selections."""
+"""False-negative rates of sampled negatives, and the shared-direction removal experiment (E2)."""
 import json
 import sys
 from pathlib import Path

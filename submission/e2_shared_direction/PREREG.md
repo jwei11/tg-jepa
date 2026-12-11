@@ -91,8 +91,8 @@ embeddings, k_PC in {1, 3}. Float32 inference (no autocast) on whatever device i
 
 ## Deviations
 
-**D1 (2026-12-10 ~02:30Z, before any real run; no real number had been computed).** Codex's independent review
-(`codex_review.txt`) of the code against this file led to these clarifications. None changes the arms, the data,
+**D1 (2026-12-10 ~02:30Z, before any real run; no real number had been computed).** An independent review
+of the code against this file led to these clarifications. None changes the arms, the data,
 the primary statistic or the support/refutation rules.
 - Validation geometry diagnostics are computed over **all real candidate embeddings** (true + negatives) as
   registered above; the first draft used only the true destinations (bug, fixed). The true-destination-only

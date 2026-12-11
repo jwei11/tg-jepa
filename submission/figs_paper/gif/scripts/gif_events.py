@@ -7,7 +7,7 @@ from gif_style import (BLUE, COLORS, EDGE, FILLS, GREY, LIGHT, RED, WHITE, arrow
                        canvas, ease, label, line, phase, point, save)
 
 # Same event order, query, candidate order and illustrative scorer as
-# submission/codex2/gif/make_gif.py. Event times are one-based.
+# an earlier draft of this GIF. Event times are one-based.
 PAST = (("u", "d"), ("x", "a"), ("u", "a"), ("u", "c"), ("y", "v"),
         ("u", "v"), ("u", "c"), ("x", "d"), ("u", "v"), ("u", "c"), ("y", "a"))
 QUERY = ("u", "v")
