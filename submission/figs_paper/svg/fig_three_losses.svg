@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="930" height="244" viewBox="0 0 930 244" role="img" aria-labelledby="title desc">
+  <title id="title">Three training objectives</title>
+  <desc id="desc">Supervised training compares two scores. JEPA predicts only the true embedding. CPC contrasts that embedding with eligible targets in the batch.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 7 6" refX="7" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#4D4D4D"/></marker>
+    <style>
+      text { font: 13px Helvetica, Arial, sans-serif; fill: #262626; }
+      .panel { font-weight: bold; }
+      .math { font-family: 'STIX Two Math', 'Times New Roman', serif; font-style: italic; }
+      .sub { baseline-shift: sub; font-size: 10px; }
+      .flow { fill: none; stroke: #4D4D4D; stroke-width: 1.2; marker-end: url(#arrow); }
+      .note { text-anchor: middle; }
+    </style>
+    <g id="others" fill="#C9CED6">
+      <circle cx="59" cy="74" r="3.5"/><circle cx="124" cy="54" r="3.5"/>
+      <circle cx="58" cy="166" r="3.5"/><circle cx="257" cy="134" r="3.5"/>
+    </g>
+  </defs>
+  <rect width="930" height="244" fill="white"/>
+  <path d="M310 17V227M620 17V227" stroke="#DBDDE0"/>
+  <g>
+    <text x="18" y="29"><tspan class="panel">(a)</tspan><tspan dx="8">Supervised link prediction</tspan></text>
+    <use xlink:href="#others"/>
+    <path class="flow" d="M101 125L198 79"/>
+    <path class="flow" d="M101 131L197 165" stroke-dasharray="4 3"/>
+    <circle cx="95" cy="128" r="5" fill="#4D4D4D"/>
+    <text x="82" y="132" text-anchor="end"><tspan class="math">u</tspan></text>
+    <circle cx="203" cy="77" r="5" fill="#7F7F7F"/>
+    <text x="203" y="63" text-anchor="middle">true neighbor <tspan class="math">v</tspan></text>
+    <circle cx="202" cy="167" r="5" fill="white" stroke="#7F7F7F" stroke-width="1.2"/>
+    <text x="202" y="190" text-anchor="middle">random negative <tspan class="math">w</tspan></text>
+    <text x="140" y="89" text-anchor="middle">score ↑</text>
+    <text x="141" y="170" text-anchor="middle">score ↓</text>
+    <text class="note" x="155" y="225">One sampled negative per event</text>
+  </g>
+  <g transform="translate(310)">
+    <text x="18" y="29"><tspan class="panel">(b)</tspan><tspan dx="8">JEPA</tspan></text>
+    <use xlink:href="#others"/>
+    <circle cx="202" cy="167" r="3.5" fill="#C9CED6"/>
+    <path class="flow" d="M101 125L198 79"/>
+    <circle cx="95" cy="128" r="5" fill="white" stroke="#D1495B" stroke-width="1.5"/>
+    <text x="95" y="150" text-anchor="middle">guess <tspan class="math">ŷ</tspan></text>
+    <circle cx="203" cy="77" r="5" fill="#D1495B"/>
+    <text x="203" y="63" text-anchor="middle">true target <tspan class="math">z<tspan class="sub">v</tspan></tspan></text>
+    <text x="160" y="121" text-anchor="middle">pull closer</text>
+    <text class="note" x="155" y="225">Only the true target enters the loss</text>
+  </g>
+  <g transform="translate(620)">
+    <text x="18" y="29"><tspan class="panel">(c)</tspan><tspan dx="8">CPC / InfoNCE</tspan></text>
+    <use xlink:href="#others"/>
+    <circle cx="202" cy="167" r="3.5" fill="#C9CED6"/>
+    <path class="flow" d="M101 125L198 79"/>
+    <circle cx="95" cy="128" r="5" fill="white" stroke="#2E6DB4" stroke-width="1.5"/>
+    <text x="95" y="150" text-anchor="middle">guess <tspan class="math">ŷ</tspan></text>
+    <circle cx="203" cy="77" r="5" fill="#2E6DB4"/>
+    <text x="203" y="63" text-anchor="middle">true target <tspan class="math">z<tspan class="sub">v</tspan></tspan></text>
+    <text x="160" y="121" text-anchor="middle">pull closer</text>
+    <g class="flow">
+      <path d="M56.8 70.8L46 55"/><path d="M125.5 50L131 36"/>
+      <path d="M55 169L43 182"/><path d="M261 134L280 135"/>
+      <path d="M206 168.5L226 176"/>
+    </g>
+    <text class="note" x="155" y="216">Rank the true target above</text>
+    <text class="note" x="155" y="233">eligible in-batch targets</text>
+  </g>
+</svg>

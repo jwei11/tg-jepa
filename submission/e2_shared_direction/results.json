@@ -1,0 +1,2402 @@
+{
+  "synthetic": false,
+  "parameters": {
+    "n_val": 5000,
+    "n_fit": 20000,
+    "fit_seed": 0,
+    "val_seed": 0,
+    "seeds": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "batch_events": 100,
+    "chunk": 4096,
+    "device": "cuda"
+  },
+  "datasets": {
+    "tgbl-wiki-v2": {
+      "seeds": {
+        "5": {
+          "epoch": 30,
+          "arms": {
+            "arm0": {
+              "model": "random",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.0076849065193906425,
+              "diagnostics": {
+                "cos_true": -0.01232295265449211,
+                "cos_neg": -0.018309095322601835,
+                "cos_gap": 0.005986142668109725,
+                "standardized_margin": 0.09492572606372437,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.3460181085884571,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed5/arm0"
+            },
+            "random/mean": {
+              "model": "random",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.009272407446033321,
+              "diagnostics": {
+                "cos_true": -0.012307925970572979,
+                "cos_neg": -0.018604078442250257,
+                "cos_gap": 0.006296152471677278,
+                "standardized_margin": 0.08025925093210505,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.04120042113512754,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed5/random/mean"
+            },
+            "random/pc1": {
+              "model": "random",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.007161950842710212,
+              "diagnostics": {
+                "cos_true": -0.01123652776973322,
+                "cos_neg": -0.016940934290931114,
+                "cos_gap": 0.005704406521197894,
+                "standardized_margin": 0.08461416483223767,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.3385048319816589,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed5/random/pc1"
+            },
+            "random/pc3": {
+              "model": "random",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.006634242999204435,
+              "diagnostics": {
+                "cos_true": 0.01784986180011183,
+                "cos_neg": 0.015306452390060662,
+                "cos_gap": 0.0025434094100511666,
+                "standardized_margin": 0.039023410934355185,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.3133062926530838,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed5/random/pc3"
+            },
+            "arm1": {
+              "model": "jepa",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.48934132101032884,
+              "diagnostics": {
+                "cos_true": 0.6527215152073652,
+                "cos_neg": 0.17922903843065718,
+                "cos_gap": 0.473492476776708,
+                "standardized_margin": 3.6031780504346913,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.15212245607972144,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed5/arm1"
+            },
+            "arm2": {
+              "model": "jepa",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.49475288168501574,
+              "diagnostics": {
+                "cos_true": 0.5628477473091335,
+                "cos_neg": 0.012543086406701213,
+                "cos_gap": 0.5503046609024322,
+                "standardized_margin": 3.8490259231916855,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.013867012265138328,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed5/arm2"
+            },
+            "arm3": {
+              "model": "jepa",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.510081691627833,
+              "diagnostics": {
+                "cos_true": 0.6151365738196298,
+                "cos_neg": 0.14623023690697867,
+                "cos_gap": 0.46890633691265116,
+                "standardized_margin": 3.873892051623281,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.11360449747741222,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed5/arm3"
+            },
+            "arm4": {
+              "model": "jepa",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.5051577121831943,
+              "diagnostics": {
+                "cos_true": 0.6123207664404996,
+                "cos_neg": 0.15673329109826908,
+                "cos_gap": 0.45558747534223054,
+                "standardized_margin": 3.7856710464168946,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.12104799712896347,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed5/arm4"
+            }
+          },
+          "direction_stats": {
+            "random": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.3869573152609419,
+                "pc1_centered_variance_share": 0.06372076481765522,
+                "mean_norm": 0.6030213112803101
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.4004201467940574,
+                "pc1_centered_variance_share": 0.06264067756382496,
+                "mean_norm": 0.6196242469399054
+              },
+              "val_candidates": {
+                "n": 4999999,
+                "mean_direction_second_moment": 0.3494742333812396,
+                "pc1_centered_variance_share": 0.05415228227351277,
+                "mean_norm": 0.5885954493716948
+              }
+            },
+            "jepa": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.1402612148275681,
+                "pc1_centered_variance_share": 0.09940875208405146,
+                "mean_norm": 0.34217410402770404
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.16079085737368215,
+                "pc1_centered_variance_share": 0.08164147474597369,
+                "mean_norm": 0.37688370186429065
+              },
+              "val_candidates": {
+                "n": 4999999,
+                "mean_direction_second_moment": 0.1656743448561701,
+                "pc1_centered_variance_share": 0.09812452888669307,
+                "mean_norm": 0.39095691184594694
+              }
+            }
+          }
+        },
+        "6": {
+          "epoch": 30,
+          "arms": {
+            "arm0": {
+              "model": "random",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.005089840678591281,
+              "diagnostics": {
+                "cos_true": 0.006758187455497682,
+                "cos_neg": 0.016621849986473876,
+                "cos_gap": -0.009863662530976194,
+                "standardized_margin": -0.14648748840372022,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.23537297106683255,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed6/arm0"
+            },
+            "random/mean": {
+              "model": "random",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.0069771190968574955,
+              "diagnostics": {
+                "cos_true": 0.0030991644205059857,
+                "cos_neg": 0.01151810442331677,
+                "cos_gap": -0.008418940002810784,
+                "standardized_margin": -0.1090845667297028,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.043137197610735895,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed6/random/mean"
+            },
+            "random/pc1": {
+              "model": "random",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.005402074851095676,
+              "diagnostics": {
+                "cos_true": -0.004179645699821413,
+                "cos_neg": 0.003784350782946082,
+                "cos_gap": -0.007963996482767494,
+                "standardized_margin": -0.12090990602804313,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.22434575707912446,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed6/random/pc1"
+            },
+            "random/pc3": {
+              "model": "random",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.005741289490927011,
+              "diagnostics": {
+                "cos_true": -0.002898409347049892,
+                "cos_neg": 0.004115124438416503,
+                "cos_gap": -0.007013533785466396,
+                "standardized_margin": -0.1020064191226271,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.23761515782177448,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed6/random/pc3"
+            },
+            "arm1": {
+              "model": "jepa",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.5004007220489206,
+              "diagnostics": {
+                "cos_true": 0.6518515573414042,
+                "cos_neg": 0.16794940930812308,
+                "cos_gap": 0.48390214803328113,
+                "standardized_margin": 3.767367250035524,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.14356723564863205,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed6/arm1"
+            },
+            "arm2": {
+              "model": "jepa",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.5109042249271181,
+              "diagnostics": {
+                "cos_true": 0.5658435626802034,
+                "cos_neg": 0.00788345407174107,
+                "cos_gap": 0.5579601086084623,
+                "standardized_margin": 3.991121704499473,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.01005132722016424,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed6/arm2"
+            },
+            "arm3": {
+              "model": "jepa",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.5141771370459115,
+              "diagnostics": {
+                "cos_true": 0.6208415789326653,
+                "cos_neg": 0.14085340770566546,
+                "cos_gap": 0.4799881712269999,
+                "standardized_margin": 3.8570323186832676,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.10860615428388119,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed6/arm3"
+            },
+            "arm4": {
+              "model": "jepa",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.5125517238188535,
+              "diagnostics": {
+                "cos_true": 0.6150273608054966,
+                "cos_neg": 0.1518495630885232,
+                "cos_gap": 0.46317779771697337,
+                "standardized_margin": 3.7632466086943706,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.11618051938861608,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed6/arm4"
+            }
+          },
+          "direction_stats": {
+            "random": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.2907284019173613,
+                "pc1_centered_variance_share": 0.060043113867121106,
+                "mean_norm": 0.5173293443901126
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.287786231340246,
+                "pc1_centered_variance_share": 0.059012721788542874,
+                "mean_norm": 0.5181018387926274
+              },
+              "val_candidates": {
+                "n": 4999999,
+                "mean_direction_second_moment": 0.22910397295540186,
+                "pc1_centered_variance_share": 0.054358065186053815,
+                "mean_norm": 0.4857175041461203
+              }
+            },
+            "jepa": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.13376190912831384,
+                "pc1_centered_variance_share": 0.07897612607609378,
+                "mean_norm": 0.339513267713224
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.1485605691100625,
+                "pc1_centered_variance_share": 0.0637369902876285,
+                "mean_norm": 0.3670377867340048
+              },
+              "val_candidates": {
+                "n": 4999999,
+                "mean_direction_second_moment": 0.15563160527620784,
+                "pc1_centered_variance_share": 0.07755533578709113,
+                "mean_norm": 0.3798774948263049
+              }
+            }
+          }
+        },
+        "7": {
+          "epoch": 30,
+          "arms": {
+            "arm0": {
+              "model": "random",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.006160646134451963,
+              "diagnostics": {
+                "cos_true": -0.0008029591288417578,
+                "cos_neg": 0.004573655934664252,
+                "cos_gap": -0.005376615063506009,
+                "standardized_margin": -0.10011779878194343,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.40533224752545355,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed7/arm0"
+            },
+            "random/mean": {
+              "model": "random",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.00614326857724227,
+              "diagnostics": {
+                "cos_true": -0.0046126799219287935,
+                "cos_neg": 0.003330413411092301,
+                "cos_gap": -0.007943093333021095,
+                "standardized_margin": -0.11394511139505831,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.044737246234714985,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed7/random/mean"
+            },
+            "random/pc1": {
+              "model": "random",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.007221213262039236,
+              "diagnostics": {
+                "cos_true": 0.0027065067552030087,
+                "cos_neg": 0.008720266130603461,
+                "cos_gap": -0.0060137593754004525,
+                "standardized_margin": -0.11384510371588569,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.41407315901517866,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed7/random/pc1"
+            },
+            "random/pc3": {
+              "model": "random",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.007122513796552084,
+              "diagnostics": {
+                "cos_true": 0.005461718783341348,
+                "cos_neg": 0.008193240289651973,
+                "cos_gap": -0.002731521506310625,
+                "standardized_margin": -0.05488992099369198,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.42529279399514197,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed7/random/pc3"
+            },
+            "arm1": {
+              "model": "jepa",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.4912485604423331,
+              "diagnostics": {
+                "cos_true": 0.6558820850508288,
+                "cos_neg": 0.189637094701081,
+                "cos_gap": 0.46624499034974776,
+                "standardized_margin": 3.580203002364216,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.16746194117665292,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed7/arm1"
+            },
+            "arm2": {
+              "model": "jepa",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.5022724324785406,
+              "diagnostics": {
+                "cos_true": 0.5639983424038626,
+                "cos_neg": 0.012670408546630084,
+                "cos_gap": 0.5513279338572326,
+                "standardized_margin": 3.7894535487194925,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.015212969993799924,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed7/arm2"
+            },
+            "arm3": {
+              "model": "jepa",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.5121903550360352,
+              "diagnostics": {
+                "cos_true": 0.6223766957818531,
+                "cos_neg": 0.1631736910889052,
+                "cos_gap": 0.45920300469294784,
+                "standardized_margin": 3.8751895823086264,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.1315308401554823,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed7/arm3"
+            },
+            "arm4": {
+              "model": "jepa",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.5117757533846656,
+              "diagnostics": {
+                "cos_true": 0.6234396797418594,
+                "cos_neg": 0.17575087499370906,
+                "cos_gap": 0.44768880474815037,
+                "standardized_margin": 3.828929904802332,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.13926650100946428,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed7/arm4"
+            }
+          },
+          "direction_stats": {
+            "random": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.4492814852591353,
+                "pc1_centered_variance_share": 0.06117687536243544,
+                "mean_norm": 0.6557396316168855
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.45526170611694033,
+                "pc1_centered_variance_share": 0.06027910242032838,
+                "mean_norm": 0.6616242438421657
+              },
+              "val_candidates": {
+                "n": 4999999,
+                "mean_direction_second_moment": 0.404318749103473,
+                "pc1_centered_variance_share": 0.05752904957040642,
+                "mean_norm": 0.6370107978689582
+              }
+            },
+            "jepa": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.1451944178986015,
+                "pc1_centered_variance_share": 0.10243203933329952,
+                "mean_norm": 0.3518073571254983
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.16351086987791513,
+                "pc1_centered_variance_share": 0.08492271735763549,
+                "mean_norm": 0.381462160179233
+              },
+              "val_candidates": {
+                "n": 4999999,
+                "mean_direction_second_moment": 0.1781995623081799,
+                "pc1_centered_variance_share": 0.09864353439367217,
+                "mean_norm": 0.4101128202421506
+              }
+            }
+          }
+        },
+        "8": {
+          "epoch": 30,
+          "arms": {
+            "arm0": {
+              "model": "random",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.01080823416467756,
+              "diagnostics": {
+                "cos_true": 0.0543360952087678,
+                "cos_neg": 0.05446518102817451,
+                "cos_gap": -0.00012908581940671016,
+                "standardized_margin": -0.0027607900223603123,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.3196435401856899,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed8/arm0"
+            },
+            "random/mean": {
+              "model": "random",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.010507635801425204,
+              "diagnostics": {
+                "cos_true": 0.005147394752502441,
+                "cos_neg": 0.010138464128741363,
+                "cos_gap": -0.004991069376238922,
+                "standardized_margin": -0.06388332816274296,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.047901153691112995,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed8/random/mean"
+            },
+            "random/pc1": {
+              "model": "random",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.010117659911327063,
+              "diagnostics": {
+                "cos_true": 0.05632836513109505,
+                "cos_neg": 0.05793118934130832,
+                "cos_gap": -0.001602824210213273,
+                "standardized_margin": -0.022978774176810605,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.3193290159165859,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed8/random/pc1"
+            },
+            "random/pc3": {
+              "model": "random",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.014136769029079005,
+              "diagnostics": {
+                "cos_true": 0.01701246994882822,
+                "cos_neg": 0.015725135513143747,
+                "cos_gap": 0.0012873344356844722,
+                "standardized_margin": 0.020686182455695784,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.2604982995867729,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed8/random/pc3"
+            },
+            "arm1": {
+              "model": "jepa",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.4972300401388435,
+              "diagnostics": {
+                "cos_true": 0.6427957275757566,
+                "cos_neg": 0.1572379245109348,
+                "cos_gap": 0.4855578030648219,
+                "standardized_margin": 3.720090571297918,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.14138895132243634,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed8/arm1"
+            },
+            "arm2": {
+              "model": "jepa",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.5032216342285508,
+              "diagnostics": {
+                "cos_true": 0.5653379042459652,
+                "cos_neg": 0.010937527581334762,
+                "cos_gap": 0.5544003766646304,
+                "standardized_margin": 3.889741960278453,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.014861485705897213,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed8/arm2"
+            },
+            "arm3": {
+              "model": "jepa",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.5170119185146177,
+              "diagnostics": {
+                "cos_true": 0.6100763047510758,
+                "cos_neg": 0.1322397022204133,
+                "cos_gap": 0.47783660253066246,
+                "standardized_margin": 4.003679713046357,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.10450796593129635,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed8/arm3"
+            },
+            "arm4": {
+              "model": "jepa",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.5152230712298537,
+              "diagnostics": {
+                "cos_true": 0.6096424481974915,
+                "cos_neg": 0.1413492667795338,
+                "cos_gap": 0.46829318141795767,
+                "standardized_margin": 3.9532575966937897,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.11063552584350109,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed8/arm4"
+            }
+          },
+          "direction_stats": {
+            "random": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.3439899326444618,
+                "pc1_centered_variance_share": 0.0675945776008144,
+                "mean_norm": 0.5647039448804703
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.34944980031878975,
+                "pc1_centered_variance_share": 0.06697797003371636,
+                "mean_norm": 0.5733462179407562
+              },
+              "val_candidates": {
+                "n": 4999999,
+                "mean_direction_second_moment": 0.31464529638437705,
+                "pc1_centered_variance_share": 0.06946495956331833,
+                "mean_norm": 0.5657998152977358
+              }
+            },
+            "jepa": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.1263594586975996,
+                "pc1_centered_variance_share": 0.09817063675904644,
+                "mean_norm": 0.3239936661211624
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.14236275573389748,
+                "pc1_centered_variance_share": 0.08295016890923433,
+                "mean_norm": 0.35469727481865376
+              },
+              "val_candidates": {
+                "n": 4999999,
+                "mean_direction_second_moment": 0.15197276154112516,
+                "pc1_centered_variance_share": 0.09807862695760883,
+                "mean_norm": 0.3769700344055197
+              }
+            }
+          }
+        },
+        "9": {
+          "epoch": 30,
+          "arms": {
+            "arm0": {
+              "model": "random",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.006439102713158354,
+              "diagnostics": {
+                "cos_true": -0.002583763811737299,
+                "cos_neg": -0.002821983681410045,
+                "cos_gap": 0.00023821986967274573,
+                "standardized_margin": 0.003078950486510892,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.39971571571826936,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed9/arm0"
+            },
+            "random/mean": {
+              "model": "random",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.00873780640801415,
+              "diagnostics": {
+                "cos_true": 0.004792806761432439,
+                "cos_neg": 0.00305114677666915,
+                "cos_gap": 0.0017416599847632891,
+                "standardized_margin": 0.018250716883857272,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.0321637086160481,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed9/random/mean"
+            },
+            "random/pc1": {
+              "model": "random",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.006643723841872997,
+              "diagnostics": {
+                "cos_true": -0.002008899314794689,
+                "cos_neg": -0.0051498135228477794,
+                "cos_gap": 0.0031409142080530902,
+                "standardized_margin": 0.0499411500374842,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.4115834293186665,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed9/random/pc1"
+            },
+            "random/pc3": {
+              "model": "random",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.007481837483332493,
+              "diagnostics": {
+                "cos_true": -0.0006926593097858131,
+                "cos_neg": -0.005153048126381369,
+                "cos_gap": 0.004460388816595556,
+                "standardized_margin": 0.06846444795684892,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.39961781477332114,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed9/random/pc3"
+            },
+            "arm1": {
+              "model": "jepa",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.4967612509804545,
+              "diagnostics": {
+                "cos_true": 0.6438418584931642,
+                "cos_neg": 0.17577123373123343,
+                "cos_gap": 0.4680706247619308,
+                "standardized_margin": 3.7194899915081505,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.14711222539544105,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed9/arm1"
+            },
+            "arm2": {
+              "model": "jepa",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.5056293952327454,
+              "diagnostics": {
+                "cos_true": 0.5541884077990428,
+                "cos_neg": 0.010004921721246935,
+                "cos_gap": 0.5441834860777959,
+                "standardized_margin": 3.930885863396989,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.012070968126878143,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed9/arm2"
+            },
+            "arm3": {
+              "model": "jepa",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.5108963400909677,
+              "diagnostics": {
+                "cos_true": 0.6143632860494778,
+                "cos_neg": 0.1506405140588096,
+                "cos_gap": 0.46372277199066814,
+                "standardized_margin": 3.8799803673113367,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.11820467758327723,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed9/arm3"
+            },
+            "arm4": {
+              "model": "jepa",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.5098498812857317,
+              "diagnostics": {
+                "cos_true": 0.6103366541922093,
+                "cos_neg": 0.1610063949515209,
+                "cos_gap": 0.44933025924068837,
+                "standardized_margin": 3.788710083690264,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.12502376004308463,
+                "empty_history_fraction": 0.030339406067881214,
+                "n_neg": 4994999,
+                "n_with_neg": 5000,
+                "n_candidates": 4999999
+              },
+              "rr_key": "tgbl-wiki-v2/seed9/arm4"
+            }
+          },
+          "direction_stats": {
+            "random": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.4470383128422871,
+                "pc1_centered_variance_share": 0.06088598821922177,
+                "mean_norm": 0.6535325437547851
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.45781680256167956,
+                "pc1_centered_variance_share": 0.05724378761703085,
+                "mean_norm": 0.6644778903492858
+              },
+              "val_candidates": {
+                "n": 4999999,
+                "mean_direction_second_moment": 0.4089131449359667,
+                "pc1_centered_variance_share": 0.06392437501096684,
+                "mean_norm": 0.6325695813803005
+              }
+            },
+            "jepa": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.13146404037374657,
+                "pc1_centered_variance_share": 0.08118482050855799,
+                "mean_norm": 0.3394649633978656
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.15137735597809956,
+                "pc1_centered_variance_share": 0.06372143163997215,
+                "mean_norm": 0.37359148798936415
+              },
+              "val_candidates": {
+                "n": 4999999,
+                "mean_direction_second_moment": 0.15470891458453112,
+                "pc1_centered_variance_share": 0.08044433037908551,
+                "mean_norm": 0.3844988309416262
+              }
+            }
+          }
+        }
+      },
+      "exclusions": {},
+      "tied_timestamp_mismatch": {
+        "count": 1,
+        "n": 5000
+      }
+    },
+    "tgbl-uci": {
+      "seeds": {
+        "5": {
+          "epoch": 30,
+          "arms": {
+            "arm0": {
+              "model": "random",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.0035301606541266665,
+              "diagnostics": {
+                "cos_true": -0.06541685598213226,
+                "cos_neg": -0.03613157095910362,
+                "cos_gap": -0.029285285023028643,
+                "standardized_margin": -0.501438800740038,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.3902561666369438,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed5/arm0"
+            },
+            "random/mean": {
+              "model": "random",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.007785579531919211,
+              "diagnostics": {
+                "cos_true": -0.00424017742164433,
+                "cos_neg": 0.01657598539006603,
+                "cos_gap": -0.020816162811710358,
+                "standardized_margin": -0.3167719306763892,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.1455227000400424,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed5/random/mean"
+            },
+            "random/pc1": {
+              "model": "random",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.0071956637775525455,
+              "diagnostics": {
+                "cos_true": -0.051104723670892416,
+                "cos_neg": -0.049302329925347214,
+                "cos_gap": -0.0018023937455452013,
+                "standardized_margin": -0.028928572816385962,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.46473894854187964,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed5/random/pc1"
+            },
+            "random/pc3": {
+              "model": "random",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.008687141575454735,
+              "diagnostics": {
+                "cos_true": -0.049425536027923225,
+                "cos_neg": -0.04630579654742761,
+                "cos_gap": -0.003119739480495612,
+                "standardized_margin": -0.0507729656996455,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.4610912129998207,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed5/random/pc3"
+            },
+            "arm1": {
+              "model": "jepa",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.030703270300524308,
+              "diagnostics": {
+                "cos_true": 0.9582382339835167,
+                "cos_neg": 0.9177133400602184,
+                "cos_gap": 0.04052489392329828,
+                "standardized_margin": 0.44546505014484067,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.8787538131952286,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed5/arm1"
+            },
+            "arm2": {
+              "model": "jepa",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.010141597848781384,
+              "diagnostics": {
+                "cos_true": 0.21683904899572953,
+                "cos_neg": 0.18792380034549305,
+                "cos_gap": 0.02891524865023648,
+                "standardized_margin": 0.11168065574141306,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.21230483783185483,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed5/arm2"
+            },
+            "arm3": {
+              "model": "jepa",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.03039754526927136,
+              "diagnostics": {
+                "cos_true": 0.9687917480528354,
+                "cos_neg": 0.9575069790320754,
+                "cos_gap": 0.011284769020760033,
+                "standardized_margin": 0.48693503697687956,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.9385039319515228,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed5/arm3"
+            },
+            "arm4": {
+              "model": "jepa",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.0036461598438909276,
+              "diagnostics": {
+                "cos_true": 0.9754857028245926,
+                "cos_neg": 0.9693008571667909,
+                "cos_gap": 0.006184845657801641,
+                "standardized_margin": 0.27680957704546183,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.9522045012354851,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed5/arm4"
+            }
+          },
+          "direction_stats": {
+            "random": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.4922072776889659,
+                "pc1_centered_variance_share": 0.11383428553087983,
+                "mean_norm": 0.6896871004902634
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.45075704067897204,
+                "pc1_centered_variance_share": 0.09015154190953449,
+                "mean_norm": 0.6791400333170757
+              },
+              "val_candidates": {
+                "n": 5005000,
+                "mean_direction_second_moment": 0.30221421290338607,
+                "pc1_centered_variance_share": 0.20276565773631192,
+                "mean_norm": 0.6222464352310644
+              }
+            },
+            "jepa": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.9268969409846243,
+                "pc1_centered_variance_share": 0.2974098204307402,
+                "mean_norm": 0.960881451341438
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.9383398016740958,
+                "pc1_centered_variance_share": 0.27463756501816405,
+                "mean_norm": 0.9704350494964846
+              },
+              "val_candidates": {
+                "n": 5005000,
+                "mean_direction_second_moment": 0.8663935326556221,
+                "pc1_centered_variance_share": 0.5144145718138999,
+                "mean_norm": 0.9370126005198138
+              }
+            }
+          }
+        },
+        "6": {
+          "epoch": 30,
+          "arms": {
+            "arm0": {
+              "model": "random",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.004913662781380117,
+              "diagnostics": {
+                "cos_true": -0.024587266882974655,
+                "cos_neg": 0.0015908443064957625,
+                "cos_gap": -0.02617811118947042,
+                "standardized_margin": -0.3926432565096183,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.46191339066028597,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed6/arm0"
+            },
+            "random/mean": {
+              "model": "random",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.005921388901118189,
+              "diagnostics": {
+                "cos_true": -0.009825642701052129,
+                "cos_neg": 0.017942686196700322,
+                "cos_gap": -0.02776832889775245,
+                "standardized_margin": -0.3556038598048513,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.21854700545966627,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed6/random/mean"
+            },
+            "random/pc1": {
+              "model": "random",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.00809660434788093,
+              "diagnostics": {
+                "cos_true": -0.015137730273324997,
+                "cos_neg": -0.00879784094002333,
+                "cos_gap": -0.006339889333301667,
+                "standardized_margin": -0.11530511934028537,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.5220561737179756,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed6/random/pc1"
+            },
+            "random/pc3": {
+              "model": "random",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.009608658158988691,
+              "diagnostics": {
+                "cos_true": -0.023970835867896678,
+                "cos_neg": -0.019111003023349286,
+                "cos_gap": -0.004859832844547392,
+                "standardized_margin": -0.08015551820235504,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.47838325437903406,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed6/random/pc3"
+            },
+            "arm1": {
+              "model": "jepa",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.04276607507709414,
+              "diagnostics": {
+                "cos_true": 0.9637492270588874,
+                "cos_neg": 0.9407900613251805,
+                "cos_gap": 0.022959165733706932,
+                "standardized_margin": 0.6730478434124069,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.9225782029390335,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed6/arm1"
+            },
+            "arm2": {
+              "model": "jepa",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.015665986702078954,
+              "diagnostics": {
+                "cos_true": 0.29561719631692396,
+                "cos_neg": 0.30222310562956156,
+                "cos_gap": -0.006605909312637603,
+                "standardized_margin": -0.026196234659797847,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.32688930929303167,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed6/arm2"
+            },
+            "arm3": {
+              "model": "jepa",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.032455811764393,
+              "diagnostics": {
+                "cos_true": 0.9674009507238865,
+                "cos_neg": 0.9483716065723806,
+                "cos_gap": 0.019029344151505923,
+                "standardized_margin": 0.7269850065329497,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.9278213216781617,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed6/arm3"
+            },
+            "arm4": {
+              "model": "jepa",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.0268806573407026,
+              "diagnostics": {
+                "cos_true": 0.9786590002894402,
+                "cos_neg": 0.9730390901763558,
+                "cos_gap": 0.005619910113084381,
+                "standardized_margin": 0.39120844134290894,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.9584209766507149,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed6/arm4"
+            }
+          },
+          "direction_stats": {
+            "random": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.45936793923056124,
+                "pc1_centered_variance_share": 0.10851485118811027,
+                "mean_norm": 0.6663263036879418
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.4488280170874887,
+                "pc1_centered_variance_share": 0.08513060846114287,
+                "mean_norm": 0.6902177148342696
+              },
+              "val_candidates": {
+                "n": 5005000,
+                "mean_direction_second_moment": 0.3247286483195281,
+                "pc1_centered_variance_share": 0.18543881481192723,
+                "mean_norm": 0.6771941188528912
+              }
+            },
+            "jepa": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.9311966735430057,
+                "pc1_centered_variance_share": 0.27186609786349897,
+                "mean_norm": 0.964098679715945
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.939436151233245,
+                "pc1_centered_variance_share": 0.16293226326390056,
+                "mean_norm": 0.9744270426674121
+              },
+              "val_candidates": {
+                "n": 5005000,
+                "mean_direction_second_moment": 0.894106014544032,
+                "pc1_centered_variance_share": 0.13947709658936377,
+                "mean_norm": 0.9600474430683584
+              }
+            }
+          }
+        },
+        "7": {
+          "epoch": 30,
+          "arms": {
+            "arm0": {
+              "model": "random",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.004712259965436533,
+              "diagnostics": {
+                "cos_true": -0.021259064664039762,
+                "cos_neg": -0.01766900780974857,
+                "cos_gap": -0.003590056854291191,
+                "standardized_margin": -0.06576161601142573,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.32365298507809637,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed7/arm0"
+            },
+            "random/mean": {
+              "model": "random",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.007333262560027651,
+              "diagnostics": {
+                "cos_true": -0.008739965107664466,
+                "cos_neg": -0.008304376944261789,
+                "cos_gap": -0.00043558816340267745,
+                "standardized_margin": -0.012928023137452584,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.11903558749109507,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed7/random/mean"
+            },
+            "random/pc1": {
+              "model": "random",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.004777121251798235,
+              "diagnostics": {
+                "cos_true": -0.030002790566766635,
+                "cos_neg": -0.021442372887004936,
+                "cos_gap": -0.008560417679761699,
+                "standardized_margin": -0.1444650942760071,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.4338546408176422,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed7/random/pc1"
+            },
+            "random/pc3": {
+              "model": "random",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.004890068891155533,
+              "diagnostics": {
+                "cos_true": -0.027006277557928116,
+                "cos_neg": -0.02108969280405296,
+                "cos_gap": -0.005916584753875156,
+                "standardized_margin": -0.099128477425096,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.4366057211458683,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed7/random/pc3"
+            },
+            "arm1": {
+              "model": "jepa",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.03319929766512941,
+              "diagnostics": {
+                "cos_true": 0.9367535797595978,
+                "cos_neg": 0.8470661664604832,
+                "cos_gap": 0.08968741329911467,
+                "standardized_margin": 0.4156106030336635,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.7664557078242302,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed7/arm1"
+            },
+            "arm2": {
+              "model": "jepa",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.015917750631528907,
+              "diagnostics": {
+                "cos_true": 0.2863910748655908,
+                "cos_neg": 0.2275594108495277,
+                "cos_gap": 0.0588316640160631,
+                "standardized_margin": 0.1816608518808583,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.2257978191882372,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed7/arm2"
+            },
+            "arm3": {
+              "model": "jepa",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.03233223854175303,
+              "diagnostics": {
+                "cos_true": 0.9537534205436706,
+                "cos_neg": 0.9268600673159361,
+                "cos_gap": 0.026893353227734562,
+                "standardized_margin": 0.5572580229787194,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.8821901405572892,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed7/arm3"
+            },
+            "arm4": {
+              "model": "jepa",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.0035167219031602146,
+              "diagnostics": {
+                "cos_true": 0.9551359177470207,
+                "cos_neg": 0.9394831882484377,
+                "cos_gap": 0.015652729498582985,
+                "standardized_margin": 0.31527393803126286,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.8957137991786003,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed7/arm4"
+            }
+          },
+          "direction_stats": {
+            "random": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.5126455638621615,
+                "pc1_centered_variance_share": 0.1536172134040769,
+                "mean_norm": 0.6960648781488651
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.4654360628927287,
+                "pc1_centered_variance_share": 0.12570505192699424,
+                "mean_norm": 0.68171492056936
+              },
+              "val_candidates": {
+                "n": 5005000,
+                "mean_direction_second_moment": 0.28079430760074386,
+                "pc1_centered_variance_share": 0.2971043243246441,
+                "mean_norm": 0.5652058727801922
+              }
+            },
+            "jepa": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.8649422451731793,
+                "pc1_centered_variance_share": 0.32275271027494856,
+                "mean_norm": 0.9206077760608955
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.9020195514708057,
+                "pc1_centered_variance_share": 0.35014916261732115,
+                "mean_norm": 0.9482784596818177
+              },
+              "val_candidates": {
+                "n": 5005000,
+                "mean_direction_second_moment": 0.7738976924464167,
+                "pc1_centered_variance_share": 0.5698347589229233,
+                "mean_norm": 0.874530043362113
+              }
+            }
+          }
+        },
+        "8": {
+          "epoch": 30,
+          "arms": {
+            "arm0": {
+              "model": "random",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.0035291746832896024,
+              "diagnostics": {
+                "cos_true": -0.0046067096494603905,
+                "cos_neg": 0.02101444639889237,
+                "cos_gap": -0.02562115604835276,
+                "standardized_margin": -0.41121088950660334,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.3354446641802788,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed8/arm0"
+            },
+            "random/mean": {
+              "model": "random",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.004557944641332142,
+              "diagnostics": {
+                "cos_true": -0.009732337153330444,
+                "cos_neg": 0.020366674558549375,
+                "cos_gap": -0.03009901171187982,
+                "standardized_margin": -0.4214062395328099,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.1570475476488471,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed8/random/mean"
+            },
+            "random/pc1": {
+              "model": "random",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.006789605793496594,
+              "diagnostics": {
+                "cos_true": 0.01772943752948195,
+                "cos_neg": 0.023492958004286933,
+                "cos_gap": -0.005763520474804985,
+                "standardized_margin": -0.10202328628491916,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.45487821869254114,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed8/random/pc1"
+            },
+            "random/pc3": {
+              "model": "random",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.006374241502117366,
+              "diagnostics": {
+                "cos_true": 0.024701430332800374,
+                "cos_neg": 0.03039220153473057,
+                "cos_gap": -0.0056907712019301955,
+                "standardized_margin": -0.1004964022273682,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.47757748405337336,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed8/random/pc3"
+            },
+            "arm1": {
+              "model": "jepa",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.026486018064548263,
+              "diagnostics": {
+                "cos_true": 0.9546698628433049,
+                "cos_neg": 0.924444939258736,
+                "cos_gap": 0.030224923584568852,
+                "standardized_margin": 0.5032623097514065,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.893735686969757,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed8/arm1"
+            },
+            "arm2": {
+              "model": "jepa",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.015670076567237266,
+              "diagnostics": {
+                "cos_true": 0.3170207450941205,
+                "cos_neg": 0.28015573676355476,
+                "cos_gap": 0.03686500833056572,
+                "standardized_margin": 0.15434491296727262,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.23121289254128932,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed8/arm2"
+            },
+            "arm3": {
+              "model": "jepa",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.025437604475091212,
+              "diagnostics": {
+                "cos_true": 0.9587012397848069,
+                "cos_neg": 0.9289085793860439,
+                "cos_gap": 0.02979266039876305,
+                "standardized_margin": 0.5324659924867957,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.8965202682852745,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed8/arm3"
+            },
+            "arm4": {
+              "model": "jepa",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.003982591952662915,
+              "diagnostics": {
+                "cos_true": 0.9696593115687371,
+                "cos_neg": 0.9658076698391617,
+                "cos_gap": 0.003851641729575417,
+                "standardized_margin": 0.19314248720239233,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.9529507556319237,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed8/arm4"
+            }
+          },
+          "direction_stats": {
+            "random": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.478934478799914,
+                "pc1_centered_variance_share": 0.16537369409747918,
+                "mean_norm": 0.6682936492216186
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.4689752983967604,
+                "pc1_centered_variance_share": 0.1428467156067728,
+                "mean_norm": 0.6799066618507041
+              },
+              "val_candidates": {
+                "n": 5005000,
+                "mean_direction_second_moment": 0.27490552181250516,
+                "pc1_centered_variance_share": 0.3056132070038103,
+                "mean_norm": 0.5765842360489449
+              }
+            },
+            "jepa": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.9139356352968789,
+                "pc1_centered_variance_share": 0.32868297458555323,
+                "mean_norm": 0.9541641837488296
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.9298838476678434,
+                "pc1_centered_variance_share": 0.1864707945286029,
+                "mean_norm": 0.968552692839784
+              },
+              "val_candidates": {
+                "n": 5005000,
+                "mean_direction_second_moment": 0.8739907544143306,
+                "pc1_centered_variance_share": 0.1190831856687305,
+                "mean_norm": 0.9450708911714127
+              }
+            }
+          }
+        },
+        "9": {
+          "epoch": 30,
+          "arms": {
+            "arm0": {
+              "model": "random",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.005237585216225125,
+              "diagnostics": {
+                "cos_true": -0.022012752737570553,
+                "cos_neg": -0.014747854963579145,
+                "cos_gap": -0.0072648977739914085,
+                "standardized_margin": -0.12600509477343147,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.34350667758584025,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed9/arm0"
+            },
+            "random/mean": {
+              "model": "random",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.007583362324070185,
+              "diagnostics": {
+                "cos_true": -0.008963261105772108,
+                "cos_neg": -0.003967125344597851,
+                "cos_gap": -0.004996135761174257,
+                "standardized_margin": -0.07830282582529838,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.1480002600222826,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed9/random/mean"
+            },
+            "random/pc1": {
+              "model": "random",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.005321638283552602,
+              "diagnostics": {
+                "cos_true": -0.027410436456184833,
+                "cos_neg": -0.014509479341403883,
+                "cos_gap": -0.01290095711478095,
+                "standardized_margin": -0.21797612998631521,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.42439728826284406,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed9/random/pc1"
+            },
+            "random/pc3": {
+              "model": "random",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.006441325709922239,
+              "diagnostics": {
+                "cos_true": -0.0424023419293575,
+                "cos_neg": -0.03448068707360026,
+                "cos_gap": -0.007921654855757236,
+                "standardized_margin": -0.13592520806346078,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.4227523171365261,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed9/random/pc3"
+            },
+            "arm1": {
+              "model": "jepa",
+              "basis": "raw",
+              "n": 5000,
+              "mrr": 0.03673179288755637,
+              "diagnostics": {
+                "cos_true": 0.924578462088108,
+                "cos_neg": 0.8990962819179643,
+                "cos_gap": 0.025482180170143698,
+                "standardized_margin": 0.48259361400037387,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.8539485226869583,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed9/arm1"
+            },
+            "arm2": {
+              "model": "jepa",
+              "basis": "mean",
+              "n": 5000,
+              "mrr": 0.016161159434076398,
+              "diagnostics": {
+                "cos_true": 0.4001904630785808,
+                "cos_neg": 0.3592564114061053,
+                "cos_gap": 0.04093405167247549,
+                "standardized_margin": 0.164235665013881,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.3134935021936893,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed9/arm2"
+            },
+            "arm3": {
+              "model": "jepa",
+              "basis": "pc1",
+              "n": 5000,
+              "mrr": 0.02701052146181464,
+              "diagnostics": {
+                "cos_true": 0.9174836716115474,
+                "cos_neg": 0.8818784704461887,
+                "cos_gap": 0.0356052011653587,
+                "standardized_margin": 0.5727586510811596,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.8156906758069992,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed9/arm3"
+            },
+            "arm4": {
+              "model": "jepa",
+              "basis": "pc3",
+              "n": 5000,
+              "mrr": 0.024884695321740584,
+              "diagnostics": {
+                "cos_true": 0.9232448644161224,
+                "cos_neg": 0.9008756871082365,
+                "cos_gap": 0.0223691773078859,
+                "standardized_margin": 0.5205557421830049,
+                "n_margin": 5000,
+                "n_margin_excluded": 0,
+                "n_annihilated_pred": 0,
+                "n_annihilated_cand": 0,
+                "pairwise_cos": 0.838644592499733,
+                "empty_history_fraction": 0.15595804195804197,
+                "n_neg": 5000000,
+                "n_with_neg": 5000,
+                "n_candidates": 5005000
+              },
+              "rr_key": "tgbl-uci/seed9/arm4"
+            }
+          },
+          "direction_stats": {
+            "random": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.4647823449361344,
+                "pc1_centered_variance_share": 0.12423643076663264,
+                "mean_norm": 0.6653846018538468
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.42982470573737647,
+                "pc1_centered_variance_share": 0.10018638740371204,
+                "mean_norm": 0.6673823335564895
+              },
+              "val_candidates": {
+                "n": 5005000,
+                "mean_direction_second_moment": 0.25977736490704867,
+                "pc1_centered_variance_share": 0.21669540137789872,
+                "mean_norm": 0.5832035668322642
+              }
+            },
+            "jepa": {
+              "train_fit": {
+                "n": 20000,
+                "mean_direction_second_moment": 0.8004287324158195,
+                "pc1_centered_variance_share": 0.2957924057649964,
+                "mean_norm": 0.8863634706699556
+              },
+              "val_true_dst": {
+                "n": 5000,
+                "mean_direction_second_moment": 0.843819862287449,
+                "pc1_centered_variance_share": 0.15949070850262964,
+                "mean_norm": 0.9348715095792574
+              },
+              "val_candidates": {
+                "n": 5005000,
+                "mean_direction_second_moment": 0.7975376987454106,
+                "pc1_centered_variance_share": 0.08253362453549716,
+                "mean_norm": 0.9236628889879552
+              }
+            }
+          }
+        }
+      },
+      "exclusions": {},
+      "tied_timestamp_mismatch": {
+        "count": 8,
+        "n": 5000
+      }
+    }
+  },
+  "summary": {
+    "tgbl-wiki-v2": {
+      "comparisons": {
+        "arm2-arm1": {
+          "n": 5,
+          "mean": 0.00835973478621802,
+          "ci_half_width": 0.003180918646348339,
+          "ci95": [
+            0.005178816139869681,
+            0.01154065343256636
+          ],
+          "p": 0.0018755218223925668,
+          "per_seed_diffs": {
+            "5": 0.005411560674686899,
+            "6": 0.010503502878197457,
+            "7": 0.011023872036207472,
+            "8": 0.005991594089707342,
+            "9": 0.008868144252290933
+          },
+          "p_holm": 0.0056265654671777
+        },
+        "arm3-arm1": {
+          "n": 5,
+          "mean": 0.017875109538896917,
+          "ci_half_width": 0.004478479772737205,
+          "ci95": [
+            0.013396629766159712,
+            0.02235358931163412
+          ],
+          "p": 0.0003771432641126633,
+          "per_seed_diffs": {
+            "5": 0.020740370617504167,
+            "6": 0.013776414996990893,
+            "7": 0.020941794593702046,
+            "8": 0.01978187837577422,
+            "9": 0.014135089110513255
+          },
+          "p_holm": 0.0015085730564506532
+        },
+        "arm4-arm1": {
+          "n": 5,
+          "mean": 0.015915249456283653,
+          "per_seed_diffs": {
+            "5": 0.01581639117286543,
+            "6": 0.01215100176993289,
+            "7": 0.020527192942332517,
+            "8": 0.017993031091010192,
+            "9": 0.013088630305277238
+          }
+        },
+        "arm1-arm0": {
+          "n": 5,
+          "mean": 0.48775983288212216,
+          "per_seed_diffs": {
+            "5": 0.4816564144909382,
+            "6": 0.4953108813703293,
+            "7": 0.4850879143078812,
+            "8": 0.4864218059741659,
+            "9": 0.49032214826729614
+          }
+        }
+      },
+      "significant_drops": [],
+      "verdict": "support"
+    },
+    "tgbl-uci": {
+      "comparisons": {
+        "arm2-arm1": {
+          "n": 5,
+          "mean": -0.019265976562229913,
+          "ci_half_width": 0.007348283526560444,
+          "ci95": [
+            -0.026614260088790358,
+            -0.011917693035669467
+          ],
+          "p": 0.0018924267365038301,
+          "per_seed_diffs": {
+            "5": -0.020561672451742924,
+            "6": -0.027100088375015183,
+            "7": -0.017281547033600506,
+            "8": -0.010815941497310997,
+            "9": -0.02057063345347997
+          },
+          "p_holm": 0.0056265654671777
+        },
+        "arm3-arm1": {
+          "n": 5,
+          "mean": -0.004450546496505848,
+          "ci_half_width": 0.006322504355030909,
+          "ci95": [
+            -0.010773050851536757,
+            0.0018719578585250606
+          ],
+          "p": 0.12233800315104362,
+          "per_seed_diffs": {
+            "5": -0.0003057250312529479,
+            "6": -0.010310263312701136,
+            "7": -0.0008670591233763819,
+            "8": -0.0010484135894570507,
+            "9": -0.009721271425741727
+          },
+          "p_holm": 0.12233800315104362
+        },
+        "arm4-arm1": {
+          "n": 5,
+          "mean": -0.02139512552653905,
+          "per_seed_diffs": {
+            "5": -0.02705711045663338,
+            "6": -0.015885417736391537,
+            "7": -0.0296825757619692,
+            "8": -0.022503426111885348,
+            "9": -0.011847097565815784
+          }
+        },
+        "arm1-arm0": {
+          "n": 5,
+          "mean": 0.029592722138878886,
+          "per_seed_diffs": {
+            "5": 0.02717310964639764,
+            "6": 0.03785241229571402,
+            "7": 0.02848703769969288,
+            "8": 0.02295684338125866,
+            "9": 0.031494207671331244
+          }
+        }
+      },
+      "significant_drops": [
+        "arm2"
+      ],
+      "verdict": "refute"
+    }
+  },
+  "reciprocal_ranks": "results.npz"
+}

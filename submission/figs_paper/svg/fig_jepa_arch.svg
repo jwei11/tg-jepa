@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="260" viewBox="0 0 960 260" role="img" aria-labelledby="title desc">
+  <title id="title">TG-JEPA pretraining</title>
+  <desc id="desc">A horizon-conditioned predictor matches the embedding of a future neighbor. The target encoder is an exponential moving average of the context encoder.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 7 6" refX="7" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#4D4D4D"/></marker>
+    <style>
+      text { font: 13px Helvetica, Arial, sans-serif; fill: #262626; text-anchor: middle; }
+      .math { font-family: 'STIX Two Math', 'Times New Roman', serif; font-style: italic; }
+      .sub { baseline-shift: sub; font-size: 10px; }
+      .module { font-weight: bold; }
+      .box { stroke: #4D4D4D; stroke-width: 1; }
+      .flow { fill: none; stroke: #4D4D4D; stroke-width: 1.2; stroke-linejoin: round; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="960" height="260" fill="white"/>
+  <rect x="186" y="14" width="496" height="232" rx="10" fill="none" stroke="#B9BEC3" stroke-dasharray="5 4"/>
+  <!-- Context path and horizon input -->
+  <rect class="box" x="18" y="65" width="134" height="50" rx="6" fill="#FFFFFF"/>
+  <text x="85" y="85">Node history</text>
+  <text x="85" y="104"><tspan class="math">H<tspan class="sub">u</tspan>(t)</tspan></text>
+  <path class="flow" d="M152 90H211"/>
+  <rect class="box" x="211" y="65" width="144" height="50" rx="6" fill="#DCE8F6"/>
+  <text class="module" x="283" y="85">Context encoder</text>
+  <text x="283" y="104"><tspan class="math">f<tspan class="sub">θ</tspan></tspan></text>
+  <path class="flow" d="M355 90H402"/>
+  <g fill="#DCE8F6" stroke="#4D4D4D">
+    <rect x="402" y="82" width="12" height="16" rx="2"/>
+    <rect x="418" y="82" width="12" height="16" rx="2"/>
+    <rect x="434" y="82" width="12" height="16" rx="2"/>
+  </g>
+  <text x="424" y="119">tokens</text>
+  <path class="flow" d="M450 90H504"/>
+  <rect class="box" x="504" y="65" width="145" height="50" rx="6" fill="#FBE3D6"/>
+  <text class="module" x="576.5" y="85">Predictor</text>
+  <text x="576.5" y="104"><tspan class="math">g<tspan class="sub">φ</tspan></tspan></text>
+  <text x="576.5" y="36">Horizon prompt <tspan class="math">j</tspan> ∈ {1, 2, 4, 8}</text>
+  <path class="flow" d="M576.5 43V65"/>
+  <!-- Target path and EMA parameter update -->
+  <rect class="box" x="18" y="180" width="134" height="50" rx="6" fill="#FFFFFF"/>
+  <text x="85" y="200">Future neighbor</text>
+  <text x="85" y="219"><tspan class="math">v<tspan class="sub">j</tspan></tspan>’s history</text>
+  <path class="flow" d="M152 205H211"/>
+  <rect class="box" x="211" y="180" width="144" height="50" rx="6" fill="#E6E6E6"/>
+  <text class="module" x="283" y="200">EMA target encoder</text>
+  <text x="283" y="219"><tspan class="math">f<tspan class="sub">ξ</tspan></tspan></text>
+  <path class="flow" d="M283 115V180"/>
+  <text x="297" y="151" style="text-anchor:start"><tspan class="math">ξ ← mξ + (1 − m)θ</tspan></text>
+  <path class="flow" d="M355 205H731" stroke-dasharray="5 4"/>
+  <text x="548" y="194">sg (no gradient)</text>
+  <!-- Both representations feed the same cosine loss -->
+  <path class="flow" d="M649 90H731"/>
+  <circle cx="737" cy="90" r="6" stroke="#4D4D4D" stroke-width="1.2" fill="white"/>
+  <text x="737" y="72">prediction <tspan class="math">ŷ<tspan class="sub">j</tspan></tspan></text>
+  <circle cx="737" cy="205" r="6" fill="#D1495B"/>
+  <text x="737" y="230">target <tspan class="math">z<tspan class="sub">j</tspan></tspan></text>
+  <path class="flow" d="M743 90H786V132H819"/>
+  <path class="flow" d="M743 205H786V162H819"/>
+  <rect class="box" x="819" y="109" width="123" height="77" rx="6" fill="#FFF2CC"/>
+  <text class="module" x="880.5" y="131">Cosine loss</text>
+  <text x="880.5" y="152">1 − cos(<tspan class="math">ŷ<tspan class="sub">j</tspan></tspan>, <tspan class="math">z<tspan class="sub">j</tspan></tspan>)</text>
+  <text x="880.5" y="174">no negatives</text>
+</svg>

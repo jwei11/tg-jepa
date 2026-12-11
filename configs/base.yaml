@@ -29,6 +29,8 @@ model:
 scorer:
   hidden: 172
   pair_feats: false
+  path_feats: false        # three-hop path features (FOLLOWUPS.md section 5); off = round-2 scorer
+  path_L: null             # history length of each walk hop; null = model.L
 
 train:
   lr: 1.0e-4

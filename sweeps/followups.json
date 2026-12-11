@@ -1,0 +1,3300 @@
+{
+ "name": "followups",
+ "jobs": [
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 900,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "pretrain_jepa",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 900,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed5/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed5"
+   ],
+   "priority": 900,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/A_scratch/seed5",
+   "outputs": [
+    "runs_colab/tgbl-uci/A_scratch/seed5"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 900,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/pretrain_jepa/seed5",
+   "outputs": [
+    "runs_colab/tgbl-uci/pretrain_jepa/seed5"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "pretrain_jepa",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 900,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/B_jepa_ft/seed5",
+   "outputs": [
+    "runs_colab/tgbl-uci/B_jepa_ft/seed5"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs_colab/tgbl-uci/pretrain_jepa/seed5/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-uci/pretrain_jepa/seed5"
+   ],
+   "priority": 900,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch_frac10_min50/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch_frac10_min50/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "A_scratch_frac10_min50",
+    "--set",
+    "train.train_frac=0.1",
+    "train.min_epochs=50",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 800,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_frac10_min50/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_frac10_min50/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "B_jepa_ft_frac10_min50",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed5/ckpt.pt",
+    "--set",
+    "train.train_frac=0.1",
+    "train.min_epochs=50",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed5"
+   ],
+   "priority": 800,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/pretrain_jepa_var01/seed5",
+   "outputs": [
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed5"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "pretrain_jepa_var01",
+    "--set",
+    "pretrain.var_weight=0.1",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 700,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/B_jepa_ft_var01/seed5",
+   "outputs": [
+    "runs_colab/tgbl-uci/B_jepa_ft_var01/seed5"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "B_jepa_ft_var01",
+    "--init-encoder",
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed5/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed5"
+   ],
+   "priority": 700,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "pretrain_jepa_var01",
+    "--set",
+    "pretrain.var_weight=0.1",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 700,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_var01/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_var01/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "B_jepa_ft_var01",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed5/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed5"
+   ],
+   "priority": 700,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "pretrain_jepa_pt60",
+    "--set",
+    "pretrain.epochs=60",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 600,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_pt60/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_pt60/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "B_jepa_ft_pt60",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed5/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed5"
+   ],
+   "priority": 600,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "pretrain_jepa_h1",
+    "--set",
+    "pretrain.horizons=[1]",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 600,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_h1/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_h1/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "B_jepa_ft_h1",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed5/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed5"
+   ],
+   "priority": 600,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "pretrain_jepa_predmlp",
+    "--set",
+    "predictor.type=mlp",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 600,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_predmlp/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_predmlp/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "B_jepa_ft_predmlp",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed5/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed5"
+   ],
+   "priority": 600,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_ema/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_ema/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "B_jepa_ft_ema",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed5/ckpt.pt",
+    "--init-encoder-key",
+    "target_encoder",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed5"
+   ],
+   "priority": 500,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch_paths/seed5",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch_paths/seed5"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "A_scratch_paths",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 400,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/pretrain_cpc/seed5",
+   "outputs": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed5"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 1000,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/D_cpc_ft/seed5",
+   "outputs": [
+    "runs_colab/GoogleLocal/D_cpc_ft/seed5"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs_colab/GoogleLocal/pretrain_cpc/seed5/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed5"
+   ],
+   "priority": 1000,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/D_cpc_ft_paths/seed5",
+   "outputs": [
+    "runs_colab/GoogleLocal/D_cpc_ft_paths/seed5"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "D_cpc_ft_paths",
+    "--init-encoder",
+    "runs_colab/GoogleLocal/pretrain_cpc/seed5/ckpt.pt",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed5"
+   ],
+   "priority": 1000,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/A_scratch/seed5",
+   "outputs": [
+    "runs_colab/GoogleLocal/A_scratch/seed5"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 350,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/A_scratch_paths/seed5",
+   "outputs": [
+    "runs_colab/GoogleLocal/A_scratch_paths/seed5"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "5",
+    "--setup-name",
+    "A_scratch_paths",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 350,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 899,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "pretrain_jepa",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 899,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed6/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed6"
+   ],
+   "priority": 899,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/A_scratch/seed6",
+   "outputs": [
+    "runs_colab/tgbl-uci/A_scratch/seed6"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 899,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/pretrain_jepa/seed6",
+   "outputs": [
+    "runs_colab/tgbl-uci/pretrain_jepa/seed6"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "pretrain_jepa",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 899,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/B_jepa_ft/seed6",
+   "outputs": [
+    "runs_colab/tgbl-uci/B_jepa_ft/seed6"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs_colab/tgbl-uci/pretrain_jepa/seed6/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-uci/pretrain_jepa/seed6"
+   ],
+   "priority": 899,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch_frac10_min50/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch_frac10_min50/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "A_scratch_frac10_min50",
+    "--set",
+    "train.train_frac=0.1",
+    "train.min_epochs=50",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 799,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_frac10_min50/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_frac10_min50/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "B_jepa_ft_frac10_min50",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed6/ckpt.pt",
+    "--set",
+    "train.train_frac=0.1",
+    "train.min_epochs=50",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed6"
+   ],
+   "priority": 799,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/pretrain_jepa_var01/seed6",
+   "outputs": [
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed6"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "pretrain_jepa_var01",
+    "--set",
+    "pretrain.var_weight=0.1",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 699,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/B_jepa_ft_var01/seed6",
+   "outputs": [
+    "runs_colab/tgbl-uci/B_jepa_ft_var01/seed6"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "B_jepa_ft_var01",
+    "--init-encoder",
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed6/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed6"
+   ],
+   "priority": 699,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "pretrain_jepa_var01",
+    "--set",
+    "pretrain.var_weight=0.1",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 699,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_var01/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_var01/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "B_jepa_ft_var01",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed6/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed6"
+   ],
+   "priority": 699,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "pretrain_jepa_pt60",
+    "--set",
+    "pretrain.epochs=60",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 599,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_pt60/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_pt60/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "B_jepa_ft_pt60",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed6/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed6"
+   ],
+   "priority": 599,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "pretrain_jepa_h1",
+    "--set",
+    "pretrain.horizons=[1]",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 599,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_h1/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_h1/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "B_jepa_ft_h1",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed6/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed6"
+   ],
+   "priority": 599,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "pretrain_jepa_predmlp",
+    "--set",
+    "predictor.type=mlp",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 599,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_predmlp/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_predmlp/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "B_jepa_ft_predmlp",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed6/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed6"
+   ],
+   "priority": 599,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_ema/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_ema/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "B_jepa_ft_ema",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed6/ckpt.pt",
+    "--init-encoder-key",
+    "target_encoder",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed6"
+   ],
+   "priority": 499,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch_paths/seed6",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch_paths/seed6"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "A_scratch_paths",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 399,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/pretrain_cpc/seed6",
+   "outputs": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed6"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 299,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/D_cpc_ft/seed6",
+   "outputs": [
+    "runs_colab/GoogleLocal/D_cpc_ft/seed6"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs_colab/GoogleLocal/pretrain_cpc/seed6/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed6"
+   ],
+   "priority": 299,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/D_cpc_ft_paths/seed6",
+   "outputs": [
+    "runs_colab/GoogleLocal/D_cpc_ft_paths/seed6"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "D_cpc_ft_paths",
+    "--init-encoder",
+    "runs_colab/GoogleLocal/pretrain_cpc/seed6/ckpt.pt",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed6"
+   ],
+   "priority": 299,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/A_scratch/seed6",
+   "outputs": [
+    "runs_colab/GoogleLocal/A_scratch/seed6"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 299,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/A_scratch_paths/seed6",
+   "outputs": [
+    "runs_colab/GoogleLocal/A_scratch_paths/seed6"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "6",
+    "--setup-name",
+    "A_scratch_paths",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 299,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 898,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "pretrain_jepa",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 898,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed7/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed7"
+   ],
+   "priority": 898,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/A_scratch/seed7",
+   "outputs": [
+    "runs_colab/tgbl-uci/A_scratch/seed7"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 898,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/pretrain_jepa/seed7",
+   "outputs": [
+    "runs_colab/tgbl-uci/pretrain_jepa/seed7"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "pretrain_jepa",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 898,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/B_jepa_ft/seed7",
+   "outputs": [
+    "runs_colab/tgbl-uci/B_jepa_ft/seed7"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs_colab/tgbl-uci/pretrain_jepa/seed7/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-uci/pretrain_jepa/seed7"
+   ],
+   "priority": 898,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch_frac10_min50/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch_frac10_min50/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "A_scratch_frac10_min50",
+    "--set",
+    "train.train_frac=0.1",
+    "train.min_epochs=50",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 798,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_frac10_min50/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_frac10_min50/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "B_jepa_ft_frac10_min50",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed7/ckpt.pt",
+    "--set",
+    "train.train_frac=0.1",
+    "train.min_epochs=50",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed7"
+   ],
+   "priority": 798,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/pretrain_jepa_var01/seed7",
+   "outputs": [
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed7"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "pretrain_jepa_var01",
+    "--set",
+    "pretrain.var_weight=0.1",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 698,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/B_jepa_ft_var01/seed7",
+   "outputs": [
+    "runs_colab/tgbl-uci/B_jepa_ft_var01/seed7"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "B_jepa_ft_var01",
+    "--init-encoder",
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed7/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed7"
+   ],
+   "priority": 698,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "pretrain_jepa_var01",
+    "--set",
+    "pretrain.var_weight=0.1",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 698,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_var01/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_var01/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "B_jepa_ft_var01",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed7/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed7"
+   ],
+   "priority": 698,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "pretrain_jepa_pt60",
+    "--set",
+    "pretrain.epochs=60",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 598,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_pt60/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_pt60/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "B_jepa_ft_pt60",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed7/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed7"
+   ],
+   "priority": 598,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "pretrain_jepa_h1",
+    "--set",
+    "pretrain.horizons=[1]",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 598,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_h1/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_h1/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "B_jepa_ft_h1",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed7/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed7"
+   ],
+   "priority": 598,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "pretrain_jepa_predmlp",
+    "--set",
+    "predictor.type=mlp",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 598,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_predmlp/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_predmlp/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "B_jepa_ft_predmlp",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed7/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed7"
+   ],
+   "priority": 598,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_ema/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_ema/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "B_jepa_ft_ema",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed7/ckpt.pt",
+    "--init-encoder-key",
+    "target_encoder",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed7"
+   ],
+   "priority": 498,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch_paths/seed7",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch_paths/seed7"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "A_scratch_paths",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 398,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/pretrain_cpc/seed7",
+   "outputs": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed7"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 298,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/D_cpc_ft/seed7",
+   "outputs": [
+    "runs_colab/GoogleLocal/D_cpc_ft/seed7"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs_colab/GoogleLocal/pretrain_cpc/seed7/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed7"
+   ],
+   "priority": 298,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/D_cpc_ft_paths/seed7",
+   "outputs": [
+    "runs_colab/GoogleLocal/D_cpc_ft_paths/seed7"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "D_cpc_ft_paths",
+    "--init-encoder",
+    "runs_colab/GoogleLocal/pretrain_cpc/seed7/ckpt.pt",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed7"
+   ],
+   "priority": 298,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/A_scratch/seed7",
+   "outputs": [
+    "runs_colab/GoogleLocal/A_scratch/seed7"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 298,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/A_scratch_paths/seed7",
+   "outputs": [
+    "runs_colab/GoogleLocal/A_scratch_paths/seed7"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "7",
+    "--setup-name",
+    "A_scratch_paths",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 298,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 897,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "pretrain_jepa",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 897,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed8/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed8"
+   ],
+   "priority": 897,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/A_scratch/seed8",
+   "outputs": [
+    "runs_colab/tgbl-uci/A_scratch/seed8"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 897,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/pretrain_jepa/seed8",
+   "outputs": [
+    "runs_colab/tgbl-uci/pretrain_jepa/seed8"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "pretrain_jepa",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 897,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/B_jepa_ft/seed8",
+   "outputs": [
+    "runs_colab/tgbl-uci/B_jepa_ft/seed8"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs_colab/tgbl-uci/pretrain_jepa/seed8/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-uci/pretrain_jepa/seed8"
+   ],
+   "priority": 897,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch_frac10_min50/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch_frac10_min50/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "A_scratch_frac10_min50",
+    "--set",
+    "train.train_frac=0.1",
+    "train.min_epochs=50",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 797,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_frac10_min50/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_frac10_min50/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "B_jepa_ft_frac10_min50",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed8/ckpt.pt",
+    "--set",
+    "train.train_frac=0.1",
+    "train.min_epochs=50",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed8"
+   ],
+   "priority": 797,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/pretrain_jepa_var01/seed8",
+   "outputs": [
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed8"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "pretrain_jepa_var01",
+    "--set",
+    "pretrain.var_weight=0.1",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 697,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/B_jepa_ft_var01/seed8",
+   "outputs": [
+    "runs_colab/tgbl-uci/B_jepa_ft_var01/seed8"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "B_jepa_ft_var01",
+    "--init-encoder",
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed8/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed8"
+   ],
+   "priority": 697,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "pretrain_jepa_var01",
+    "--set",
+    "pretrain.var_weight=0.1",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 697,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_var01/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_var01/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "B_jepa_ft_var01",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed8/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed8"
+   ],
+   "priority": 697,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "pretrain_jepa_pt60",
+    "--set",
+    "pretrain.epochs=60",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 597,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_pt60/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_pt60/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "B_jepa_ft_pt60",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed8/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed8"
+   ],
+   "priority": 597,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "pretrain_jepa_h1",
+    "--set",
+    "pretrain.horizons=[1]",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 597,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_h1/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_h1/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "B_jepa_ft_h1",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed8/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed8"
+   ],
+   "priority": 597,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "pretrain_jepa_predmlp",
+    "--set",
+    "predictor.type=mlp",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 597,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_predmlp/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_predmlp/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "B_jepa_ft_predmlp",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed8/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed8"
+   ],
+   "priority": 597,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_ema/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_ema/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "B_jepa_ft_ema",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed8/ckpt.pt",
+    "--init-encoder-key",
+    "target_encoder",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed8"
+   ],
+   "priority": 497,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch_paths/seed8",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch_paths/seed8"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "A_scratch_paths",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 397,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/pretrain_cpc/seed8",
+   "outputs": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed8"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 297,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/D_cpc_ft/seed8",
+   "outputs": [
+    "runs_colab/GoogleLocal/D_cpc_ft/seed8"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs_colab/GoogleLocal/pretrain_cpc/seed8/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed8"
+   ],
+   "priority": 297,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/D_cpc_ft_paths/seed8",
+   "outputs": [
+    "runs_colab/GoogleLocal/D_cpc_ft_paths/seed8"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "D_cpc_ft_paths",
+    "--init-encoder",
+    "runs_colab/GoogleLocal/pretrain_cpc/seed8/ckpt.pt",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed8"
+   ],
+   "priority": 297,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/A_scratch/seed8",
+   "outputs": [
+    "runs_colab/GoogleLocal/A_scratch/seed8"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 297,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/A_scratch_paths/seed8",
+   "outputs": [
+    "runs_colab/GoogleLocal/A_scratch_paths/seed8"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "8",
+    "--setup-name",
+    "A_scratch_paths",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 297,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 896,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "pretrain_jepa",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 896,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed9/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed9"
+   ],
+   "priority": 896,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/A_scratch/seed9",
+   "outputs": [
+    "runs_colab/tgbl-uci/A_scratch/seed9"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 896,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/pretrain_jepa/seed9",
+   "outputs": [
+    "runs_colab/tgbl-uci/pretrain_jepa/seed9"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "pretrain_jepa",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 896,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/B_jepa_ft/seed9",
+   "outputs": [
+    "runs_colab/tgbl-uci/B_jepa_ft/seed9"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "B_jepa_ft",
+    "--init-encoder",
+    "runs_colab/tgbl-uci/pretrain_jepa/seed9/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-uci/pretrain_jepa/seed9"
+   ],
+   "priority": 896,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch_frac10_min50/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch_frac10_min50/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "A_scratch_frac10_min50",
+    "--set",
+    "train.train_frac=0.1",
+    "train.min_epochs=50",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 796,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_frac10_min50/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_frac10_min50/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "B_jepa_ft_frac10_min50",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed9/ckpt.pt",
+    "--set",
+    "train.train_frac=0.1",
+    "train.min_epochs=50",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed9"
+   ],
+   "priority": 796,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/pretrain_jepa_var01/seed9",
+   "outputs": [
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed9"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "pretrain_jepa_var01",
+    "--set",
+    "pretrain.var_weight=0.1",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 696,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-uci/B_jepa_ft_var01/seed9",
+   "outputs": [
+    "runs_colab/tgbl-uci/B_jepa_ft_var01/seed9"
+   ],
+   "dataset": "tgbl-uci",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/uci.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "B_jepa_ft_var01",
+    "--init-encoder",
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed9/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-uci/pretrain_jepa_var01/seed9"
+   ],
+   "priority": 696,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "pretrain_jepa_var01",
+    "--set",
+    "pretrain.var_weight=0.1",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 696,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_var01/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_var01/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "B_jepa_ft_var01",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed9/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_var01/seed9"
+   ],
+   "priority": 696,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "pretrain_jepa_pt60",
+    "--set",
+    "pretrain.epochs=60",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 596,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_pt60/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_pt60/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "B_jepa_ft_pt60",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed9/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_pt60/seed9"
+   ],
+   "priority": 596,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "pretrain_jepa_h1",
+    "--set",
+    "pretrain.horizons=[1]",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 596,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_h1/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_h1/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "B_jepa_ft_h1",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed9/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_h1/seed9"
+   ],
+   "priority": 596,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "pretrain_jepa_predmlp",
+    "--set",
+    "predictor.type=mlp",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 596,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_predmlp/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_predmlp/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "B_jepa_ft_predmlp",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed9/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa_predmlp/seed9"
+   ],
+   "priority": 596,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/B_jepa_ft_ema/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/B_jepa_ft_ema/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "B_jepa_ft_ema",
+    "--init-encoder",
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed9/ckpt.pt",
+    "--init-encoder-key",
+    "target_encoder",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/tgbl-wiki-v2/pretrain_jepa/seed9"
+   ],
+   "priority": 496,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/tgbl-wiki-v2/A_scratch_paths/seed9",
+   "outputs": [
+    "runs_colab/tgbl-wiki-v2/A_scratch_paths/seed9"
+   ],
+   "dataset": "tgbl-wiki-v2",
+   "kind": "gpu",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/wiki.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "A_scratch_paths",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 396,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/pretrain_cpc/seed9",
+   "outputs": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed9"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/pretrain.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "pretrain_cpc",
+    "--set",
+    "pretrain.loss=infonce",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 296,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/D_cpc_ft/seed9",
+   "outputs": [
+    "runs_colab/GoogleLocal/D_cpc_ft/seed9"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "D_cpc_ft",
+    "--init-encoder",
+    "runs_colab/GoogleLocal/pretrain_cpc/seed9/ckpt.pt",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed9"
+   ],
+   "priority": 296,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/D_cpc_ft_paths/seed9",
+   "outputs": [
+    "runs_colab/GoogleLocal/D_cpc_ft_paths/seed9"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "D_cpc_ft_paths",
+    "--init-encoder",
+    "runs_colab/GoogleLocal/pretrain_cpc/seed9/ckpt.pt",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [
+    "runs_colab/GoogleLocal/pretrain_cpc/seed9"
+   ],
+   "priority": 296,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/A_scratch/seed9",
+   "outputs": [
+    "runs_colab/GoogleLocal/A_scratch/seed9"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "A_scratch",
+    "--set",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 296,
+   "resumable": true
+  },
+  {
+   "run_dir": "runs_colab/GoogleLocal/A_scratch_paths/seed9",
+   "outputs": [
+    "runs_colab/GoogleLocal/A_scratch_paths/seed9"
+   ],
+   "dataset": "GoogleLocal",
+   "kind": "gpu_large",
+   "argv": [
+    "python",
+    "scripts/train_supervised.py",
+    "--config",
+    "configs/googlelocal.yaml",
+    "--seed",
+    "9",
+    "--setup-name",
+    "A_scratch_paths",
+    "--set",
+    "scorer.path_feats=true",
+    "runs_root=runs_colab",
+    "--no-progress"
+   ],
+   "deps": [],
+   "priority": 296,
+   "resumable": true
+  }
+ ]
+}

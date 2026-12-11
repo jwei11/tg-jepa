@@ -1,0 +1,173 @@
+{
+  "dataset": "tgbl-uci",
+  "setup_name": "B_jepa_ft_var01",
+  "seed": 7,
+  "init_encoder": "runs_colab/tgbl-uci/pretrain_jepa_var01/seed7/ckpt.pt",
+  "init_encoder_key": "encoder",
+  "freeze_encoder": false,
+  "pretrain_completed": true,
+  "pretrain_epoch": 30,
+  "pretrain_seed": 7,
+  "train_frac": null,
+  "min_epochs": null,
+  "n_train_events": 41884,
+  "edge_dim": 0,
+  "epochs": [
+    {
+      "epoch": 1,
+      "loss": 0.6891286747796195,
+      "neg_redrawn": 20,
+      "train_secs": 15.711515188217163,
+      "val_mrr": 0.18508720088528935,
+      "val_n": 2000,
+      "val_secs": 93.80519199371338
+    },
+    {
+      "epoch": 2,
+      "loss": 0.6368685268220448,
+      "neg_redrawn": 24,
+      "train_secs": 13.70813274383545,
+      "val_mrr": 0.18757019637641498,
+      "val_n": 2000,
+      "val_secs": 93.54144334793091
+    },
+    {
+      "epoch": 3,
+      "loss": 0.6224439904803322,
+      "neg_redrawn": 23,
+      "train_secs": 15.020190954208374,
+      "val_mrr": 0.1932337271059514,
+      "val_n": 2000,
+      "val_secs": 93.75074481964111
+    },
+    {
+      "epoch": 4,
+      "loss": 0.6135959060419174,
+      "neg_redrawn": 23,
+      "train_secs": 13.679500579833984,
+      "val_mrr": 0.18833086411084515,
+      "val_n": 2000,
+      "val_secs": 93.4740777015686
+    },
+    {
+      "epoch": 5,
+      "loss": 0.6023980794917969,
+      "neg_redrawn": 25,
+      "train_secs": 15.021477222442627,
+      "val_mrr": 0.19520724650018384,
+      "val_n": 2000,
+      "val_secs": 93.07563352584839
+    },
+    {
+      "epoch": 6,
+      "loss": 0.6048073599735896,
+      "neg_redrawn": 9,
+      "train_secs": 13.54438066482544,
+      "val_mrr": 0.19624879490677266,
+      "val_n": 2000,
+      "val_secs": 94.08460831642151
+    },
+    {
+      "epoch": 7,
+      "loss": 0.5990627514464515,
+      "neg_redrawn": 25,
+      "train_secs": 14.778650999069214,
+      "val_mrr": 0.19332350165169918,
+      "val_n": 2000,
+      "val_secs": 93.33799695968628
+    },
+    {
+      "epoch": 8,
+      "loss": 0.5899934909173421,
+      "neg_redrawn": 20,
+      "train_secs": 13.656373977661133,
+      "val_mrr": 0.19803088678914355,
+      "val_n": 2000,
+      "val_secs": 94.19336676597595
+    },
+    {
+      "epoch": 9,
+      "loss": 0.5900943658181599,
+      "neg_redrawn": 21,
+      "train_secs": 14.858203411102295,
+      "val_mrr": 0.19513830616051564,
+      "val_n": 2000,
+      "val_secs": 92.62706542015076
+    },
+    {
+      "epoch": 10,
+      "loss": 0.5857588247174308,
+      "neg_redrawn": 17,
+      "train_secs": 13.625539302825928,
+      "val_mrr": 0.19287211723939982,
+      "val_n": 2000,
+      "val_secs": 94.76675510406494
+    },
+    {
+      "epoch": 11,
+      "loss": 0.5808380937292462,
+      "neg_redrawn": 20,
+      "train_secs": 14.040794134140015,
+      "val_mrr": 0.19070815933472476,
+      "val_n": 2000,
+      "val_secs": 93.26832699775696
+    },
+    {
+      "epoch": 12,
+      "loss": 0.5820597782021477,
+      "neg_redrawn": 27,
+      "train_secs": 13.720463037490845,
+      "val_mrr": 0.19584689042193348,
+      "val_n": 2000,
+      "val_secs": 94.6451849937439
+    },
+    {
+      "epoch": 13,
+      "loss": 0.5719748404763993,
+      "neg_redrawn": 17,
+      "train_secs": 14.129093170166016,
+      "val_mrr": 0.1976778694916866,
+      "val_n": 2000,
+      "val_secs": 92.63304924964905
+    }
+  ],
+  "best_epoch": 8,
+  "epochs_run": 13,
+  "train_minutes": 23.420617600282032,
+  "val": {
+    "mrr": 0.202154301803061,
+    "n": 8975,
+    "mrr_repeated": 0.27477769385921963,
+    "n_repeated": 5630,
+    "mrr_new": 0.07992120844695538,
+    "n_new": 3345,
+    "mrr_low_history": 0.11648612849337785,
+    "n_low_history": 742,
+    "seconds": 418.8776979446411,
+    "full_split": true
+  },
+  "val_excl_sel": {
+    "mrr": 0.20333664302568963,
+    "n": 6975,
+    "mrr_repeated": 0.27707385123124156,
+    "n_repeated": 4354,
+    "mrr_new": 0.08084453904744733,
+    "n_new": 2621,
+    "mrr_low_history": 0.11438042106368358,
+    "n_low_history": 577,
+    "full_split": false,
+    "n_selection": 2000
+  },
+  "test": {
+    "mrr": 0.2255482058571748,
+    "n": 8976,
+    "mrr_repeated": 0.28518145628135805,
+    "n_repeated": 6399,
+    "mrr_new": 0.07747169461761387,
+    "n_new": 2577,
+    "mrr_low_history": 0.1644690885606525,
+    "n_low_history": 430,
+    "seconds": 415.0464189052582,
+    "full_split": true
+  }
+}

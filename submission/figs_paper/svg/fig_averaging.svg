@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="303" viewBox="0 0 900 303" role="img" aria-labelledby="title desc">
+  <title id="title">Cosine similarity to the normalized mean direction</title>
+  <desc id="desc">On the unit semicircle, four equally likely true places lie at 40, 65, 115 and 140 degrees. Their normalized mean lies at 90 degrees. A wrong place at 80 degrees scores 0.98, higher than any true place.</desc>
+  <style>
+    text { font: 13px Helvetica, Arial, sans-serif; fill: #262626; }
+    .math { font-family: 'STIX Two Math', 'Times New Roman', serif; font-style: italic; }
+    .leader { fill: none; stroke: #999EA2; stroke-width: 1; }
+  </style>
+  <rect width="900" height="303" fill="white"/>
+  <!-- Unit semicircle, origin (450,260), radius 210. -->
+  <path d="M240 260A210 210 0 0 1 660 260M228 260H672" fill="none" stroke="#C9CED6" stroke-width="1.2"/>
+  <path d="M289.131 125.015L450 260L361.25 69.675M538.75 69.675L450 260L610.869 125.015" fill="none" stroke="#A5B9CD" stroke-width="1.2"/>
+  <path d="M450 260V50" fill="none" stroke="#4D4D4D" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <circle cx="450" cy="260" r="3.8" fill="#4D4D4D"/>
+  <text x="450" y="282" text-anchor="middle"><tspan class="math">u</tspan></text>
+
+  <!-- Symmetric true directions have equal scores in pairs. -->
+  <g class="leader">
+    <path d="M235 70H355"/><path d="M235 125H283"/>
+    <path d="M545 70H665"/><path d="M617 125H665"/>
+  </g>
+  <g fill="#2E6DB4">
+    <circle cx="289.131" cy="125.015" r="5"/><circle cx="361.25" cy="69.675" r="5"/>
+    <circle cx="538.75" cy="69.675" r="5"/><circle cx="610.869" cy="125.015" r="5"/>
+  </g>
+  <g text-anchor="end">
+    <text x="225" y="74">true place · 0.91</text><text x="225" y="129">true place · 0.64</text>
+  </g>
+  <text x="675" y="74">true place · 0.91</text>
+  <text x="675" y="129">true place · 0.64</text>
+
+  <path class="leader" d="M361 26H426L447 46"/>
+  <text x="351" y="30" text-anchor="end">loss-optimal single guess <tspan class="math">ŷ</tspan></text>
+  <text x="351" y="47" text-anchor="end">normalized mean of the four true places</text>
+  <circle cx="450" cy="50" r="6" fill="white" stroke="#4D4D4D" stroke-width="1.4"/>
+  <path d="M491 49L514 26H552" fill="none" stroke="#D1495B" stroke-width="1"/>
+  <path d="M481.47 48.19L491.47 58.19M491.47 48.19L481.47 58.19" stroke="#D1495B" stroke-width="2" stroke-linecap="round"/>
+  <text x="562" y="30" style="fill:#D1495B">wrong place · 0.98</text>
+  <text x="27" y="282">Scores give cosine similarity to <tspan class="math">ŷ</tspan>.</text>
+</svg>

@@ -1,0 +1,13 @@
+[data] tgbl-wiki-v2: 9227 nodes, 157474 events (train 110232 / val 23621 / test 23621), edge_dim=172, dst range [8227, 9226] [3.2s]
+[data] tgbl-uci: 3799 nodes, 59835 events (train 41884 / val 8975 / test 8976), edge_dim=1, dst range [1901, 3798] [0.1s]
+dataset        comparison     n   mean delta   95% half-width   p        Holm p
+tgbl-wiki-v2   arm2-arm1      5    0.0083597    0.0031809    0.0018755    0.0056266
+tgbl-wiki-v2   arm3-arm1      5     0.017875    0.0044785   0.00037714    0.0015086
+tgbl-wiki-v2   arm4-arm1      5     0.015915           --           --           --
+tgbl-wiki-v2   arm1-arm0      5      0.48776           --           --           --
+tgbl-wiki-v2: support; significant drops: []
+tgbl-uci       arm2-arm1      5    -0.019266    0.0073483    0.0018924    0.0056266
+tgbl-uci       arm3-arm1      5   -0.0044505    0.0063225      0.12234      0.12234
+tgbl-uci       arm4-arm1      5    -0.021395           --           --           --
+tgbl-uci       arm1-arm0      5     0.029593           --           --           --
+tgbl-uci: refute; significant drops: ['arm2']

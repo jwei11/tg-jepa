@@ -7,6 +7,7 @@ python scripts/sweep_plan.py gates --config configs/wiki.yaml --runs-root runs_b
 python scripts/sweep_plan.py main  --config configs/wiki.yaml --seeds 0-4 --out sweeps/main_wiki.json
 python scripts/sweep_plan.py ablations --config configs/wiki.yaml --seeds 0-4 --out sweeps/ablations_wiki.json
 python scripts/sweep_plan.py combine sweeps/main_wiki.json sweeps/main_uci.json --out sweeps/all.json
+python scripts/sweep_plan.py followups                                   # FOLLOWUPS.md (Colab) -> sweeps/followups.json
 
 Job fields: run_dir (unique; = runs_root/<dataset>/<setup>/seed<k>), outputs (run dirs the command writes),
 dataset, kind (gpu | gpu_large | cpu), argv, deps (run dirs that must have succeeded first), priority (higher
@@ -337,6 +338,79 @@ def a_long(args) -> list[dict]:
                   for k in seeds], 150)
 
 
+# ----------------------------------------------------------------------------- Colab follow-ups (FOLLOWUPS.md)
+FOLLOWUP_ROOT = "runs_colab"
+FOLLOWUP_SEEDS = "5-9"  # FOLLOWUPS.md Changes 2026-12-09: fresh seeds, so F0 replicates round 2 (seeds 0-4)
+BUDGET_MIN_PRIORITY = 650  # blocks F0-F2 (priorities 900-i, 800-i, 700-i; F3 starts at 600); F3-F5a and all GoogleLocal jobs are left out
+FOLLOWUP_F3 = [("_pt60", ["pretrain.epochs=60"]), ("_h1", ["pretrain.horizons=[1]"]),
+               ("_predmlp", ["predictor.type=mlp"])]
+
+
+def followup_jobs(runs_root: str = FOLLOWUP_ROOT, seeds: str = FOLLOWUP_SEEDS) -> list[dict]:
+    """FOLLOWUPS.md sections 2-3, seeds 5-9 (Changes, 2026-12-09), runs under runs_root (default runs_colab).
+
+    Priorities (higher starts first; deps still apply): GoogleLocal seed 0's pretrain_cpc -> D chain starts at once
+    (the critical path, one slot); then the blocks F0 > F1 > F2 > F3 > F4 > F5a, lowest seed first within a block;
+    GoogleLocal's first seed's A runs after them; its other seeds last (the first cut by the stopping rule).
+    Priorities subtract the seed's position (0-4), not the seed itself."""
+    wiki, uci, gl = LEAN_CONFIGS
+    W, U, G = dataset_of(wiki), dataset_of(uci), dataset_of(gl)
+    rr, seed_list = runs_root, parse_seeds(seeds)
+    jobs: list[dict] = []
+
+    def add(block_jobs, prio):
+        for j in block_jobs:
+            j["priority"] = prio
+            if j["argv"][1] in (SUP, PRE):
+                j["resumable"] = True
+        jobs.extend(block_jobs)
+
+    def sj(cfg, ds, k, **kw):
+        return seed_jobs(cfg, ds, rr, k, with_pairfeats=False, **kw)
+
+    for i, k in enumerate(seed_list):
+        pj = {ds: f"{rr}/{ds}/pretrain_jepa/seed{k}" for ds in (W, U)}
+        # F0: Colab references
+        for cfg, ds in ((wiki, W), (uci, U)):
+            add(sj(cfg, ds, k, setups=["A", "pretrain_jepa", "B"]), 900 - i)
+        # F1: wiki 10% labels, early stopping not before epoch 50 (A and B); B loads F0's pretrain_jepa
+        add(sj(wiki, W, k, suffix="_frac10_min50", sets=["train.train_frac=0.1", "train.min_epochs=50"],
+               setups=["A", "B"], pretrain_suffix=""), 800 - i)
+        # F2: anti-collapse variance term (pretraining only), uci then wiki
+        for cfg, ds in ((uci, U), (wiki, W)):
+            add(sj(cfg, ds, k, suffix="_var01", pretrain_sets=["pretrain.var_weight=0.1"],
+                   setups=["pretrain_jepa", "B"]), 700 - i)
+        # F3: pretraining settings on wiki
+        for suffix, psets in FOLLOWUP_F3:
+            add(sj(wiki, W, k, suffix=suffix, pretrain_sets=psets, setups=["pretrain_jepa", "B"]), 600 - i)
+        # F4: fine-tune from the EMA target encoder of F0's pretrain_jepa
+        add([job(SUP, wiki, W, rr, "B_jepa_ft_ema", k, deps=[pj[W]],
+                 extra=["--init-encoder", f"{pj[W]}/ckpt.pt", "--init-encoder-key", "target_encoder"])], 500 - i)
+        # F5a: path features in the scratch model, wiki
+        add([job(SUP, wiki, W, rr, "A_scratch_paths", k, ["scorer.path_feats=true"])], 400 - i)
+        # F5b: GoogleLocal, path features with and without CPC pretraining
+        pc = f"{rr}/{G}/pretrain_cpc/seed{k}"
+        chain = sj(gl, G, k, setups=["pretrain_cpc", "D"]) + [
+            job(SUP, gl, G, rr, "D_cpc_ft_paths", k, ["scorer.path_feats=true"], deps=[pc],
+                extra=["--init-encoder", f"{pc}/ckpt.pt"])]
+        scratch = sj(gl, G, k, setups=["A"]) + [job(SUP, gl, G, rr, "A_scratch_paths", k, ["scorer.path_feats=true"])]
+        if i == 0:
+            add(chain, 1000)
+            add(scratch, 350)
+        else:
+            add(chain + scratch, 300 - i)
+    return jobs
+
+
+def budget_jobs(runs_root: str = FOLLOWUP_ROOT, seeds: str = FOLLOWUP_SEEDS) -> list[dict]:
+    """The first Colab budget (FOLLOWUPS.md Changes, 2026-12-09): blocks F0-F2 on wiki and uci only. Same jobs,
+    run dirs and priorities as followup_jobs, so later plans reuse these runs; F3-F5a and GoogleLocal come later."""
+    gl = dataset_of(LEAN_CONFIGS[2])
+    jobs = [j for j in followup_jobs(runs_root, seeds)
+            if j["priority"] >= BUDGET_MIN_PRIORITY and j["run_dir"].split("/")[1] != gl]
+    return jobs
+
+
 def write_plan(out, jobs: list[dict], name: str | None = None) -> None:
     rds = [j["run_dir"] for j in jobs]
     assert len(rds) == len(set(rds)), "duplicate run dirs"
@@ -375,6 +449,12 @@ def main(argv=None):
     for p in (g, m, a, c):
         p.add_argument("--name", default=None)
         p.add_argument("--out", required=True)
+    fu = sub.add_parser("followups", help="FOLLOWUPS.md plan (Colab) -> --out (default sweeps/followups.json)")
+    fu.add_argument("--runs-root", default=FOLLOWUP_ROOT)
+    fu.add_argument("--out", default="sweeps/followups.json")
+    bu = sub.add_parser("followups-budget", help="FOLLOWUPS.md blocks F0-F2 only -> sweeps/followups_budget.json")
+    bu.add_argument("--runs-root", default=FOLLOWUP_ROOT)
+    bu.add_argument("--out", default="sweeps/followups_budget.json")
     le = sub.add_parser("lean", help="HANDOFF.md section 5 plans -> <out-dir>/lean_*.json")
     le.add_argument("--runs-root", default="runs")
     le.add_argument("--out-dir", default="sweeps")
@@ -394,6 +474,12 @@ def main(argv=None):
         else:
             for name, jobs in lean_plans(args).items():
                 write_plan(Path(args.out_dir) / f"{name}.json", jobs)
+        return
+    if args.cmd == "followups":
+        write_plan(args.out, followup_jobs(args.runs_root), "followups")
+        return
+    if args.cmd == "followups-budget":
+        write_plan(args.out, budget_jobs(args.runs_root), "followups_budget")
         return
     if args.cmd == "combine":
         jobs = [j for f in args.plans for j in json.loads(Path(f).read_text())["jobs"]]

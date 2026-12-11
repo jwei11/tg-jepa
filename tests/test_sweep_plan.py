@@ -372,3 +372,96 @@ def test_lean_config_only_with_a_long(fake):
             sp.main(argv)
         assert e.value.code == 2
     assert not Path("out").exists()
+
+
+# ----------------------------------------------------------------------------- Colab follow-ups (FOLLOWUPS.md)
+@pytest.fixture(scope="module")
+def followups():
+    cwd = os.getcwd()
+    os.chdir(ROOT)
+    try:
+        return {"name": "followups", "jobs": sp.followup_jobs()}
+    finally:
+        os.chdir(cwd)
+
+
+def test_followups_setups_seeds_and_runs_root(followups):
+    jobs = followups["jobs"]
+    rds = [j["run_dir"] for j in jobs]
+    assert len(rds) == len(set(rds)) == 125
+    assert all(rd.startswith("runs_colab/") and "runs_root=runs_colab" in sets_of(j["argv"])
+               for rd, j in zip(rds, jobs))
+    want = {WIKI: ["A_scratch", "pretrain_jepa", "B_jepa_ft", "A_scratch_frac10_min50", "B_jepa_ft_frac10_min50",
+                   "pretrain_jepa_var01", "B_jepa_ft_var01", "pretrain_jepa_pt60", "B_jepa_ft_pt60",
+                   "pretrain_jepa_h1", "B_jepa_ft_h1", "pretrain_jepa_predmlp", "B_jepa_ft_predmlp",
+                   "B_jepa_ft_ema", "A_scratch_paths"],
+            UCI: ["A_scratch", "pretrain_jepa", "B_jepa_ft", "pretrain_jepa_var01", "B_jepa_ft_var01"],
+            GL: ["A_scratch", "A_scratch_paths", "pretrain_cpc", "D_cpc_ft", "D_cpc_ft_paths"]}
+    exp = {f"runs_colab/{ds}/{s}/seed{k}" for ds, ss in want.items() for s in ss for k in range(5, 10)}
+    assert set(rds) == exp
+
+
+def test_followups_settings_and_pretrain_of_same_seed(followups):
+    J = by_rd(followups)
+    for rd, j in J.items():
+        a = j["argv"]
+        k = int(rd.rsplit("seed", 1)[1])
+        assert a[a.index("--seed") + 1] == str(k) and a[0] == "python" and a[-1] == "--no-progress"
+        if "--init-encoder" in a:
+            ck = a[a.index("--init-encoder") + 1]
+            assert ck.endswith(f"/seed{k}/ckpt.pt") and j["deps"] == [ck[: -len("/ckpt.pt")]] and ck.split("/")[1] == rd.split("/")[1]
+    w = lambda s, k=5: J[f"runs_colab/{WIKI}/{s}/seed{k}"]
+    for s in ("A_scratch_frac10_min50", "B_jepa_ft_frac10_min50"):
+        assert {"train.train_frac=0.1", "train.min_epochs=50"} <= set(sets_of(w(s)["argv"]))
+    assert w("B_jepa_ft_frac10_min50")["deps"] == [f"runs_colab/{WIKI}/pretrain_jepa/seed5"]
+    for s, item in [("pretrain_jepa_var01", "pretrain.var_weight=0.1"), ("pretrain_jepa_pt60", "pretrain.epochs=60"),
+                    ("pretrain_jepa_h1", "pretrain.horizons=[1]"), ("pretrain_jepa_predmlp", "predictor.type=mlp")]:
+        assert item in sets_of(w(s)["argv"])
+        b = w(s.replace("pretrain_jepa", "B_jepa_ft"))
+        assert b["deps"] == [f"runs_colab/{WIKI}/{s}/seed5"] and item not in sets_of(b["argv"])
+    ema = w("B_jepa_ft_ema")["argv"]
+    assert ema[ema.index("--init-encoder-key") + 1] == "target_encoder"
+    assert "pretrain.loss=infonce" in sets_of(J[f"runs_colab/{GL}/pretrain_cpc/seed5"]["argv"])
+    for rd, j in J.items():
+        assert ("scorer.path_feats=true" in sets_of(j["argv"])) == ("_paths" in rd)
+        assert j.get("resumable") is True
+
+
+def test_followups_priorities(followups):
+    J = by_rd(followups)
+    p = lambda ds, s, k: J[f"runs_colab/{ds}/{s}/seed{k}"]["priority"]
+    assert p(GL, "pretrain_cpc", 5) == max(j["priority"] for j in followups["jobs"])
+    order = [p(WIKI, "A_scratch", 5), p(WIKI, "A_scratch_frac10_min50", 5), p(UCI, "B_jepa_ft_var01", 5),
+             p(WIKI, "B_jepa_ft_h1", 5), p(WIKI, "B_jepa_ft_ema", 5), p(WIKI, "A_scratch_paths", 5),
+             p(GL, "A_scratch", 5), p(GL, "pretrain_cpc", 6)]
+    assert order == sorted(order, reverse=True) and len(set(order)) == len(order)
+    assert p(WIKI, "A_scratch", 5) > p(WIKI, "A_scratch", 9) > p(WIKI, "A_scratch_frac10_min50", 5)
+
+
+def test_followups_set_keys_exist_in_base_yaml(followups):
+    base = yaml.safe_load((ROOT / "configs" / "base.yaml").read_text())
+    for j in followups["jobs"]:
+        for item in sets_of(j["argv"]):
+            node = base
+            for part in item.split("=", 1)[0].split("."):
+                assert isinstance(node, dict) and part in node, item
+                node = node[part]
+
+
+def test_budget_plan_is_blocks_f0_to_f2_on_wiki_and_uci(followups):
+    full = by_rd(followups)
+    bud = sp.budget_jobs()
+    rds = {j["run_dir"] for j in bud}
+    setups = {rd.split("/")[2] for rd in rds}
+    assert setups == {"A_scratch", "pretrain_jepa", "B_jepa_ft", "A_scratch_frac10_min50", "B_jepa_ft_frac10_min50",
+                      "pretrain_jepa_var01", "B_jepa_ft_var01"}
+    assert len(rds) == len(bud) == 5 * (6 + 2 + 4)  # per seed: F0 6, F1 2, F2 uci 2 + wiki 2
+    assert all(j == full[j["run_dir"]] for j in bud)  # identical to the full plan's jobs
+    assert all(d in rds for j in bud for d in j["deps"])  # every dependency is inside the budget plan
+    committed = json.loads((ROOT / "sweeps" / "followups_budget.json").read_text())
+    assert committed == {"name": "followups_budget", "jobs": bud}
+
+
+def test_committed_followups_plan_is_current(followups):
+    committed = json.loads((ROOT / "sweeps" / "followups.json").read_text())
+    assert committed == followups

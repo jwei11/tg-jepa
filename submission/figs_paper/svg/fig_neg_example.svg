@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="228" viewBox="0 0 900 228" role="img" aria-labelledby="title desc">
+  <title id="title">A false negative on Alice’s timeline</title>
+  <desc id="desc">On Monday, Alice reviews Café X, and Bakery Y is sampled as a negative. Next month, Alice actually reviews Bakery Y.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 7 6" refX="7" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#4D4D4D"/></marker>
+    <marker id="red-arrow" viewBox="0 0 7 6" refX="7" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#D1495B"/></marker>
+    <style>
+      text { font: 13px Helvetica, Arial, sans-serif; fill: #262626; text-anchor: middle; }
+      .box { fill: #FFFFFF; stroke: #4D4D4D; stroke-width: 1; }
+      .flow { fill: none; stroke: #4D4D4D; stroke-width: 1.2; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="900" height="228" fill="white"/>
+  <!-- Monday's two candidates and their pairwise ordering. -->
+  <rect x="30" y="15" width="461" height="127" rx="10" fill="none" stroke="#B9BEC3" stroke-dasharray="5 4"/>
+  <text x="49" y="43" style="text-anchor:start">Training rule</text>
+  <text x="49" y="64" style="text-anchor:start">score(Alice, Café X) &gt; score(Alice, Bakery Y)</text>
+  <rect class="box" x="49" y="82" width="197" height="44" rx="6"/>
+  <text x="147.5" y="101">Café X</text>
+  <text x="147.5" y="118">observed positive</text>
+  <rect class="box" x="267" y="82" width="204" height="44" rx="6"/>
+  <text x="369" y="101">Bakery Y</text>
+  <text x="369" y="118">sampled negative</text>
+
+  <!-- The sampled candidate becomes an observed review in the test period. -->
+  <rect class="box" x="679" y="82" width="187" height="44" rx="6"/>
+  <text x="772.5" y="101">Bakery Y</text>
+  <text x="772.5" y="118">real review</text>
+  <path d="M471 104H679" fill="none" stroke="#D1495B" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#red-arrow)"/>
+  <text x="582" y="92" style="fill:#D1495B">false negative</text>
+
+  <path d="M260.5 142V167M772.5 126V167" stroke="#93999D" fill="none"/>
+  <path class="flow" d="M30 167H870"/>
+  <circle cx="260.5" cy="167" r="4.5" fill="#4D4D4D"/>
+  <circle cx="772.5" cy="167" r="4.5" fill="#D1495B"/>
+  <text x="30" y="194" style="text-anchor:start">Alice’s timeline</text>
+  <text x="260.5" y="194">Monday</text>
+  <text x="260.5" y="213">training event</text>
+  <text x="772.5" y="194">Next month</text>
+  <text x="772.5" y="213">test event</text>
+</svg>

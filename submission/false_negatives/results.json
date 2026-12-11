@@ -1,0 +1,212 @@
+[
+ {
+  "dataset": "tgbl-wiki-v2",
+  "n_train": 110232,
+  "n_dst": 1000,
+  "seed": 0,
+  "uniform": {
+   "n": 110232,
+   "past_frac": 0.004109514478554322,
+   "future_frac": 0.004844328325713042,
+   "never_frac": 0.9910461571957326,
+   "future_in_test_period_frac": 0.0016510632121344074
+  },
+  "in_batch": {
+   "n": 110232,
+   "past_frac": 0.007946875680383192,
+   "future_frac": 0.006159735829886059,
+   "never_frac": 0.9858933884897307,
+   "future_in_test_period_frac": 0.0014333405907540461
+  },
+  "hard_2hop": {
+   "n": 11862,
+   "past_frac": 0.0,
+   "future_frac": 0.046113640195582534,
+   "never_frac": 0.9538863598044175,
+   "future_in_test_period_frac": 0.01407857022424549,
+   "events_without_2hop_negative": 8138,
+   "events_tried": 20000
+  },
+  "test_new_pairs": {
+   "n_pairs": 2544,
+   "frac_source_has_training_events": 0.5797955974842768,
+   "expected_frac_drawn_as_negative_1_epoch": 0.034180136084841065,
+   "expected_frac_drawn_as_negative_20_epochs": 0.21869763033073494
+  }
+ },
+ {
+  "dataset": "tgbl-wiki-v2",
+  "n_train": 110232,
+  "n_dst": 1000,
+  "seed": 1,
+  "uniform": {
+   "n": 110232,
+   "past_frac": 0.003973437840191596,
+   "future_frac": 0.0048624718774947385,
+   "never_frac": 0.9911640902823137,
+   "future_in_test_period_frac": 0.0015603454532259235
+  },
+  "in_batch": {
+   "n": 110231,
+   "past_frac": 0.008255390951728643,
+   "future_frac": 0.006368444448476381,
+   "never_frac": 0.9853761645997949,
+   "future_in_test_period_frac": 0.0013426350119294934
+  },
+  "hard_2hop": {
+   "n": 11846,
+   "past_frac": 0.0,
+   "future_frac": 0.04448759074793179,
+   "never_frac": 0.9555124092520683,
+   "future_in_test_period_frac": 0.012324835387472564,
+   "events_without_2hop_negative": 8154,
+   "events_tried": 20000
+  },
+  "test_new_pairs": {
+   "n_pairs": 2544,
+   "frac_source_has_training_events": 0.5797955974842768,
+   "expected_frac_drawn_as_negative_1_epoch": 0.034180136084841065,
+   "expected_frac_drawn_as_negative_20_epochs": 0.21869763033073494
+  }
+ },
+ {
+  "dataset": "tgbl-wiki-v2",
+  "n_train": 110232,
+  "n_dst": 1000,
+  "seed": 2,
+  "uniform": {
+   "n": 110232,
+   "past_frac": 0.004635677480223529,
+   "future_frac": 0.004835256549822193,
+   "never_frac": 0.9905290659699543,
+   "future_in_test_period_frac": 0.0015240583496625298
+  },
+  "in_batch": {
+   "n": 110230,
+   "past_frac": 0.008010523450966162,
+   "future_frac": 0.006087272067495237,
+   "never_frac": 0.9859022044815386,
+   "future_in_test_period_frac": 0.0012700716683298557
+  },
+  "hard_2hop": {
+   "n": 11722,
+   "past_frac": 0.0,
+   "future_frac": 0.04359324347380993,
+   "never_frac": 0.9564067565261901,
+   "future_in_test_period_frac": 0.011346186657566967,
+   "events_without_2hop_negative": 8278,
+   "events_tried": 20000
+  },
+  "test_new_pairs": {
+   "n_pairs": 2544,
+   "frac_source_has_training_events": 0.5797955974842768,
+   "expected_frac_drawn_as_negative_1_epoch": 0.034180136084841065,
+   "expected_frac_drawn_as_negative_20_epochs": 0.21869763033073494
+  }
+ },
+ {
+  "dataset": "tgbl-uci",
+  "n_train": 41884,
+  "n_dst": 1898,
+  "seed": 0,
+  "uniform": {
+   "n": 41884,
+   "past_frac": 0.014874415051093496,
+   "future_frac": 0.016163690191958742,
+   "never_frac": 0.9689618947569477,
+   "future_in_test_period_frac": 0.0021249164358704995
+  },
+  "in_batch": {
+   "n": 41883,
+   "past_frac": 0.1016402836473032,
+   "future_frac": 0.05384046032996681,
+   "never_frac": 0.84451925602273,
+   "future_in_test_period_frac": 0.004369314519017262
+  },
+  "hard_2hop": {
+   "n": 19410,
+   "past_frac": 0.0,
+   "future_frac": 0.0506439979392066,
+   "never_frac": 0.9493560020607934,
+   "future_in_test_period_frac": 0.004842864502833591,
+   "events_without_2hop_negative": 590,
+   "events_tried": 20000
+  },
+  "test_new_pairs": {
+   "n_pairs": 2570,
+   "frac_source_has_training_events": 0.6007782101167315,
+   "expected_frac_drawn_as_negative_1_epoch": 0.030925967759122697,
+   "expected_frac_drawn_as_negative_20_epochs": 0.2769135910019753
+  }
+ },
+ {
+  "dataset": "tgbl-uci",
+  "n_train": 41884,
+  "n_dst": 1898,
+  "seed": 1,
+  "uniform": {
+   "n": 41884,
+   "past_frac": 0.014373030274090344,
+   "future_frac": 0.017596218126253463,
+   "never_frac": 0.9680307515996562,
+   "future_in_test_period_frac": 0.0027934294718747017
+  },
+  "in_batch": {
+   "n": 41884,
+   "past_frac": 0.09655238277146404,
+   "future_frac": 0.05603571769649508,
+   "never_frac": 0.8474118995320409,
+   "future_in_test_period_frac": 0.0045840893897431
+  },
+  "hard_2hop": {
+   "n": 19397,
+   "past_frac": 0.0,
+   "future_frac": 0.049182863329380835,
+   "never_frac": 0.9508171366706192,
+   "future_in_test_period_frac": 0.004846110223230397,
+   "events_without_2hop_negative": 603,
+   "events_tried": 20000
+  },
+  "test_new_pairs": {
+   "n_pairs": 2570,
+   "frac_source_has_training_events": 0.6007782101167315,
+   "expected_frac_drawn_as_negative_1_epoch": 0.030925967759122697,
+   "expected_frac_drawn_as_negative_20_epochs": 0.2769135910019753
+  }
+ },
+ {
+  "dataset": "tgbl-uci",
+  "n_train": 41884,
+  "n_dst": 1898,
+  "seed": 2,
+  "uniform": {
+   "n": 41884,
+   "past_frac": 0.014396905739661923,
+   "future_frac": 0.01776334638525451,
+   "never_frac": 0.9678397478750835,
+   "future_in_test_period_frac": 0.002697927609588387
+  },
+  "in_batch": {
+   "n": 41884,
+   "past_frac": 0.09898768025976507,
+   "future_frac": 0.05364817113933722,
+   "never_frac": 0.8473641486008977,
+   "future_in_test_period_frac": 0.003366440645592589
+  },
+  "hard_2hop": {
+   "n": 19401,
+   "past_frac": 0.0,
+   "future_frac": 0.05030668522241122,
+   "never_frac": 0.9496933147775888,
+   "future_in_test_period_frac": 0.004948198546466677,
+   "events_without_2hop_negative": 599,
+   "events_tried": 20000
+  },
+  "test_new_pairs": {
+   "n_pairs": 2570,
+   "frac_source_has_training_events": 0.6007782101167315,
+   "expected_frac_drawn_as_negative_1_epoch": 0.030925967759122697,
+   "expected_frac_drawn_as_negative_20_epochs": 0.2769135910019753
+  }
+ }
+]

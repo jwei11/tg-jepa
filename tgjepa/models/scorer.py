@@ -7,11 +7,16 @@ the raw neighbor lists of the two L-length histories:
   log1p(#distinct nodes appearing in both histories)
 It is a diagnostic for how much of the gap to DyGFormer comes from neighbor
 co-occurrence, which a per-node encoder cannot see.
+
+path_feats (default OFF; FOLLOWUPS.md section 5) appends the three three-hop path features of
+``tgjepa.models.paths`` after the pair features. With both off the scorer is unchanged.
 """
 from __future__ import annotations
 
 import torch
 from torch import nn
+
+from .paths import N_PATH_FEATS
 
 
 def pair_features(
@@ -36,18 +41,24 @@ def pair_features(
 
 
 class LinkScorer(nn.Module):
-    def __init__(self, d: int, hidden: int | None = None, pair_feats: bool = False):
+    def __init__(self, d: int, hidden: int | None = None, pair_feats: bool = False, path_feats: bool = False):
         super().__init__()
         hidden = hidden or d
         self.pair_feats = pair_feats
-        in_dim = 2 * d + (3 if pair_feats else 0)
+        self.path_feats = path_feats
+        in_dim = 2 * d + (3 if pair_feats else 0) + (N_PATH_FEATS if path_feats else 0)
         self.fc1 = nn.Linear(in_dim, hidden)
         self.act = nn.ReLU()
         self.fc2 = nn.Linear(hidden, 1)
 
-    def forward(self, z_u: torch.Tensor, z_v: torch.Tensor, pf: torch.Tensor | None = None) -> torch.Tensor:
+    def forward(
+        self, z_u: torch.Tensor, z_v: torch.Tensor, pf: torch.Tensor | None = None, paf: torch.Tensor | None = None
+    ) -> torch.Tensor:
         x = [z_u, z_v]
         if self.pair_feats:
             assert pf is not None, "pair_feats=True requires pair features"
             x.append(pf.to(z_u.dtype))
+        if self.path_feats:
+            assert paf is not None, "path_feats=True requires path features"
+            x.append(paf.to(z_u.dtype))
         return self.fc2(self.act(self.fc1(torch.cat(x, dim=-1)))).squeeze(-1)

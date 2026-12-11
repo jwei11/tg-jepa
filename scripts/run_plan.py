@@ -19,7 +19,10 @@ GPUs. --gpus lists device ids (indices or GPU UUIDs). Without it: the entries of
 set (inside a SLURM allocation: the allocated GPUs), else every GPU `nvidia-smi -L` lists. With both, every --gpus
 entry must be one of CUDA_VISIBLE_DEVICES (never a GPU outside the allocation). Each run gets
 CUDA_VISIBLE_DEVICES=<one entry, exactly as listed, not re-indexed> and CUDA_DEVICE_ORDER=PCI_BUS_ID (unless already
-set, so an index means what nvidia-smi shows). One run per GPU at a time, also across runners on one machine: a run
+set, so an index means what nvidia-smi shows). One run per GPU at a time (--slots-per-gpu N: N runs per GPU, each slot
+entry <device>#<i> locked like a GPU, slot 0 with the plain device lock; children still get CUDA_VISIBLE_DEVICES=<device>;
+the attempt's GPU utilisation/memory samples are then device-wide, shared with the other slots' runs), also across
+runners on one machine: a run
 holds logs/gpus/<host>/<GPU UUID, else the entry>.lock while it runs, and a runner skips GPUs another runner's run
 holds. kind gpu_large is a gpu run. cpu runs use --cpu-slots slots and get CUDA_VISIBLE_DEVICES="". A plan argv
 starting with `python` runs with this runner's interpreter (sys.executable).
@@ -351,6 +354,18 @@ def gpu_slots(arg: str | None) -> tuple[list[str], str]:
     if out:
         return re.findall(r"^GPU (\d+):", out, re.M), "nvidia-smi -L"
     return [], "none found (no --gpus, no CUDA_VISIBLE_DEVICES, no nvidia-smi)"
+
+
+def phys(g: str) -> str:
+    """The device of a GPU slot entry: "0#2" (slot 2 of GPU 0, --slots-per-gpu) -> "0"; a plain entry is itself."""
+    return g.split("#", 1)[0]
+
+
+def expand_slots(ents: list[str], n: int) -> list[str]:
+    """--slots-per-gpu: n slot entries per device, slot-major so runs spread over GPUs first; n = 1 keeps ents."""
+    if n < 1:
+        die(f"--slots-per-gpu must be >= 1, got {n}")
+    return list(ents) if n == 1 else [f"{g}#{i}" for i in range(n) for g in ents]
 
 
 def gpu_query(device: str) -> tuple[str | None, str | None]:
@@ -710,7 +725,9 @@ class Runner:
             self.gpus, self.gpu_source = [], "not checked"
         else:
             self.gpus, self.gpu_source = gpu_slots(args.gpus)
-        query = {g: gpu_query(g) for g in self.gpus}
+            self.gpus = expand_slots(self.gpus, getattr(args, "slots_per_gpu", 1))
+        probed = {d: gpu_query(d) for d in dict.fromkeys(phys(g) for g in self.gpus)}  # once per physical device
+        query = {g: probed[phys(g)] for g in self.gpus}
         self.gpu_desc = {g: query[g][0] for g in self.gpus}
         self.gpu_uuid = {g: query[g][1] for g in self.gpus}
         self.gpu_key = {g: self.env_key((self.gpu_desc[g] or "unknown").split(",")[0].strip()) for g in self.gpus}
@@ -941,7 +958,11 @@ class Runner:
 
     # ------------------------------------------------------------------ GPUs
     def dev_lock(self, g: str) -> Path:
-        return self.logs / "gpus" / safe_name(HOST) / f"{safe_name(self.gpu_uuid.get(g) or g)}.lock"
+        # slot 0 of --slots-per-gpu uses the plain device lock, the one a one-slot runner takes, so one-slot and
+        # multi-slot runners on this host never exceed the larger slot count on a GPU together
+        slot = g[len(phys(g)):]  # "" or "#<i>"
+        slot = "" if slot == "#0" else slot
+        return self.logs / "gpus" / safe_name(HOST) / f"{safe_name((self.gpu_uuid.get(g) or phys(g)) + slot)}.lock"
 
     def take_device(self, kind: str, rd: str):
         """A free GPU entry, its lock taken, for gpu kinds; "" for a free cpu slot; None if none is free."""
@@ -1230,7 +1251,7 @@ class Runner:
                    why=why)
         if resume_of is None:
             self.clear_outputs(job)
-        cvd = device if gpu_job else ""
+        cvd = phys(device) if gpu_job else ""
         now = time.time()
         info = {
             "run_dir": rd, "argv": job["argv"], "exec_argv": exec_argv(job["argv"]), "kind": job["kind"],
@@ -1275,7 +1296,7 @@ class Runner:
         pid = att.proc.pid
         info["pid"] = pid
         child = {"child_pid": pid, "child_pgid": pid, "child_start": proc_start(pid)}
-        att.sampler = Sampler(pid, att.device, self.args.sample_interval)
+        att.sampler = Sampler(pid, None if att.device is None else phys(att.device), self.args.sample_interval)
         att.sampler.start()
         try:
             lock_info.update(child)
@@ -1741,6 +1762,9 @@ def main(argv=None) -> int:
     r.add_argument("--gpus", default=None, help="comma list of device ids / UUIDs (default: CUDA_VISIBLE_DEVICES, "
                                                 "else nvidia-smi -L)")
     r.add_argument("--cpu-slots", type=int, default=2, help="cpu jobs at a time (default 2)")
+    r.add_argument("--slots-per-gpu", type=int, default=1,
+                   help="runs at a time per GPU (default 1). >1 shares a GPU between runs (memory permitting): each "
+                        "slot is an entry <device>#<i> with its own lock; runs get CUDA_VISIBLE_DEVICES=<device>")
     r.add_argument("--launch-id", default=None)
     r.add_argument("--force", nargs="+", action="extend", metavar="GLOB", help="rerun matching jobs even if done")
     r.add_argument("--dry-run", action="store_true")

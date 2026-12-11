@@ -1,0 +1,30 @@
+{
+  "dataset": "tgbl-wiki-v2",
+  "setup_name": "edgebank_unlimited",
+  "seed": 0,
+  "epochs_run": 0,
+  "val": {
+    "mrr": 0.5613003289423919,
+    "n": 23621,
+    "mrr_repeated": 0.6178258744694491,
+    "n_repeated": 21453,
+    "mrr_new": 0.0019633694442557823,
+    "n_new": 2168,
+    "mrr_low_history": 0.47400451905609287,
+    "n_low_history": 2350,
+    "seconds": 0.41817522048950195,
+    "full_split": true
+  },
+  "test": {
+    "mrr": 0.5249890768965224,
+    "n": 23621,
+    "mrr_repeated": 0.5881182022140929,
+    "n_repeated": 21077,
+    "mrr_new": 0.001965266236760463,
+    "n_new": 2544,
+    "mrr_low_history": 0.4280625928166807,
+    "n_low_history": 2493,
+    "seconds": 0.3423423767089844,
+    "full_split": true
+  }
+}

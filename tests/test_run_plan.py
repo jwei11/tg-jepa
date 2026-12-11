@@ -334,6 +334,45 @@ def test_cuda_visible_devices_from_parent_env(repo, tmp_path):
     assert out(repo, rd("cpu"))["cvd"] == "" and status(repo, rd("cpu"))["gpu"] == "cpu"
 
 
+def test_slots_per_gpu_share_a_device(repo, tmp_path):
+    plan = write_plan(tmp_path, [job(rd(f"j{i}"), sleep=0.6) for i in range(6)])
+    r = run(repo, "--plan", plan, "--gpus", "gA,gB", "--slots-per-gpu", "2")
+    assert r.returncode == 0, r.stdout + r.stderr
+    runs = [out(repo, rd(f"j{i}")) for i in range(6)]
+    assert {x["cvd"] for x in runs} == {"gA", "gB"}  # the device, never the slot entry
+    peak = max(sum(x["start"] <= y["start"] < x["end"] for x in runs) for y in runs)
+    assert 2 < peak <= 4
+    for g in ("gA", "gB"):  # never more than 2 runs at once on one device
+        on_g = [x for x in runs if x["cvd"] == g]
+        assert max(sum(x["start"] <= y["start"] < x["end"] for x in on_g) for y in on_g) <= 2
+    locks = {p.name for p in (repo / "logs" / "gpus").rglob("*.lock")}
+    assert not locks  # released
+    st = status(repo, rd("j0"))
+    assert st["cuda_visible_devices"] in ("gA", "gB")
+
+
+def test_one_slot_and_multi_slot_runners_share_slot_0_lock(repo, tmp_path):
+    """A one-slot runner holding the GPU blocks slot 0 of a two-slot runner: at most 2 runs on the GPU together."""
+    p1 = write_plan(tmp_path, [job(rd(f"a{i}"), sleep=1.0) for i in range(2)], name="p1")
+    p2 = write_plan(tmp_path, [job(rd(f"b{i}"), sleep=1.0) for i in range(3)], name="p2")
+    procs = [subprocess.Popen(cmd(repo, "run", "--plan", p1, "--gpus", "gA"), env=runner_env(), stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True),
+             subprocess.Popen(cmd(repo, "run", "--plan", p2, "--gpus", "gA", "--slots-per-gpu", "2"), env=runner_env(),
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)]
+    for pr in procs:
+        o, _ = pr.communicate(timeout=60)
+        assert pr.returncode == 0, o
+    runs = [out(repo, rd(n)) for n in ["a0", "a1", "b0", "b1", "b2"]]
+    assert max(sum(x["start"] <= y["start"] < x["end"] for x in runs) for y in runs) <= 2
+
+
+def test_expand_slots():
+    m = load_runner_module()
+    assert m.expand_slots(["0", "1"], 1) == ["0", "1"]
+    assert m.expand_slots(["0", "1"], 2) == ["0#0", "1#0", "0#1", "1#1"]
+    assert [m.phys(g) for g in m.expand_slots(["GPU-ab"], 3)] == ["GPU-ab"] * 3
+
+
 def test_gpus_from_nvidia_smi_and_sampling(repo, tmp_path):
     fake = tmp_path / "fake_smi.py"
     fake.write_text(textwrap.dedent("""\
@@ -920,3 +959,22 @@ def test_code_paths_cover_run_code_but_not_report_scripts():
     assert "scripts/collect_report.py" not in mod.CODE_PATHS
     for p in ("tgjepa", "configs", "scripts/train_supervised.py", "scripts/pretrain.py"):
         assert p in mod.CODE_PATHS
+
+
+def test_slots_of_one_gpu_share_one_probe(tmp_path, monkeypatch):
+    """Each physical GPU is probed once; all its slots get the same UUID, description and env key, and slot 0 uses
+    the plain device lock (a failed second probe cannot split one GPU into differently named locks)."""
+    from types import SimpleNamespace
+    m = load_runner_module()
+    calls = []
+    monkeypatch.setattr(m, "load_plans", lambda plans: ({n: {"kind": "gpu"} for n in "abc"}, ["t"]))
+    monkeypatch.setattr(m, "code_identity", lambda repo: {"commit": "c", "code_commit": "c", "dirty": False})
+    monkeypatch.setattr(m, "torch_info", lambda: ("t", "t"))
+    monkeypatch.setattr(m, "gpu_slots", lambda gpus: (["0"], "--gpus"))
+    replies = iter([("Fake A100, 1, 40000 MiB", "GPU-A"), (None, None)])
+    monkeypatch.setattr(m, "gpu_query", lambda d: (calls.append(d), next(replies))[1])
+    r = m.Runner(SimpleNamespace(repo=tmp_path, logs_root="logs", plan=["t"], only=None, gpus="0", slots_per_gpu=3,
+                                 lock_recheck=60), "run")
+    assert calls == ["0"] and r.gpus == ["0#0", "0#1", "0#2"]
+    assert len({r.gpu_uuid[g] for g in r.gpus}) == 1 and len({r.gpu_key[g] for g in r.gpus}) == 1
+    assert [r.dev_lock(g).name for g in r.gpus] == ["GPU-A.lock", "GPU-A_1.lock", "GPU-A_2.lock"]

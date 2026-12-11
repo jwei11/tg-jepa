@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="264" viewBox="0 0 1120 264" role="img" aria-labelledby="title desc">
+  <title id="title">History encoder and supervised link scorer</title>
+  <desc id="desc">Each endpoint’s last 32 events are tokenized and encoded independently with shared weights. The two pooled vectors and optional pair counts feed a multilayer perceptron.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 7 6" refX="7" refY="3" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="6" orient="auto"><path d="M0 0L7 3L0 6Z" fill="#4D4D4D"/></marker>
+    <style>
+      text { font: 13px Helvetica, Arial, sans-serif; fill: #262626; text-anchor: middle; }
+      .math { font-family: 'STIX Two Math', 'Times New Roman', serif; font-style: italic; }
+      .sub { baseline-shift: sub; font-size: 10px; }
+      .module { font-weight: bold; }
+      .box { stroke: #4D4D4D; stroke-width: 1; }
+      .flow { fill: none; stroke: #4D4D4D; stroke-width: 1.2; stroke-linejoin: round; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1120" height="264" fill="white"/>
+  <!-- Separate endpoint streams enter and leave each shared operation at the same height. -->
+  <rect x="174" y="15" width="585" height="208" rx="10" fill="none" stroke="#B9BEC3" stroke-dasharray="5 4"/>
+  <text x="192" y="40" style="text-anchor:start"><tspan class="module">Shared history encoder</tspan><tspan dx="10">Applied independently to each endpoint</tspan></text>
+  <rect class="box" x="16" y="75" width="130" height="52" rx="6" fill="#FFFFFF"/>
+  <rect class="box" x="16" y="148" width="130" height="52" rx="6" fill="#FFFFFF"/>
+  <text x="81" y="96">Source <tspan class="math">u</tspan></text>
+  <text x="81" y="115">≤ 32 events</text>
+  <text x="81" y="169">Candidate <tspan class="math">v</tspan></text>
+  <text x="81" y="188">≤ 32 events</text>
+  <text x="81" y="224">Most recent before <tspan class="math">t</tspan></text>
+  <path class="flow" d="M146 101H192"/>
+  <path class="flow" d="M146 174H192"/>
+
+  <rect class="box" x="192" y="58" width="192" height="149" rx="6" fill="#FFFFFF"/>
+  <text class="module" x="288" y="79">Event tokens</text>
+  <text x="288" y="101">Neighbor ID embedding (172)</text>
+  <text x="288" y="119">Edge features, if present</text>
+  <text x="288" y="137">Time: cos(<tspan class="math">ω(t − t<tspan class="sub">i</tspan>) + b</tspan>) (100)</text>
+  <text x="288" y="155">Role embedding (8)</text>
+  <path d="M206 167H370" stroke="#D5D8DA"/>
+  <text x="288" y="190">Concatenate and project to 172</text>
+  <path class="flow" d="M384 101H410"/>
+  <path class="flow" d="M384 174H410"/>
+
+  <rect class="box" x="410" y="58" width="175" height="149" rx="6" fill="#DCE8F6"/>
+  <text class="module" x="497.5" y="79">2-layer Transformer</text>
+  <text x="497.5" y="101">Prepend learned [CLS]</text>
+  <text x="497.5" y="119">Pre-norm · 4 heads</text>
+  <text x="497.5" y="137">Feedforward 688 · GELU</text>
+  <text x="497.5" y="155">Dropout 0.1 · mask padding</text>
+  <path d="M424 167H571" stroke="#B9C9DA"/>
+  <text x="497.5" y="190">33 × 172 tokens</text>
+  <path class="flow" d="M585 101H611"/>
+  <path class="flow" d="M585 174H611"/>
+
+  <rect class="box" x="611" y="58" width="131" height="149" rx="6" fill="#DCE8F6"/>
+  <text class="module" x="676.5" y="79">Mean pool</text>
+  <text x="676.5" y="107">LayerNorm, then</text>
+  <text x="676.5" y="125">mean over valid</text>
+  <text x="676.5" y="143">tokens incl. [CLS]</text>
+  <path d="M625 167H728" stroke="#B9C9DA"/>
+  <text x="676.5" y="190">172 features</text>
+
+  <!-- The first operation that combines the streams is concatenation. -->
+  <path class="flow" d="M742 101H804V119H833"/>
+  <text x="782" y="90"><tspan class="math">h<tspan class="sub">u</tspan></tspan></text>
+  <path class="flow" d="M742 174H804V149H833"/>
+  <text x="782" y="193"><tspan class="math">h<tspan class="sub">v</tspan></tspan></text>
+  <rect class="box" x="833" y="104" width="81" height="60" rx="6" fill="#FFFFFF"/>
+  <text class="module" x="873.5" y="130">Concat</text>
+  <text x="873.5" y="149">[<tspan class="math">h<tspan class="sub">u</tspan></tspan> ‖ <tspan class="math">h<tspan class="sub">v</tspan></tspan>]</text>
+  <rect class="box" x="786" y="209" width="175" height="40" rx="6" fill="#FFFFFF"/>
+  <text x="873.5" y="226">Optional pair counts</text>
+  <text x="873.5" y="242">3 log1p counts · default off</text>
+  <path class="flow" d="M873.5 209V164" stroke-dasharray="5 4"/>
+
+  <path class="flow" d="M914 134H945"/>
+  <rect class="box" x="945" y="104" width="158" height="60" rx="6" fill="#FBE3D6"/>
+  <text class="module" x="1024" y="130">MLP scorer</text>
+  <text x="1024" y="149">172 → ReLU → 1</text>
+  <path class="flow" d="M1024 164V204"/>
+  <text x="1024" y="222"><tspan class="math">s(u, v)</tspan></text>
+  <text x="1024" y="241">one logit per pair</text>
+</svg>

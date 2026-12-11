@@ -87,7 +87,7 @@ def test_pair_features_brute_force():
         assert torch.allclose(pf[p], torch.log1p(torch.tensor(exp, dtype=torch.float)))
 
 
-def _smoke(pair_feats: bool, device: str):
+def _smoke(pair_feats: bool, device: str, extra=()):
     torch.manual_seed(0)
     data = synthetic_data(num_events=500)
     cfg = apply_overrides(
@@ -95,6 +95,7 @@ def _smoke(pair_feats: bool, device: str):
         [
             "model.d=16", "model.num_heads=2", "model.L=8", "model.d_time=8", "model.id_dim=8",
             f"scorer.hidden=16", f"scorer.pair_feats={str(pair_feats).lower()}",
+            *extra,
         ],
     )
     h = HistoryIndex(data.src, data.dst, data.t, data.num_nodes, data.edge_feat).to(device)

@@ -305,13 +305,12 @@ def train_supervised(
             out = model.encode(hist, torch.cat([src, dst, neg]), torch.cat([t, t, t]), amp=amp)
             z = out["z"].float()
             z_s, z_d, z_n = z[:B], z[B : 2 * B], z[2 * B :]
-            if model.scorer.pair_feats:
-                pf_p = model._pf(hist, src, dst, t)
-                pf_n = model._pf(hist, src, neg, t)
-            else:
-                pf_p = pf_n = None
-            lp = model.scorer(z_s, z_d, pf_p)
-            ln = model.scorer(z_s, z_n, pf_n)
+            # positive and negative pairs together: they share (src, t), so path walks are enumerated once
+            pf, paf = model.extra_feats(hist, torch.cat([src, src]), torch.cat([dst, neg]), torch.cat([t, t]))
+            pf_p, pf_n = pf.chunk(2) if pf is not None else (None, None)
+            pa_p, pa_n = paf.chunk(2) if paf is not None else (None, None)
+            lp = model.scorer(z_s, z_d, pf_p, pa_p)
+            ln = model.scorer(z_s, z_n, pf_n, pa_n)
             loss = F.binary_cross_entropy_with_logits(lp, torch.ones_like(lp)) + F.binary_cross_entropy_with_logits(
                 ln, torch.zeros_like(ln)
             )

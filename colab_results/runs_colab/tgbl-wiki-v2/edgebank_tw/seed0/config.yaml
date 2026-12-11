@@ -1,0 +1,79 @@
+dataset: tgbl-wiki-v2
+data_root: data
+runs_root: runs_colab
+setup_name: edgebank_tw
+seed: 0
+device: cuda
+deterministic: false
+use_edge_feat: true
+init_encoder: null
+init_encoder_key: encoder
+freeze_encoder: false
+allow_incomplete_pretrain: false
+model:
+  d: 172
+  num_layers: 2
+  num_heads: 4
+  dropout: 0.1
+  L: 32
+  d_time: 100
+  time_trainable: false
+  id_dim: 172
+  role_dim: 8
+  use_self_id: false
+scorer:
+  hidden: 172
+  pair_feats: false
+  path_feats: false
+  path_L: null
+train:
+  lr: 0.0001
+  weight_decay: 0.0
+  batch_size: 200
+  epochs: 50
+  patience: 5
+  min_epochs: null
+  val_max_events: 2000
+  amp: true
+  grad_clip: null
+  max_minutes: null
+  train_frac: null
+  train_frac_seed: 0
+eval:
+  batch_events: 100
+  eval_chunk: 16384
+  pair_chunk: 32768
+  amp: true
+  subsample_seed: 0
+groups:
+  low_history_threshold: 5
+pretrain:
+  loss: cosine
+  horizons:
+  - 1
+  - 2
+  - 4
+  - 8
+  epochs: 30
+  batch_size: 200
+  lr: 0.0001
+  warmup_epochs: 1
+  weight_decay: 0.01
+  ema_start: 0.996
+  temperature: 0.1
+  var_weight: 0.0
+  grad_clip: null
+  amp: true
+  max_minutes: null
+  probe_size: 4096
+  probe_seed: 0
+predictor:
+  type: transformer
+  d_pred: 96
+  n_layers: 2
+  n_heads: 4
+  dropout: 0.0
+edgebank:
+  time_window_ratio: 0.15
+  mode: tw
+  window: 279397.80000000005

@@ -1,5 +1,35 @@
 # TG-JEPA
 
+**Stanford CS224W final project** (Peem Puangmaha, Maleeka Raddygala, Jackie Wei).
+Question: does JEPA-style self-supervised pretraining of a temporal-graph encoder improve future link prediction
+on **new node pairs** and **low-history nodes**, compared with training the same model from scratch?
+Answer: no. On GoogleLocal (every test link is new) JEPA lowers test MRR on all five seeds (0.400 vs 0.422),
+while the same pipeline with a contrastive (CPC/InfoNCE) objective raises it (0.437). Our analysis points to
+averaging: a single predicted embedding converges to the mean of a user's plausible futures.
+
+## Where to look
+
+| What | Where |
+|---|---|
+| Runnable walkthrough (data, model, training, evaluation; runs on a free Colab T4 in about 12 min) | [`notebook/TG_JEPA_CS224W.ipynb`](notebook/TG_JEPA_CS224W.ipynb) |
+| Model code: history encoder, scorer, JEPA predictor, losses, training | [`tgjepa/`](tgjepa/) |
+| Main results (round 2: 3 datasets x 5 seeds x setups A, A_long, B, C, D; pre-registered) | [`docs/final_report.md`](docs/final_report.md), tables in [`docs/final_report_tables.md`](docs/final_report_tables.md), per-test statistics in [`docs/stats/`](docs/stats/) |
+| Analysis plan fixed before the final runs | [`HANDOFF.md`](HANDOFF.md) (sections 3-4) |
+| Follow-up experiments (seeds 5-9: replication, 10% labels, variance penalty), plan and results | [`FOLLOWUPS.md`](FOLLOWUPS.md), [`submission/results_seeds5_9/followups_results_final.md`](submission/results_seeds5_9/followups_results_final.md), run metrics in [`colab_results/`](colab_results/) |
+| Why JEPA fails: synthetic test of the averaging mechanism | [`submission/e1_synthetic/`](submission/e1_synthetic/) (`PREREG.md`, `RESULTS.md`) |
+| Why JEPA fails: real-data tests (entropy of past neighbors; removing the shared direction) | [`submission/claim2_entropy/`](submission/claim2_entropy/), [`submission/e2_shared_direction/`](submission/e2_shared_direction/) |
+| How often sampled negatives are future links | [`submission/false_negatives/`](submission/false_negatives/) |
+| All blog figures and GIFs, with the scripts that draw them | [`submission/figs_paper/`](submission/figs_paper/) |
+| Raw per-event outputs of the follow-up runs (rank arrays, logs) | `reference/followups_runs_seeds5_9_colab.tar.gz` |
+| Audit of which claims the evidence supports | [`docs/evidence_audit.md`](docs/evidence_audit.md) |
+
+Each experiment folder has a `PREREG.md` written before its results existed, the analysis code, unit tests,
+and the results it produced. Datasets (TGB `tgbl-wiki-v2`, `tgbl-uci`; TGB-Seq `GoogleLocal`) download on first use.
+
+---
+
+## Engineering notes
+
 Does JEPA-style self-supervised pretraining of a temporal-graph history encoder improve
 future link prediction (TGB, MRR against official negatives) over training the same
 backbone from scratch, especially on new node pairs and low-history nodes?
